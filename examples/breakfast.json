@@ -1,0 +1,16 @@
+{
+  "budget": 15000,
+  "fees": {"A": 2000, "B": 2000, "C": 2500},
+  "items": [
+    {"item": "Milk 1 L", "brand": "Amul", "offers": [
+      {"brand": "Amul", "store": "A", "price": 6000, "available": true},
+      {"brand": "Amul", "store": "B", "price": 6800, "available": true},
+      {"brand": "Other", "store": "C", "price": 5000, "available": true}
+    ]},
+    {"item": "Bread 400 g", "offers": [
+      {"brand": "Loaf", "store": "A", "price": 6500, "available": true},
+      {"brand": "Loaf", "store": "B", "price": 6000, "available": true},
+      {"brand": "Loaf", "store": "C", "price": 3000, "available": false}
+    ]}
+  ]
+}
