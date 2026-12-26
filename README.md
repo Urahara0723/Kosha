@@ -6,7 +6,11 @@ A personal budget agent for everyday shopping. Tell Kosha what you need, what yo
 
 ## Plan a basket
 
-[Watch the 15-second checkpoint recording](https://raw.githubusercontent.com/Urahara0723/Kosha/main/docs/Kosha-Checkpoint-2.mp4)
+Try the [market interface](http://127.0.0.1:8765/market) after starting the server below. For an offline demo, run `python -m kosha.web --preview` and select Breakfast, then Plan basket.
+
+[Watch the 15-second checkpoint recording](https://raw.githubusercontent.com/Urahara0723/Kosha/main/docs/Kosha-Story.mp4) · [Vertical demo](https://raw.githubusercontent.com/Urahara0723/Kosha/main/docs/Kosha-Story-Vertical.mp4)
+
+![Kosha market planner](docs/Market-Desktop.png)
 
 > ₹150 mein 1 litre Amul doodh aur 400g bread chahiye.
 
