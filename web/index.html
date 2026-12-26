@@ -1,118 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kosha · Plan your groceries</title><link rel="icon" href="data:,">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f8f5eb;color:#292039;font:16px/1.5 "Segoe UI",Arial,sans-serif}
-header,main,footer{width:min(1120px,91%);margin:auto}
-header,footer,.flex,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding:18px 0;border-bottom:1px solid #dbd6c9}
-.logo{font:bold 36px Georgia;letter-spacing:-2px;display:flex;align-items:center;gap:9px}
-.logo i{background:#fa703c;color:#292039;border-radius:50%;font:28px/38px Georgia;width:38px;text-align:center}
-.small,footer{font-size:13px;color:#645d6b}.tag{font-weight:650;font-size:12px;letter-spacing:1.7px;text-transform:uppercase}
-main{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding:clamp(28px,6vh,74px) 0}
-h1,h2,p{margin:0}h1{font:normal clamp(47px,5.2vw,78px)/1.01 Georgia;letter-spacing:-.056em;margin-bottom:20px}
-em{color:#b84317}p{color:#645d6b;max-width:440px}form{background:white;border:1px solid #c6bdcd;border-radius:19px;margin:24px 0 12px;padding:16px;box-shadow:0 5px 0 #eae5da}
-form:focus-within{border-color:#634f88}textarea{border:none;outline:none;resize:vertical;font:500 20px/1.45 "Segoe UI",sans-serif;color:inherit;width:100%;min-height:88px}
-button{cursor:pointer;font:600 15px "Segoe UI",sans-serif;background:none;color:inherit;border:none;padding:0}
-button:hover{text-decoration:underline}button:disabled{opacity:.6;cursor:wait}
-.primary{background:#302244;color:white;padding:13px 20px;border-radius:12px}.primary:hover{background:#543b72;text-decoration:none}
-.actions{border-top:1px solid #eee8e0;padding-top:12px}.actions .small{font-size:13px}
-#card{background:#302244;border-radius:28px;padding:32px;color:#fffaf0;min-height:438px;display:grid;align-content:center;position:relative;overflow:hidden}
-#card .small,#card p{color:#ddd4ec}#card .tag{color:#ffc792}#card h2{font:normal 35px/1.1 Georgia;letter-spacing:-1px;margin:10px 0}
-#intro{text-align:center}svg{width:100%;max-height:236px}#intro p{margin:12px auto 0;max-width:340px}
-.row{border-top:1px dashed #726285;padding:12px 0}.row strong{font-size:18px}.money{font:normal 58px Georgia;letter-spacing:-2px}
-.total{margin:12px 0 18px}.pill{font-size:14px;font-weight:600;color:#242433;padding:7px 13px;border-radius:40px;background:#ccea9f}.over{background:#ffac8a}
-#delta{background:#49375e;border-radius:12px;padding:12px 15px;color:#f7edff;margin:8px 0;font-size:15px}
-footer{border-top:1px solid #dbd6c9;padding:16px 0}#error{color:#a52e15;margin:10px 0}
-[hidden]{display:none!important}.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f37539;margin-right:6px}
-@media(max-width:800px){main{grid-template-columns:1fr;gap:24px}#card{padding:22px;min-height:350px}footer{flex-wrap:wrap}header .tag{font-size:10px;letter-spacing:1px}.actions{gap:5px}.primary{padding:12px}textarea{font-size:18px}.money{font-size:46px}}
-</style></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kosha · Grocery planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script>const preview=false, sampleData=/*SAMPLE*/null, catalogue=/*CATALOG*/null;</script>
+<script defer src="/app.js"></script>
+</head>
 <body>
-<header><div class="logo"><i>✳</i>Kosha</div><div class="tag"><span class="pulse"></span> Sample grocery prices</div></header>
-<main>
-<section>
-<h1>Your groceries,<br><em>within budget.</em></h1>
-<p>Tell me your budget, quantities and favourite brands in Hindi, English or Hinglish.</p>
-<form id="request"><textarea id="query" aria-label="Your shopping request" required maxlength="400" rows="3">₹150 mein 1 litre Amul doodh aur 400g bread chahiye.</textarea>
-<div class="actions"><button id="sample" class="small" type="button">Try offline example</button><button class="primary" id="plan">Plan my basket &nbsp; →</button></div></form>
-<div role="alert" id="error"></div>
-<div class="small" id="modeInfo">“Plan my basket” sends your text to Sarvam 105B. One pack per item unless you specify a quantity.</div>
-</section>
-<section id="card" aria-live="polite">
-<div id="intro">
-<svg viewBox="0 0 420 245" role="img" aria-label="Milk, a loaf of bread and greens in an orange basket">
-<circle cx="210" cy="124" r="112" fill="#49375e"/>
-<g stroke="#ffcb76" stroke-width="3" stroke-linecap="round"><path d="M63 76v27m-13-14h26m268-28v18m-9-9h18m-10 103v24m-12-12h24"/></g>
-<g transform="rotate(-13 140 110)"><path fill="#fff3d5" d="M109 60h68v119h-68z"/><path fill="#c7b6f1" d="M109 60l22-25h35l11 25z"/><path fill="#ab91e4" d="M131 24h35v13h-35zM109 81h68v46h-68z"/><text x="143" y="111" font-family="Georgia" font-weight="bold" font-size="18" text-anchor="middle" fill="#302244">Milk</text></g>
-<g transform="rotate(23 263 105)"><rect x="229" y="13" width="63" height="165" rx="32" fill="#ffbc5a"/><path d="M233 55l36-16m-36 44l40-18m-40 46l40-18" stroke="#d46b31" stroke-width="9" stroke-linecap="round"/></g>
-<path fill="#b8de83" d="M208 146Q151 108 183 42Q226 68 208 146M267 150Q284 75 329 88Q327 139 267 150"/>
-<path d="M84 131h252l-28 86q-3 12-17 12H129q-14 0-17-12z" fill="#ff753e"/>
-<rect x="77" y="123" width="266" height="19" rx="9" fill="#ffad65"/>
-<path stroke="#a63e23" stroke-width="11" stroke-linecap="round" d="M136 162l10 42m27-42l5 42m32-42v42m37-42l-5 42m42-42l-10 42"/>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l1.5 13a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1L5 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M5 18C0 6 13 7 20 3c0 8-1 20-15 15Zm-2 3L15 10"/></symbol>
 </svg>
-<h2 id="headline">One list, three stores</h2>
-<p id="detail">Compare the full cost, including delivery fees, before deciding where to shop.</p>
+<header><nav>
+<a href="/" class="brand" aria-label="Kosha home">
+<svg viewBox="0 0 50 48" aria-hidden="true"><path d="M25 2Q8 19 25 35Q42 19 25 2" fill="#d99428"/><path d="M4 10Q21 13 23 38Q5 32 4 10M46 10Q29 13 27 38Q45 32 46 10M0 30Q10 30 24 43Q6 45 0 30M50 30Q40 30 26 43Q44 45 50 30" fill="currentColor"/></svg>Kosha</a>
+<div class="links"><button data-open="guide">How it works</button><button class="outline" data-open="pantry"><svg><use href="#bag"/></svg>Grocery list<span id="badge" hidden></span></button></div>
+</nav></header>
+<main>
+<section class="hero">
+<div class="copy">
+<div class="kicker"><span></span> Smart grocery planner</div>
+<h1>Fill your basket.<br><em>Keep the change.</em></h1>
+<p class="lead">Tell Kosha what you need and your budget. Find the lowest total across three stores, delivery fees included.</p>
+<form id="request">
+<textarea id="query" maxlength="400" rows="2" aria-label="Shopping request" placeholder="₹150 mein 1 litre Amul doodh aur 400g bread chahiye…"></textarea>
+<div class="actions">
+<button class="add" data-open="pantry" type="button"><svg><use href="#plus"/></svg>Add items</button>
+<button class="primary" id="plan">Plan my basket <svg><use href="#arrow"/></svg></button>
+</div></form>
+<div id="error" role="alert"></div>
+<div id="examples"><span>Try a list</span><button id="sample" data-list="0">Breakfast</button><button data-list="1">Movie night</button><button data-list="2">Pantry staples</button></div>
+<div id="modeInfo"></div>
 </div>
-<div id="result" hidden>
-<div class="flex"><div class="tag" id="source"></div><span class="small" id="budget"></span></div>
-<div class="flex total"><div class="money" id="sum"></div><span class="pill" id="balance"></span></div>
-<div id="lines"></div><div id="delta"></div><div class="small" id="note"></div>
-</div></section></main>
-<footer><span>Sample catalogue · Milk, bread, eggs, paneer, chips, cola, atta, rice</span><span>Illustrative prices & fees · No orders placed</span></footer>
-<script>
-const $=id=>document.getElementById(id), money=n=>'₹'+(n/100).toLocaleString('en-IN');
-const original=$('query').value;
-function row(name,detail,price){
- const div=document.createElement('div'),label=document.createElement('div'),meta=document.createElement('div'),cost=document.createElement('strong');
- div.className='row';meta.className='small';label.textContent=name;meta.textContent=detail;cost.textContent=money(price);
- label.append(meta);div.append(label,cost);$('lines').append(div)
-}
-function render(d){
- $('source').textContent=d.live?'Sarvam 105B · Live':'Offline example';
- $('budget').textContent=money(d.budget)+' budget'+(d.people?' · '+d.people+' people':'');
- $('sum').textContent=money(d.total);$('balance').classList.toggle('over',!!d.shortfall);
- $('balance').textContent=d.shortfall?money(d.shortfall)+' over budget':money(d.remaining)+' left';
- $('lines').replaceChildren();
- d.basket.forEach(i=>row(i.brand+' '+i.item,i.count+' × '+i.unit+' · '+i.store+(i.locked?' · Brand locked':''),i.price));
- row('Delivery fees',Object.keys(d.fees).join(' + '),Object.values(d.fees).reduce((a,b)=>a+b,0));
- $('delta').textContent=d.baseline>d.total?'Save '+money(d.baseline-d.total)+' vs. picking the cheapest items separately ('+money(d.baseline)+').':'Picking the cheapest items also gives the lowest total here.';
- $('note').textContent=(d.shortfall?'All required items kept. ':'')+'Sample prices · Check quantities and brand choices.';
- $('intro').hidden=true;$('result').hidden=false;
-}
-const preview=false, sampleData=/*SAMPLE*/null;
-const restart='Open Start-Kosha.cmd in your Kosha folder. Keep the terminal open and use the new tab.';
-if(preview){
- $('plan').textContent='Preview basket →';
- $('sample').hidden=true;
- $('query').readOnly=true;
- $('modeInfo').textContent='Offline preview · For live Sarvam requests, '+restart;
-}
-async function run(live){
- if(preview)live=false;
- if(!live && sampleData){
-   $('query').value=original;
-   $('error').textContent='';
-   render(sampleData);
-   return;
- }
- if(!live)$('query').value=original;
- $('error').textContent='';$('result').hidden=true;$('intro').hidden=false;
- $('headline').textContent=live?'Reading your list…':'Loading example…';$('detail').textContent=live?'Sarvam 105B is finding your budget, products and brand preferences.':'Using a fixed shopping list.';
- for(const el of $('request').elements)el.disabled=true;
- try{
- if(location.protocol==='file:')throw Error(restart);
- const res=await fetch(live?'/plan':'/sample',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('query').value}),signal:AbortSignal.timeout(26000)});
- if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Unexpected server response. '+restart);
- const d=await res.json();if(!res.ok)throw Error(d.error);render(d);
- }catch(e){
-   const offline=e instanceof TypeError;
-   $('error').textContent=offline?'Cannot reach the local Kosha server. '+restart:
-     e.name==='TimeoutError'?'Sarvam took too long. Please retry or use the offline example.':e.message;
-   $('headline').textContent=offline?'Server disconnected':'Please try again';
-   $('detail').textContent='No live basket calculated. The offline example uses a fixed list.';
- }
- finally{for(const el of $('request').elements)el.disabled=false}
-}
-$('request').onsubmit=e=>{e.preventDefault();run(true)};$('sample').onclick=()=>run(false);
-$('query').oninput=()=>{$('result').hidden=true;$('intro').hidden=false;$('headline').textContent='Ready for a new list';$('detail').textContent='Plan again to update your basket.';$('error').textContent=''};
-</script></body></html>
+<div class="art" id="art"><img src="/basket.webp" alt="An illustrated woven basket of groceries with a checked cloth" fetchpriority="high"></div>
+<section id="result" hidden aria-live="polite" tabindex="-1">
+<div class="pair"><span class="kicker" id="source"></span><button id="closeResult" aria-label="Close basket"><svg><use href="#x"/></svg></button></div>
+<h2>Your basket</h2><div id="budget"></div>
+<div id="lines"></div><div class="pair total"><span id="sum"></span><span id="balance"></span></div>
+<div id="delta"></div><small>Simulated prices and fees · No order placed</small>
+</section>
+</section>
+<section class="stores" aria-label="Stores with sample prices">
+<span class="caption">Simulated prices</span>
+<div class="marks"><b>blink<span>it</span></b><b>zepto</b><b>instamart</b></div>
+<button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
+</section>
+</main>
+<dialog id="guide"><div class="pair"><div class="kicker">Kosha</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<h2>How it works</h2>
+<h3>1. Start with your list</h3><p>Pick an example or use Add items to set quantities and a budget. These options work without AI.</p>
+<h3>2. Say it your way</h3><p>In live mode, type in English, Hindi or Hinglish. Sarvam 105B reads the budget, packs and brands. Check the quantities before relying on the total.</p>
+<h3>3. Compare the whole basket</h3><p>Kosha checks each store combination and includes flat delivery fees. All product prices and fees are simulated. Availability and checkout totals may differ. No purchases are made.</p>
+<button class="primary" data-close>Got it</button></dialog>
+<dialog id="pantry"><div class="pair"><div class="kicker">Build a list</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<h2>Grocery list</h2><p><span id="listHint">Choose your packs.</span></p>
+<form id="custom"><label class="pair">Your budget (₹)<input id="amount" type="number" required min="1" max="1000000" value="300"></label>
+<div id="products"></div><div class="pair bar"><button id="reset" type="button">Clear list</button><button id="useList" class="primary" disabled>Use list</button></div>
+</form></dialog>
+</body></html>

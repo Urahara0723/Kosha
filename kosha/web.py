@@ -4,7 +4,7 @@ import webbrowser
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import BoundedSemaphore
-from .intent import ROOT, DEMO, extract, quote
+from .intent import ROOT, DEMO, CATALOG, extract, quote
 
 busy = BoundedSemaphore(1)
 
@@ -13,7 +13,7 @@ class App(BaseHTTPRequestHandler):
     def reply(self, status, body, mime="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith("image/") else mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Length", str(len(data)))
@@ -21,31 +21,45 @@ class App(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path in ("/style.css", "/app.js", "/basket.webp"):
+            mime = {".css": "text/css", ".js": "text/javascript", ".webp": "image/webp"}
+            file = ROOT / "web" / self.path[1:]
+            if file.is_file():
+                return self.reply(200, file.read_bytes(), mime[file.suffix])
         if self.path == "/":
             page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
             sample = dict(quote(DEMO), live=False, tokens=None)
             page = page.replace("/*SAMPLE*/null", json.dumps(sample))
+            catalogue = {k: v[:2] for k, v in CATALOG.items()}
+            page = page.replace("/*CATALOG*/null", json.dumps(catalogue))
             if getattr(self.server, "preview", False):
                 page = page.replace("const preview=false", "const preview=true")
             return self.reply(200, page.encode(), "text/html")
         self.reply(404, {})
 
     def do_POST(self):
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            n = 0
+        if not 0 < n <= 4096:
+            return self.reply(400, {"error": "Check your request length."})
+        # Consume the bounded body before rejecting a request to avoid TCP resets on Windows.
+        raw = self.rfile.read(n)
         hosts = {f"{h}:{self.server.server_port}" for h in ("localhost", "127.0.0.1")}
         host = self.headers.get("Host")
         if (host not in hosts or self.headers.get("Origin") != "http://" + host
                 or self.headers.get("Content-Type") != "application/json"
-                or self.path not in ("/sample", "/plan")):
+                or self.path not in ("/sample", "/plan", "/basket")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
         if self.path == "/plan" and getattr(self.server, "preview", False):
             return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
         if not busy.acquire(False):
             return self.reply(429, {"error": "A request is already running."})
         try:
-            n = int(self.headers.get("Content-Length", "0"))
-            if not 0 < n <= 4096:
-                raise ValueError("Check your request length.")
-            body = json.loads(self.rfile.read(n))
+            body = json.loads(raw)
+            if self.path == "/basket":
+                return self.reply(200, dict(quote(body), live=False, tokens=None))
             text = body.get("text") if isinstance(body, dict) else None
             if not isinstance(text, str) or not 1 <= len(text.strip()) <= 400:
                 raise ValueError("Describe your shopping list in up to 400 characters.")

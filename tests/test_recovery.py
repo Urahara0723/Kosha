@@ -40,3 +40,31 @@ class RecoveryTests(unittest.TestCase):
         self.assertIn('"total": 14500', page)
         self.assertNotIn("SARVAM_API_KEY", page)
         extract.assert_not_called()
+    @patch("kosha.web.extract")
+    def test_preview_custom_basket(self, extract):
+        self.server.preview = True
+        conn = HTTPConnection(*self.server.server_address, timeout=3)
+        self.addCleanup(conn.close)
+        body = {"budget": 150, "items": [
+            {"id": "milk", "packs": 2, "brand": "Amul"},
+            {"id": "bread", "packs": 1}]}
+        conn.request("POST", "/basket", json.dumps(body),
+                     {"Origin": self.origin, "Content-Type": "application/json"})
+        result = json.load(conn.getresponse())
+        self.assertEqual(result["shortfall"], 5500)
+        self.assertTrue(result["basket"][0]["locked"])
+        self.assertFalse(result["live"])
+        extract.assert_not_called()
+
+    def test_assets(self):
+        for name in ("basket.webp", "style.css", "app.js"):
+            conn = HTTPConnection(*self.server.server_address, timeout=3)
+            self.addCleanup(conn.close)
+            conn.request("GET", "/" + name)
+            response = conn.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertTrue(response.read())
+        conn = HTTPConnection(*self.server.server_address, timeout=3)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/.env")
+        self.assertEqual(conn.getresponse().status, 404)

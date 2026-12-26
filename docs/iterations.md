@@ -37,3 +37,13 @@
 **Verification** — 17 tests passed. Browser checks simulated a provider outage and then stopped a test server. The disconnected page showed restart guidance and its offline button still returned the labelled ₹145 example. Live inference could not be reverified in this workspace.
 
 **Spend and next step** — No additional paid calls during recovery tests. Mindcase ₹0 cumulative of ₹200. Prior confirmed Sarvam usage was 1,698 tokens. Billing for the interrupted request is unknown. Verify a fresh live response on the user's machine.
+
+## 004 · 26 December 2026 · Grocery planner redesign
+
+**Why** — The previous preview could only show a fixed breakfast basket. A shopper needs to try a different budget and see the effect of changing quantities.
+
+**What changed** — Added an ivory and emerald design, a custom basket illustration, a mobile layout and a receipt showing fees, locked brands and the budget difference. Three preset lists and a grocery picker submit structured packs directly to the planner. Free text in live mode still goes to Sarvam.
+
+**Results** — 19 offline tests passed, up from 17. Browser checks covered 320, 390, 768, 900 and 1280 px without horizontal overflow. Breakfast was ₹145. Doubling the locked Amul milk quantity made it ₹205. Movie night was ₹125 and pantry staples ₹235. All prices are simulated. The preloaded breakfast example also worked after a simulated connection failure.
+
+**Spend and limits** — No API calls for this redesign. Mindcase ₹0 of ₹200 cumulative. Prior confirmed Sarvam usage remains 1,698 tokens, with the earlier interrupted request unverified. The manual picker starts a new list when switching from free text. Next, verify live input on the redesigned page before recording a replacement demo.

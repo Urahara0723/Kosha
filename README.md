@@ -16,7 +16,7 @@ Use Python 3.11 or newer. On Windows, double-click **Start-Kosha.cmd**. On any p
 python -m kosha.web --open
 ```
 
-Open [localhost](http://127.0.0.1:8765/) if your browser does not open automatically. Use **Try offline example** for a fixed sample without credentials. To use **Plan my basket**, set SARVAM_API_KEY in the server environment or a local .env file. Keep that file private. Each live submission sends the text to Sarvam and consumes credits. Stop the local server with Ctrl+C.
+Open [localhost](http://127.0.0.1:8765/) if your browser does not open automatically. Choose **Breakfast** for a fixed example without credentials. To use **Plan my basket**, set SARVAM_API_KEY in the server environment or a local .env file. Keep that file private. Free-text submissions send the text to Sarvam and consume credits. Stop the local server with Ctrl+C.
 
 **What is real?** Sarvam 105B reads a typed request via the [chat API](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2). Python checks the returned fields, filters brand choices and minimises the basket cost. The eight grocery products, store offers and flat fees are illustrative. Kosha has no live commerce connection. The browser receives the quote and never receives your key.
 
@@ -51,3 +51,9 @@ Current scope excludes live inventory, varying checkout fees, promotions, orderi
 ## Recovering from a connection error
 
 Open Start-Kosha.cmd from the repository folder, leave its terminal running and use the new tab it opens. The port can change if another local server is running. A browser tab alone cannot run the Python backend. To run without provider access, use `python -m kosha.web --preview --open`. The offline example is a fixed basket stored in the loaded page. It never substitutes for a live result.
+
+## Interface
+
+[Desktop preview](docs/Kosha-Desktop.png) · [Mobile preview](docs/Kosha-Mobile.png)
+
+Choose Breakfast, Movie night or Pantry staples, then Plan my basket. Use Grocery list to change pack counts or budget. The manual picker starts a fresh list when switching from free text. Only typing a custom request in live mode sends text to Sarvam. The earlier checkpoint recording shows the previous interface.
