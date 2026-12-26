@@ -89,3 +89,11 @@
 **Limits and next step** - Offline typing accepts unique catalogue names, one pack each. Use + for specific quantities. Live Sarvam parsing was not exercised. The prototype microphone was a simulation and is omitted. Next, test the selected layout with a real Hinglish request in live mode.
 
 **Spend** - No new paid calls. Mindcase INR 0 of 200 cumulative. Last confirmed Sarvam usage 1,698 tokens with one earlier interrupted request unverified.
+
+## 010 - 26 December 2026 - Checkpoint 2 video
+
+**What and why** - Replaced the older split-screen demo with a widescreen market walkthrough and a separate vertical edit for phones. Both ask whether milk and bread fit a INR 150 budget after delivery. The browser recording shows live Sarvam 105B parsing. An animated summary identifies the extracted items and budget while shortening the wait. The receipt close-up comes from the matching verification run. Sound effects and text make the demonstration usable with or without audio.
+
+**Results** - Two live requests preserved the Amul preference and yielded INR 60 milk, INR 65 bread and INR 20 delivery. The simulated basket total was INR 145 with INR 5 left. Reviewed rendered frames, duration and audio and video streams. Both H.264 MP4 files have 450 frames at 30 fps, with AAC audio. No changes to the planner.
+
+**Spend and limits** - Sarvam reported 339 tokens per request, 678 this iteration and 2,376 confirmed cumulative, plus one earlier interrupted request with unknown usage. Mindcase INR 0 of 200 cumulative. Prices and delivery fees are simulated. Next, verify anonymous viewing on the chosen host before submitting the link.
