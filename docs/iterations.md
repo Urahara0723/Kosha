@@ -105,3 +105,7 @@
 **How** - Added illustrated food, timed price reveals and an original locally synthesized instrumental after an audio transfer failed. Reused the verified live Sarvam recording and matching receipt with a shortened wait. Preserved both previous edits. Prices are simulated and the comparison is specific to this example.
 
 **Checks and spend** - Both 15-second edits decoded with 450 video frames and AAC audio. Reviewed the story frames and ran 19 passing tests. No new Sarvam or Mindcase requests. Confirmed cumulative usage remains 2,376 Sarvam tokens plus an earlier interrupted request of unknown usage, and INR 0 of INR 200 Mindcase spend. Next, verify anonymous viewing before submitting the selected video.
+
+## 012 - 26 December 2026 - Short project handoffs
+
+Previously, resuming a topic meant finding decisions in the conversation and historical log. Added a compact project overview and five topic queues, plus guidance for targeted reads and concise test output. The planner and its safeguards are unchanged. Check the handoff against the next task before assuming token savings. No provider requests. Mindcase INR 0 of 200 and Sarvam 2,376 confirmed tokens plus one earlier interrupted request of unknown usage.
