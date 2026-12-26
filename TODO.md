@@ -10,12 +10,12 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 ## Kosha — Backend
 
 - [ ] Benchmark Hindi, Hinglish and English requests for quantity, budget and brand accuracy. Start with offline fixtures.
-- [ ] Verify billing and shared spend controls before any paid Mindcase integration. Test pack matching with fixtures first.
+- [ ] Match requested quantities and brands to live packs before replacing simulated basket prices.
 
 ## Kosha — Frontend
 
 - [ ] Allow shoppers to review and correct extracted quantities and brands before comparison.
-- [ ] Check the market layout on a physical phone. Test the local microphone and Saaras with one short Hinglish list.
+- [ ] Check the market layout on a physical phone. Test the physical microphone with a Hinglish list.
 
 ## Kosha — Marketing
 

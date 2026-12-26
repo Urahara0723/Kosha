@@ -24,7 +24,7 @@ python -m kosha.web --open
 
 Open [localhost](http://127.0.0.1:8765/) if your browser does not open automatically. Choose **Breakfast** for a fixed example without credentials. To use **Plan my basket**, set SARVAM_API_KEY in the server environment or a local .env file. Keep that file private. Free-text submissions send the text to Sarvam and consume credits. Stop the local server with Ctrl+C.
 
-**What is real?** Sarvam 105B reads a typed request via the [chat API](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2). Python checks the returned fields, filters brand choices and minimises the basket cost. The eight grocery products, store offers and flat fees are illustrative. Kosha has no live commerce connection. The browser receives the quote and never receives your key.
+**What is real?** Sarvam 105B reads a typed request via the [chat API](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2). Python checks the returned fields, filters brand choices and minimises the basket cost. The eight grocery products, store offers and flat fees are illustrative. Basket totals remain simulated. Local live product search is separate. The browser receives the quote and never receives your key.
 
 **What to check** — Verify the inferred items and quantities. One pack is the default if unspecified. The number of people is context only. The model can miss details. Explicitly request whole packs of milk (1 L), bread (400 g), eggs (6), paneer (200 g), chips (50 g), cola (1 L), atta (1 kg) or rice (1 kg). The demo asks for clarification on unsupported requests when the model flags them. It never places orders.
 
@@ -50,10 +50,16 @@ The synthetic example locks milk to Amul and sets a ₹150 budget. Kosha selects
 
 Run python -m kosha.web and open /market on the printed local address in a browser supporting MediaRecorder. Press the mic, record up to 15 seconds and stop. Transcribe sends the audio to Saaras v4 and consumes credits. Review the text before using it. Plan basket sends the reviewed text to Sarvam 105B separately. Preview mode disables voice.
 
+## Local product search
+
+Open /market in live mode. Search live prices checks one product across Blinkit, Zepto and Instamart in New Delhi 110065. The search sends the product and location to Mindcase. Compare pack sizes manually. Delivery fees are excluded. A failed store is not evidence of missing inventory. The public demo never calls Mindcase.
+
+Requires MINDCASE_API_KEY in the private server environment or .env and the original persistent local project ledger. Never recreate a missing ledger or enable another deployment against a separate ledger. Each attempt reserves INR 1 per store without refunds, including on timeouts. Results are cached in memory for ten minutes.
+
 ## Next iterations
 
 1. Test voice input on hardware and add editable constraint confirmation.
-2. Verify Mindcase billing, then add cached price retrieval and pack-size matching. Keep offline demo data visibly labelled.
+2. Match pack sizes before using live listings in basket totals. Keep offline demo data visibly labelled.
 3. Offer substitutions with explicit approval and benchmark on a larger multilingual set.
 
 Current scope excludes live inventory, varying checkout fees, promotions, ordering and speech in the public demo. See the [iteration log](docs/iterations.md) for evidence and limits.

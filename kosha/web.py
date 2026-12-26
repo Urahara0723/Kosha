@@ -1,5 +1,6 @@
 """Run the private local demo with python -m kosha.web."""
 import json
+from .products import search
 from .voice import TYPES, transcribe
 import webbrowser
 import sys
@@ -59,9 +60,9 @@ class App(BaseHTTPRequestHandler):
         host = self.headers.get("Host")
         if (host not in hosts or self.headers.get("Origin") != "http://" + host
                 or (mime not in TYPES if voice else self.headers.get("Content-Type") != "application/json")
-                or self.path not in ("/sample", "/plan", "/basket", "/voice")):
+                or self.path not in ("/sample", "/plan", "/basket", "/voice", "/products")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
-        if (voice or self.path == "/plan") and getattr(self.server, "preview", False):
+        if self.path in ("/voice", "/plan", "/products") and getattr(self.server, "preview", False):
             return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
         if not busy.acquire(False):
             return self.reply(429, {"error": "A request is already running."})
@@ -69,6 +70,10 @@ class App(BaseHTTPRequestHandler):
             if voice:
                 return self.reply(200, {"transcript": transcribe(raw, mime)})
             body = json.loads(raw)
+            if self.path == "/products":
+                if not isinstance(body, dict):
+                    raise ValueError("Enter a product.")
+                return self.reply(200, search(body.get("query"), body.get("pin")))
             if self.path == "/basket":
                 return self.reply(200, dict(quote(body), live=False, tokens=None))
             text = body.get("text") if isinstance(body, dict) else None
@@ -97,5 +102,5 @@ if __name__ == "__main__":
         url = f"http://127.0.0.1:{server.server_port}/"
         print("Kosha", url, flush=True)
         if "--open" in sys.argv:
-            webbrowser.open(url)
+            webbrowser.open(url + "market")
         server.serve_forever()

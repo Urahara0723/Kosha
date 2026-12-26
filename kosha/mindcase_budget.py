@@ -10,7 +10,7 @@ def reserve(database, maximum_paise):
         raise ValueError("A verified positive upper bound in paise is required")
     if not database or str(database) == ":memory:":
         raise ValueError("Use a persistent ledger")
-    with closing(sqlite3.connect(database)) as db, db:
+    with closing(sqlite3.connect(database, uri=True)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TABLE IF NOT EXISTS reservations (paise INTEGER NOT NULL)")
         spent = db.execute("SELECT COALESCE(SUM(paise),0) FROM reservations").fetchone()[0]

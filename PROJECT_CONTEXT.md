@@ -16,12 +16,12 @@ Public sample demo https://kosha-basket.dewyadage32.chatgpt.site uses web/demo.j
 | --- | --- |
 | Request handling | kosha/web.py serves both layouts. /plan uses Sarvam 105B. /basket prices a structured list locally. |
 | Grocery logic | kosha/intent.py extracts and validates requests, including brand and pack constraints. kosha/planner.py compares store combinations with delivery fees. Eight products and three stores use simulated offers. |
-| Budget | kosha/mindcase_budget.py contains spend controls. No live commerce integration. Follow AGENTS.md before enabling paid traffic. |
+| Budget | kosha/mindcase_budget.py contains spend controls. Local /products uses products.py and a single persistent ledger. No live checkout. Follow AGENTS.md before enabling paid traffic. |
 | Interface | web/index.html and web/app.js share controls. web/style.css is shared and web/market.css styles /market. Keep the selected bag wordmark, #0276DB, Bricolage Grotesque and Instrument Sans. |
 | Evidence | tests/ covers intent, planning, budget and recovery. docs/iterations.md records results. Reuse docs/Kosha-Story.mp4 and docs/Kosha-Story-Vertical.mp4 for the current 15-second demo. |
 
 ## Verified on 26 December 2026
 
-Checkpoint 2 was submitted through Tally. Public GitHub commit 2cf5b1c includes the demo and README. The live recording uses Sarvam for text extraction with simulated prices. Voice input is local only via /voice and kosha/voice.py, tested with a mock. No live inventory or ordering. Confirmed Sarvam usage was 2,376 tokens plus an earlier interrupted request of unknown usage. Mindcase spend was INR 0 of 200.
+Checkpoint 2 was submitted through Tally. Public GitHub commit 2cf5b1c includes the demo and README. The live recording uses Sarvam for text extraction with simulated prices. Voice input is local only via /voice and kosha/voice.py, tested with synthetic WebM speech and live transcription. Local product lookup covers 110065. No ordering. Confirmed Sarvam usage was 2,376 tokens plus an earlier interrupted request of unknown usage. At iteration 015 Mindcase reported USD 0.006, with INR 6 of 200 reserved.
 
 See [TODO.md](TODO.md) for open work. Check external status before repeating a submission.

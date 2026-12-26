@@ -88,7 +88,7 @@ function marketRequest(){
   const budget=Number($('limit').value);
   const text=$('query').value.trim();
   if(!selected && !preview){
-    if(budget && /₹|\b(?:rs|inr|rupees)\b/i.test(text))
+    if(budget && hasBudget(text))
       throw Error('Use either the budget field or an amount in your message.');
     return {text:budget?'Budget: ₹'+budget+'. '+text:text};
   }
@@ -188,7 +188,10 @@ if(market){
   document.querySelector('.hero').hidden=true;
   // Reuse the planner controls so both layouts share one basket and request flow.
   $('chat').insertBefore($('query'),$('limit').parentElement);
-  if(!preview && navigator.mediaDevices?.getUserMedia && window.MediaRecorder)installVoice();
+  if(!preview){
+    installVoice();
+    installSearch();
+  }
   $('chat').append($('plan'));
   $('composer').append($('error'));
   $('receipt').append($('result'));
@@ -238,7 +241,26 @@ function installVoice(){
     send.textContent='Transcribe';
     status.textContent='';
   }
-  mic.onclick=()=>{reset();modal.showModal()};
+  const file=$('audioFile');
+  mic.onclick=()=>{
+    reset();
+    file.value='';
+    record.hidden=!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+    modal.showModal();
+  };
+  file.onchange=()=>{
+    const audio=file.files[0];
+    if(!audio)return;
+    reset();
+    const type={wav:'audio/wav',webm:'audio/webm',ogg:'audio/ogg',m4a:'audio/mp4',mp4:'audio/mp4'}[audio.name.split('.').pop().toLowerCase()];
+    if(!type || !audio.size || audio.size>1000000){
+      status.textContent='Choose a WAV, WebM, OGG or M4A file up to 1 MB.';
+      return;
+    }
+    clip=new Blob([audio],{type});
+    send.disabled=false;
+    status.textContent='Ready to transcribe.';
+  };
   modal.onclose=reset;
   record.onclick=async()=>{
     if(active){stop();return}
@@ -249,7 +271,8 @@ function installVoice(){
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(id!==epoch || !modal.open){stream.getTracks().forEach(t=>t.stop());return}
-      const recorder=new MediaRecorder(stream);
+      const preferred=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+      const recorder=new MediaRecorder(stream,preferred?{mimeType:preferred}:{});
       const parts=[];
       recorder.ondataavailable=e=>parts.push(e.data);
       recorder.onstop=()=>{
@@ -273,6 +296,10 @@ function installVoice(){
   send.onclick=async()=>{
     if(!draft.hidden){
       if(!draft.value.trim())return;
+      if(hasBudget(draft.value) && $('limit').value){
+        if(!confirm('Use the spoken budget instead of the budget field?'))return;
+        $('limit').value='';
+      }
       $('query').value=draft.value.trim();
       $('query').dispatchEvent(new Event('input'));
       modal.close();
@@ -292,7 +319,55 @@ function installVoice(){
       send.textContent='Use transcript';
       status.textContent='Check quantities, brands and budget. Use only one budget.';
       draft.focus();
-    }catch(e){if(id===epoch)status.textContent=e.message}
+    }catch(e){if(id===epoch)status.textContent=e instanceof TypeError?'Connection lost. Reopen Start-Kosha.cmd and try again.':e.message}
     finally{if(id===epoch)send.disabled=record.disabled=false}
+  };
+}
+
+function hasBudget(text){
+  return /₹|\b(?:rs|inr|rupees?|rupaye|rupay)\b|रुपये|रुपए|रुपया/i.test(text);
+}
+function installSearch(){
+  $('prices').hidden=false;
+  const input=$('product'), output=$('offers'), message=$('lookupStatus');
+  $('prices').addEventListener('click',()=>{
+    if(!selected && $('query').value.trim() && $('query').value.length<=90){
+      input.value=$('query').value.trim();
+      output.replaceChildren();
+      message.textContent='Check the product name before searching.';
+    }
+  });
+  input.oninput=()=>{output.replaceChildren();message.textContent=''};
+  $('lookupForm').onsubmit=async e=>{
+    e.preventDefault();
+    if(input.disabled)return;
+    const query=input.value.trim();
+    input.disabled=$('find').disabled=true;
+    output.replaceChildren();
+    message.textContent='Checking three stores…';
+    const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;output.append(el)};
+    try{
+      const response=await fetch('/products',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({query,pin:'110065'}),signal:AbortSignal.timeout(130000)});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error);
+      const normal=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,'');
+      const words=query.split(/\s+/).map(normal).filter(Boolean);
+      message.textContent=(data.cached?'Cached within 10 minutes':'Latest search')+' · Check pack sizes before comparing.';
+      for(const [store,info] of Object.entries(data.stores)){
+        add('h3',store);
+        if(info.error){add('p',info.error);continue}
+        const matches=[],others=[];
+        for(const r of info.rows){
+          const name=normal(r.name);
+          (words.length && words.every(w=>name.includes(w))?matches:others).push(r);
+        }
+        if(!matches.length)add('p','No name match in these results.');
+        const line=r=>add('p',r.name+' · '+r.pack+' · '+money(r.price)+(r.available?'':' · Stock unavailable or unconfirmed'));
+        matches.forEach(line);
+        if(others.length){add('strong','Other results');others.forEach(line)}
+      }
+    }catch(err){message.textContent=err.message}
+    finally{input.disabled=$('find').disabled=false}
   };
 }

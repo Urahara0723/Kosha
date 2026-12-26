@@ -117,3 +117,11 @@ Previously a judge needed Python to try custom baskets. Exported only public ass
 ## 014 - 26 December 2026 - Voice list entry
 
 The local market planner previously required typing or selecting packs. Added a 15-second recorder with explicit upload to Saaras v4 and editable text before replacing the shopping list. Tested WebM capture with a synthetic audio stream and mocked transcript at 320, 390 and 1366 px. Preview rejected /voice. The initial fake microphone did not start. Hardware and provider accuracy remain unverified. Next, try one short real request. No new provider calls. Mindcase INR 0 of 200 and Sarvam 2,376 confirmed tokens plus one earlier unverified request.
+
+## 015 - 26 December 2026 - Voice recovery and live product search
+
+The local server had stopped and the launcher opened the split planner. It now opens /market. Added audio file fallback, recorder format selection and confirmation for spoken budget conflicts. Real Saaras calls accepted synthetic WAV and WebM speech. A 390 px browser upload produced the expected milk and bread transcript and a simulated INR 145 quote via Sarvam 105B. Physical microphone access remains unverified.
+
+The eight-item catalogue cannot cover arbitrary products. Added separate local Mindcase search with explicit submission, ten-minute cache, stock flags, name grouping and pack labels. Diet Coke and KitKat returned five rows per store across three stores in 110065. Name overlap is not proof of product equivalence. Next, verify exact variants before using live offers in baskets. 24 unit tests passed.
+
+Verified per-row USD 0.0002 pricing, no negotiated rates, max five rows per call. Six live calls reported USD 0.006 total. Conservative ledger reservations INR 6 of 200. No automatic retries. Sarvam 105B cumulative confirmed 3,036 tokens plus one earlier interrupted request. Three short Saaras calls, credit cost unverified.

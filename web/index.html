@@ -34,6 +34,7 @@
 <small>Explore with sample prices</small>
 <h1><span><span>Fill</span> <span>your</span> <span>basket.</span></span> <em><span>Keep</span> <span>the</span> <span>change.</span></em></h1>
 <p>One grocery list, three stores. Find the lowest total with delivery fees included.</p>
+<button id="prices" hidden data-open="lookup">Search live prices · 110065</button>
 <div id="composer">
 <div class="deck" role="group" aria-label="Example grocery lists">
 <button data-list="0"><svg viewBox="0 0 24 24"><path d="M4 19V10C0 6 4 3 8 3h8c4 0 8 3 4 7v9q0 2-2 2H6q-2 0-2-2Z M8 8h.1M12 7h.1M16 9h.1"/></svg>Breakfast</button>
@@ -76,9 +77,16 @@
 <button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
 </section>
 </main>
+<dialog id="lookup" aria-label="Live prices">
+<div class="pair"><h2>Live prices</h2><button data-close aria-label="Close search"><svg><use href="#x"/></svg></button></div>
+<p>New Delhi · 110065. Search one product at a time. Up to five listings per store. Delivery fees excluded. Searches use Mindcase credits and are cached for 10 minutes.</p>
+<form id="lookupForm" class="pair"><input id="product" aria-label="Product name" required minlength="2" maxlength="90" placeholder="Diet Coke, KitKat…"><button id="find" class="primary">Search</button></form>
+<p id="lookupStatus" role="status"></p><div id="offers"></div>
+</dialog>
 <dialog id="voice" aria-labelledby="voiceTitle">
 <div class="pair"><h2 id="voiceTitle">Speak your list</h2><button data-close aria-label="Cancel recording"><svg><use href="#x"/></svg></button></div>
 <p>Record up to 15 seconds. Only Transcribe sends audio to Sarvam Saaras and uses credits. Review the text before replacing your list.</p>
+<label>Or choose a short audio file <input id="audioFile" type="file" accept=".wav,.webm,.ogg,.m4a,.mp4"></label>
 <p role="status" id="voiceStatus"></p>
 <textarea hidden id="draft" aria-label="Review transcript" maxlength="370"></textarea>
 <div class="pair"><button id="record">Record</button><button id="transcribe" class="primary" disabled>Transcribe</button></div>

@@ -131,3 +131,10 @@ h2,h3{font:500 var(--heading-3)/1.2 var(--display);letter-spacing:-.04em}
  #chat:has(#mic) #plan{width:40px;padding:0}
 }
 @media(max-width:360px){#chat:has(#mic){gap:4px;padding:8px}#chat:has(#mic) label{padding:0 5px}}
+#welcome #prices{margin:12px auto;padding:9px 18px;background:var(--blue);color:white;border-radius:30px}
+#lookupForm{gap:8px}
+#product{flex:1;min-width:0;text-align:left;padding:10px}
+#lookupForm .primary{padding:10px 16px}
+#offers h3{text-transform:capitalize;margin-top:24px}
+#offers p{font-size:14px;border-bottom:1px solid var(--rule);padding-bottom:9px}
+#audioFile{display:block;width:100%;margin:8px 0}
