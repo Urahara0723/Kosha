@@ -97,3 +97,11 @@
 **Results** - Two live requests preserved the Amul preference and yielded INR 60 milk, INR 65 bread and INR 20 delivery. The simulated basket total was INR 145 with INR 5 left. Reviewed rendered frames, duration and audio and video streams. Both H.264 MP4 files have 450 frames at 30 fps, with AAC audio. No changes to the planner.
 
 **Spend and limits** - Sarvam reported 339 tokens per request, 678 this iteration and 2,376 confirmed cumulative, plus one earlier interrupted request with unknown usage. Mindcase INR 0 of 200 cumulative. Prices and delivery fees are simulated. Next, verify anonymous viewing on the chosen host before submitting the link.
+
+## 011 - 26 December 2026 - The second delivery fee
+
+**Why and what changed** - The earlier checkpoint films jumped from a shopping request to a total without showing the alternative. The new story follows a shopper with INR 150. INR 60 milk plus INR 60 bread looks affordable until two INR 20 fees raise the bill to INR 160. Kosha finds both at one store for INR 125 plus INR 20 delivery. The simulated saving is INR 15, leaving INR 5 in the budget.
+
+**How** - Added illustrated food, timed price reveals and an original locally synthesized instrumental after an audio transfer failed. Reused the verified live Sarvam recording and matching receipt with a shortened wait. Preserved both previous edits. Prices are simulated and the comparison is specific to this example.
+
+**Checks and spend** - Both 15-second edits decoded with 450 video frames and AAC audio. Reviewed the story frames and ran 19 passing tests. No new Sarvam or Mindcase requests. Confirmed cumulative usage remains 2,376 Sarvam tokens plus an earlier interrupted request of unknown usage, and INR 0 of INR 200 Mindcase spend. Next, verify anonymous viewing before submitting the selected video.
