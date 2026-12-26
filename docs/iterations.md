@@ -71,3 +71,11 @@
 **Checks** — Compared 1366 px desktop and 390 px phone layouts. Start planning returned the ₹145 breakfast example. Adding a six-pack of eggs through Grocery list returned ₹196 including fees. These are sample prices. The extra opening click is a design trade-off, with no measured effect on user behaviour.
 
 **Spend** — No new API requests. Mindcase ₹0 of ₹200. Last confirmed Sarvam usage 1,698 tokens with one earlier interrupted request unverified. Live inference and the demo recording were unchanged.
+
+## 008 - 26 December 2026 - Brightpath typography
+
+**Why and how** - Matched the Framer project's public preview at https://brightpath-wbs.framer.website/ to bring its type scale and spacing to /market. Replaced Segoe UI with locally served Bricolage Grotesque for headings and Instrument Sans for text on both layouts. Kept Kosha's logo, illustration and planner. The market headline went from 76.3 px at 1440 px to 103 px with 100% line height and -0.06em tracking. Below 1200 and 810 px it uses 62 and 50 px. Side padding is 30/30/20 px and heading word gaps are 14/10/8 px.
+
+**Checks** - All 19 unit tests passed. Both fonts loaded at nine widths from 320 to 1440 px. The simulated breakfast basket returned INR 145 throughout, with no horizontal overflow. The phone layout uses a compact help button and narrower controls. Kosha's supporting sentence adds vertical space compared with Brightpath. Next, check the opening screen on a physical phone before recording.
+
+**Spend** - No new paid calls. Mindcase INR 0 of 200 cumulative. Last confirmed Sarvam usage 1,698 tokens with one earlier interrupted request unverified.

@@ -13,7 +13,7 @@ class App(BaseHTTPRequestHandler):
     def reply(self, status, body, mime="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Type", mime if mime.startswith("image/") else mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith(("image/", "font/")) else mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Length", str(len(data)))
@@ -21,6 +21,8 @@ class App(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path in ("/fonts/bricolagegrotesque.woff2", "/fonts/instrumentsans.woff2"):
+            return self.reply(200, (ROOT / "web" / self.path[1:]).read_bytes(), "font/woff2")
         if self.path in ("/style.css", "/app.js", "/basket.webp", "/market.webp", "/market.css"):
             mime = {".css": "text/css", ".js": "text/javascript", ".webp": "image/webp"}
             file = ROOT / "web" / self.path[1:]

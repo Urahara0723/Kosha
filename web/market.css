@@ -1,26 +1,73 @@
+/* Brightpath layout values, measured before any entrance animation. */
+:root{
+ --heading:103px;--heading-2:82px;--heading-3:30px;
+ --gutter:30px;--hero-top:146px;--nav-height:86.4px;
+ --word-gap:14px;--action-gap:20px;--button-y:16px;
+}
 header{background:transparent;color:var(--ink)}
+nav{width:100%;max-width:1460px;padding:20px var(--gutter);height:auto;position:relative}
 .brand{color:var(--blue)}
-header .outline{background:#ffffffad;border-color:#14263555;padding:9px 17px}
+.brand svg{height:32px;width:auto}
+.links{gap:40px}
+.links button,.primary,.add,#examples button{font:500 16px/1.4 var(--body)}
+header .links .outline{background:#ffffffad;border:0;box-shadow:inset 0 0 0 1px #14263555;padding:12px 30px}
 header .outline:hover,header button:hover{color:var(--blue);text-decoration:none}
 header #badge{color:white;background:var(--blue)}
 header :focus-visible{outline-color:var(--blue)}
 .art{display:none}
-body:has(#welcome:not([hidden])){background:linear-gradient(#ffffffdb, #ffffff60 34%,transparent 60%),url('/market.webp') center bottom / 100% 100% no-repeat}
+body:has(#welcome:not([hidden])){background:linear-gradient(#ffffffdb,#ffffff60 34%,transparent 65%),url('/market.webp') center bottom/100% 100% no-repeat}
 body:has(#welcome:not([hidden])) .stores{display:none}
-#welcome{text-align:center;min-height:calc(100svh - 88px);padding:clamp(45px,8vh,120px) 0 260px}
-#welcome h1{font:650 clamp(48px,5.3vw,84px)/1.01 "Segoe UI",Arial,sans-serif;letter-spacing:-.06em;color:#142336;margin:0}
-#welcome em{letter-spacing:inherit}
-#welcome p{margin:20px auto 24px;max-width:440px;color:#293f51;font-size:18px}
-#welcome button{margin:auto;border-radius:40px;padding:15px 26px;background:#101d2c}
+main{width:100%;max-width:1840px;padding:0 var(--gutter)}
+#welcome{
+ text-align:center;min-height:calc(100svh - var(--nav-height));
+ padding:calc(var(--hero-top) - var(--nav-height)) 0 max(225px,23vh);
+ max-width:900px;margin:auto;
+}
+#welcome small{display:inline-flex;align-items:center;gap:10px;padding:6px 20px;background:#ffffffbd;color:#293f51;border-radius:40px;font:400 16px/1.4 var(--body)}
+#welcome small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+#welcome h1{
+ display:grid;row-gap:10px;margin:10px 0 0;color:#142336;
+ font:700 var(--heading)/1 var(--display);letter-spacing:-.06em;text-wrap:balance;
+}
+#welcome h1>*{display:flex;flex-wrap:wrap;justify-content:center;gap:10px var(--word-gap);letter-spacing:inherit}
+#welcome p{margin:var(--action-gap) auto;max-width:440px;color:#293f51;font:400 16px/1.4 var(--body);text-wrap:balance}
+.primary{padding:var(--button-y) 30px;gap:10px}
+#welcome button{margin:auto;border-radius:40px;background:#101d2c}
 #welcome button:hover{background:var(--blue)}
-#welcome small{display:inline-block;margin-top:12px;color:#2a4253}
+.hero{max-width:1400px;margin:auto}
 .hero:not(:has(#result:not([hidden]))){display:block;min-height:0}
 .hero:not(:has(#result:not([hidden]))) .copy{margin:auto;max-width:610px}
-.hero h1{font-size:clamp(36px,4.35vw,66px)}
-@media(max-width:800px){
- #welcome{min-height:calc(100svh - 70px);padding:12vh 0 270px}
- #welcome p{font-size:16px;max-width:330px}
- #welcome h1{font-size:clamp(35px,10.4vw,59px)}
- header .outline{padding:8px}
- body:has(#welcome:not([hidden])){background:linear-gradient(white 36%,transparent 68%),url('/market.webp') 17% bottom/auto 65% no-repeat}
+.hero h1{font:600 var(--heading-2)/1.1 var(--display);letter-spacing:-.08em;margin:10px 0 20px}
+.hero em{letter-spacing:inherit}
+.lead,dialog p,#budget,#delta{font:400 16px/1.4 var(--body)}
+#request,#examples{margin-top:20px}
+h2,h3{font:500 var(--heading-3)/1.2 var(--display);letter-spacing:-.04em}
+@media(min-width:1200px){
+ .links>button:first-child{position:absolute;left:50%;transform:translateX(-50%)}
 }
+@media(max-width:1199.98px){
+ :root{--heading:62px;--heading-2:50px;--heading-3:24px;--hero-top:130px;--nav-height:66.4px;--word-gap:10px;--button-y:10px}
+ nav{padding-block:10px 14px}
+ header .links .outline{padding:10px 30px}
+ .brand svg{height:36px}
+}
+@media(max-width:809.98px){
+ :root{--heading:50px;--heading-2:40px;--heading-3:22px;--hero-top:100px;--nav-height:58px;--word-gap:8px;--action-gap:10px;--gutter:20px}
+ .brand svg{height:32px}
+ .links{gap:14px}
+ header .links .outline{padding:6px 14px}
+ #welcome{padding-bottom:270px}
+ #welcome p{max-width:340px}
+ body:has(#welcome:not([hidden])){background:linear-gradient(white 36%,transparent 68%),url('/market.webp') 17% bottom/auto 65% no-repeat}
+ #examples button{padding:6px 10px}
+ #request,#examples{margin-top:10px}
+}
+@media(max-width:440px){
+ .links>button:first-child{font-size:0;gap:0}
+ .links>button:first-child::before{content:"?";font:500 16px/1.4 var(--body);border:1px solid var(--rule);border-radius:50%;width:30px;line-height:30px}
+ .links{gap:8px}
+ header .links .outline{padding:6px 10px}
+ .primary{padding-inline:16px}
+ #examples button{font-size:14px}
+}
+@media(max-width:360px){.brand svg{height:25px}#examples button{font-size:13px;padding-inline:6px}}

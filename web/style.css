@@ -1,6 +1,8 @@
-:root{--blue:#0276DB;--ink:#102d4b;--muted:#455d75;--rule:#d6e4f1;--paper:#fff;--display:"Segoe UI",Arial,sans-serif}
+@font-face{font-family:"Bricolage Grotesque";src:url('/fonts/bricolagegrotesque.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url('/fonts/instrumentsans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+:root{--blue:#0276DB;--ink:#102d4b;--muted:#455d75;--rule:#d6e4f1;--paper:#fff;--display:"Bricolage Grotesque",Arial,sans-serif;--body:"Instrument Sans","Segoe UI",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--body)}
 header{background:var(--blue);color:white}
 header .outline{border-color:#ffffffaa}
 header button:hover{color:white;text-decoration:underline}
@@ -30,7 +32,7 @@ button:disabled{opacity:.55;cursor:default}
 .kicker{color:var(--blue);gap:12px}
 .kicker span{width:34px;height:2px;background:var(--blue)}
 h1,h2,h3,p{margin:0}
-h1{font:750 clamp(41px,5.12vw,79px)/1.04 var(--display);letter-spacing:-.044em;margin:22px 0}
+h1{font:700 clamp(41px,5.12vw,79px)/1.04 var(--display);letter-spacing:-.044em;margin:22px 0}
 em{font-style:normal;font-weight:inherit;color:var(--blue);letter-spacing:-.046em}
 .lead{font-size:clamp(17px,1.34vw,20px);color:var(--muted);max-width:495px;line-height:1.56}
 #request{margin-top:30px;padding:20px 18px 16px 22px;background:white;border:1px solid #c9dced;border-radius:21px;box-shadow:0 12px 36px #143b6810,0 2px 5px #143b6808;max-width:610px}
