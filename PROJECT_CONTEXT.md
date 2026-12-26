@@ -22,6 +22,6 @@ Public sample demo https://kosha-basket.dewyadage32.chatgpt.site uses web/demo.j
 
 ## Verified on 26 December 2026
 
-Checkpoint 2 was submitted through Tally. Public GitHub commit 2cf5b1c includes the demo and README. The live recording uses Sarvam for text extraction with simulated prices. No live inventory, ordering or voice input. Confirmed Sarvam usage was 2,376 tokens plus an earlier interrupted request of unknown usage. Mindcase spend was INR 0 of 200.
+Checkpoint 2 was submitted through Tally. Public GitHub commit 2cf5b1c includes the demo and README. The live recording uses Sarvam for text extraction with simulated prices. Voice input is local only via /voice and kosha/voice.py, tested with a mock. No live inventory or ordering. Confirmed Sarvam usage was 2,376 tokens plus an earlier interrupted request of unknown usage. Mindcase spend was INR 0 of 200.
 
 See [TODO.md](TODO.md) for open work. Check external status before repeating a submission.

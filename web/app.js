@@ -188,6 +188,7 @@ if(market){
   document.querySelector('.hero').hidden=true;
   // Reuse the planner controls so both layouts share one basket and request flow.
   $('chat').insertBefore($('query'),$('limit').parentElement);
+  if(!preview && navigator.mediaDevices?.getUserMedia && window.MediaRecorder)installVoice();
   $('chat').append($('plan'));
   $('composer').append($('error'));
   $('receipt').append($('result'));
@@ -208,4 +209,90 @@ if(market){
     $('query').value=examples[0][0];
     mode();
   }
+}
+
+function installVoice(){
+  const mic=document.createElement('button');
+  mic.type='button';
+  mic.id='mic';
+  mic.setAttribute('aria-label','Speak your list');
+  mic.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg>';
+  $('chat').append(mic);
+  const modal=$('voice'), record=$('record'), send=$('transcribe'), draft=$('draft'), status=$('voiceStatus');
+  let active, clip, timer, epoch=0;
+  function stop(){
+    clearTimeout(timer);
+    if(active?.state==='recording')active.stop();
+    active?.stream.getTracks().forEach(track=>track.stop());
+    active=null;
+  }
+  function reset(){
+    epoch++;
+    stop();
+    clip=null;
+    draft.hidden=true;
+    draft.value='';
+    record.disabled=false;
+    record.textContent='Record';
+    send.disabled=true;
+    send.textContent='Transcribe';
+    status.textContent='';
+  }
+  mic.onclick=()=>{reset();modal.showModal()};
+  modal.onclose=reset;
+  record.onclick=async()=>{
+    if(active){stop();return}
+    reset();
+    const id=epoch;
+    record.disabled=true;
+    let stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(id!==epoch || !modal.open){stream.getTracks().forEach(t=>t.stop());return}
+      const recorder=new MediaRecorder(stream);
+      const parts=[];
+      recorder.ondataavailable=e=>parts.push(e.data);
+      recorder.onstop=()=>{
+        if(id!==epoch)return;
+        stop();
+        clip=new Blob(parts,{type:recorder.mimeType.split(';')[0]});
+        send.disabled=!clip.size || clip.size>1000000;
+        status.textContent=send.disabled?'Please record a shorter list.':'Ready to transcribe.';
+        record.textContent='Record again';
+      };
+      recorder.start();
+      active=recorder;
+      record.textContent='Stop';
+      status.textContent='Listening...';
+      timer=setTimeout(stop,15000);
+    }catch{
+      stream?.getTracks().forEach(t=>t.stop());
+      if(id===epoch)status.textContent='Microphone unavailable. Check permissions or type your list.';
+    }finally{if(id===epoch)record.disabled=false}
+  };
+  send.onclick=async()=>{
+    if(!draft.hidden){
+      if(!draft.value.trim())return;
+      $('query').value=draft.value.trim();
+      $('query').dispatchEvent(new Event('input'));
+      modal.close();
+      $('query').focus();
+      return;
+    }
+    const id=epoch;
+    send.disabled=record.disabled=true;
+    status.textContent='Transcribing...';
+    try{
+      const res=await fetch('/voice',{method:'POST',body:clip,signal:AbortSignal.timeout(25000)});
+      const data=await res.json();
+      if(id!==epoch)return;
+      if(!res.ok)throw Error(data.error);
+      draft.value=data.transcript;
+      draft.hidden=false;
+      send.textContent='Use transcript';
+      status.textContent='Check quantities, brands and budget. Use only one budget.';
+      draft.focus();
+    }catch(e){if(id===epoch)status.textContent=e.message}
+    finally{if(id===epoch)send.disabled=record.disabled=false}
+  };
 }

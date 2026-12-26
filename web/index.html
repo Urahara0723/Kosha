@@ -76,6 +76,13 @@
 <button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
 </section>
 </main>
+<dialog id="voice" aria-labelledby="voiceTitle">
+<div class="pair"><h2 id="voiceTitle">Speak your list</h2><button data-close aria-label="Cancel recording"><svg><use href="#x"/></svg></button></div>
+<p>Record up to 15 seconds. Only Transcribe sends audio to Sarvam Saaras and uses credits. Review the text before replacing your list.</p>
+<p role="status" id="voiceStatus"></p>
+<textarea hidden id="draft" aria-label="Review transcript" maxlength="370"></textarea>
+<div class="pair"><button id="record">Record</button><button id="transcribe" class="primary" disabled>Transcribe</button></div>
+</dialog>
 <dialog id="receipt" aria-label="Your basket"></dialog>
 <dialog id="guide"><div class="pair"><div class="kicker">Kosha</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
 <h2>How it works</h2>

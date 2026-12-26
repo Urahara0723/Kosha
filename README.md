@@ -46,13 +46,17 @@ The synthetic example locks milk to Amul and sets a ₹150 budget. Kosha selects
 - [Spending guard](kosha/mindcase_budget.py) records worst-case reservations in SQLite. Mindcase calls are disabled. All future requests and retries must share one durable ledger. Unknown upper bounds block requests. The ₹200 limit applies across the whole project. This local guard cannot enforce a provider account limit across independent deployments.
 - [Tests](tests/test_kosha.py) compare the planner with exhaustive search and check concurrent reservations. GitHub Actions is configured to run them on pushes and pull requests.
 
+## Voice input
+
+Run python -m kosha.web and open /market on the printed local address in a browser supporting MediaRecorder. Press the mic, record up to 15 seconds and stop. Transcribe sends the audio to Saaras v4 and consumes credits. Review the text before using it. Plan basket sends the reviewed text to Sarvam 105B separately. Preview mode disables voice.
+
 ## Next iterations
 
-1. Add editable constraint confirmation and voice input.
+1. Test voice input on hardware and add editable constraint confirmation.
 2. Verify Mindcase billing, then add cached price retrieval and pack-size matching. Keep offline demo data visibly labelled.
 3. Offer substitutions with explicit approval and benchmark on a larger multilingual set.
 
-Current scope excludes live inventory, varying checkout fees, promotions, ordering and speech. See the [iteration log](docs/iterations.md) for evidence and limits.
+Current scope excludes live inventory, varying checkout fees, promotions, ordering and speech in the public demo. See the [iteration log](docs/iterations.md) for evidence and limits.
 
 ## Recovering from a connection error
 

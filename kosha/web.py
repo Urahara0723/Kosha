@@ -1,5 +1,6 @@
 """Run the private local demo with python -m kosha.web."""
 import json
+from .voice import TYPES, transcribe
 import webbrowser
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -48,21 +49,25 @@ class App(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             n = 0
-        if not 0 < n <= 4096:
+        voice = self.path == "/voice"
+        mime = self.headers.get_content_type()
+        if not 0 < n <= (1_000_000 if voice else 4096):
             return self.reply(400, {"error": "Check your request length."})
         # Consume the bounded body before rejecting a request to avoid TCP resets on Windows.
         raw = self.rfile.read(n)
         hosts = {f"{h}:{self.server.server_port}" for h in ("localhost", "127.0.0.1")}
         host = self.headers.get("Host")
         if (host not in hosts or self.headers.get("Origin") != "http://" + host
-                or self.headers.get("Content-Type") != "application/json"
-                or self.path not in ("/sample", "/plan", "/basket")):
+                or (mime not in TYPES if voice else self.headers.get("Content-Type") != "application/json")
+                or self.path not in ("/sample", "/plan", "/basket", "/voice")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
-        if self.path == "/plan" and getattr(self.server, "preview", False):
+        if (voice or self.path == "/plan") and getattr(self.server, "preview", False):
             return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
         if not busy.acquire(False):
             return self.reply(429, {"error": "A request is already running."})
         try:
+            if voice:
+                return self.reply(200, {"transcript": transcribe(raw, mime)})
             body = json.loads(raw)
             if self.path == "/basket":
                 return self.reply(200, dict(quote(body), live=False, tokens=None))

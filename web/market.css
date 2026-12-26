@@ -121,3 +121,13 @@ h2,h3{font:500 var(--heading-3)/1.2 var(--display);letter-spacing:-.04em}
  #examples button{font-size:14px}
 }
 @media(max-width:360px){.brand svg{height:25px}#examples button{font-size:13px;padding-inline:6px}}
+#chat #mic{background:#e6f3ff;color:var(--blue);width:42px;justify-content:center}
+#voice textarea{border:1px solid var(--rule);border-radius:12px;padding:10px;margin:14px 0}
+#voice .primary{padding:12px 16px}
+@media(max-width:680px){
+ #chat:has(#mic){grid-template-columns:auto auto 1fr auto}
+ #mic{justify-self:end}
+ #chat:has(#mic) #plan span{display:none}
+ #chat:has(#mic) #plan{width:40px;padding:0}
+}
+@media(max-width:360px){#chat:has(#mic){gap:4px;padding:8px}#chat:has(#mic) label{padding:0 5px}}

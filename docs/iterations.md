@@ -113,3 +113,7 @@ Previously, resuming a topic meant finding decisions in the conversation and his
 ## 013 - 26 December 2026 - Public sample planner
 
 Previously a judge needed Python to try custom baskets. Exported only public assets and sample offers, with a browser calculator comparing all seven nonempty store subsets. Browser and Python totals, baseline, remaining budget and shortfall matched across 500 seeded baskets. The local export returned INR 145, 125 and 235 for the cards at 390 and 1366 px. Published the public build and submitted its URL for review. Free-form AI remains in the Python app. Next, test the deployed link with a first-time shopper. No new API calls to providers. Mindcase INR 0 of 200, Sarvam 2,376 confirmed tokens plus one earlier uncertain request.
+
+## 014 - 26 December 2026 - Voice list entry
+
+The local market planner previously required typing or selecting packs. Added a 15-second recorder with explicit upload to Saaras v4 and editable text before replacing the shopping list. Tested WebM capture with a synthetic audio stream and mocked transcript at 320, 390 and 1366 px. Preview rejected /voice. The initial fake microphone did not start. Hardware and provider accuracy remain unverified. Next, try one short real request. No new provider calls. Mindcase INR 0 of 200 and Sarvam 2,376 confirmed tokens plus one earlier unverified request.
