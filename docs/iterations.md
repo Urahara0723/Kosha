@@ -79,3 +79,13 @@
 **Checks** - All 19 unit tests passed. Both fonts loaded at nine widths from 320 to 1440 px. The simulated breakfast basket returned INR 145 throughout, with no horizontal overflow. The phone layout uses a compact help button and narrower controls. Kosha's supporting sentence adds vertical space compared with Brightpath. Next, check the opening screen on a physical phone before recording.
 
 **Spend** - No new paid calls. Mindcase INR 0 of 200 cumulative. Last confirmed Sarvam usage 1,698 tokens with one earlier interrupted request unverified.
+
+## 009 - 26 December 2026 - Plan from the market page
+
+**Change** - Replaced Start planning on /market with 01's floating list cards and 03's budget control, example and Plan basket action. The list and budget are now editable without navigating away. Reused the existing planner and moved the receipt into a dismissible dialog. The original split layout remains at /.
+
+**Checks** - Compared nine viewport widths (320 to 1440 px) without horizontal overflow. Tested all cards at 320, 390 and 1366 px. Simulated totals including delivery were INR 145 for Breakfast, 125 for Movie night, 235 for Pantry staples and 196 for the INR 200 suggestion. Verified editing the budget to INR 100, adding a second egg pack, typing a list, closing and reopening the receipt and using the original split planner. All 19 unit tests passed.
+
+**Limits and next step** - Offline typing accepts unique catalogue names, one pack each. Use + for specific quantities. Live Sarvam parsing was not exercised. The prototype microphone was a simulation and is omitted. Next, test the selected layout with a real Hinglish request in live mode.
+
+**Spend** - No new paid calls. Mindcase INR 0 of 200 cumulative. Last confirmed Sarvam usage 1,698 tokens with one earlier interrupted request unverified.

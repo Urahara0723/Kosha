@@ -20,7 +20,7 @@ body:has(#welcome:not([hidden])) .stores{display:none}
 main{width:100%;max-width:1840px;padding:0 var(--gutter)}
 #welcome{
  text-align:center;min-height:calc(100svh - var(--nav-height));
- padding:calc(var(--hero-top) - var(--nav-height)) 0 max(225px,23vh);
+ padding:calc(var(--hero-top) - var(--nav-height)) 0 max(125px,16vh);
  max-width:900px;margin:auto;
 }
 #welcome small{display:inline-flex;align-items:center;gap:10px;padding:6px 20px;background:#ffffffbd;color:#293f51;border-radius:40px;font:400 16px/1.4 var(--body)}
@@ -32,8 +32,58 @@ main{width:100%;max-width:1840px;padding:0 var(--gutter)}
 #welcome h1>*{display:flex;flex-wrap:wrap;justify-content:center;gap:10px var(--word-gap);letter-spacing:inherit}
 #welcome p{margin:var(--action-gap) auto;max-width:440px;color:#293f51;font:400 16px/1.4 var(--body);text-wrap:balance}
 .primary{padding:var(--button-y) 30px;gap:10px}
-#welcome button{margin:auto;border-radius:40px;background:#101d2c}
-#welcome button:hover{background:var(--blue)}
+#composer{max-width:665px;margin:30px auto 0}
+.deck,#chat,#chat label,#tryList{display:flex;align-items:center;justify-content:center;gap:8px}
+.deck{margin-bottom:-24px}
+.deck button{
+ background:#fff2c6;height:84px;width:155px;justify-content:center;align-items:flex-start;
+ padding-top:18px;border-radius:18px;transform:rotate(-6deg);font:500 14px/20px var(--body);
+ box-shadow:0 0 0 1px #15263a13,0 5px 15px #16355215;transition:translate .2s;
+}
+.deck button:nth-child(2){background:#ffe1d9;transform:translateY(-6px)}
+.deck button:last-child{background:#dff1da;transform:rotate(6deg)}
+.deck button:hover,.deck button[aria-pressed=true]{translate:0 -7px;color:var(--ink)}
+.deck button[aria-pressed=true]{outline:2px solid var(--blue)}
+#chat{
+ position:relative;background:white;border-radius:34px;padding:11px;gap:10px;
+ box-shadow:0 8px 28px #12385e26,0 1px 4px #12264220;
+}
+#chat:focus-within{outline:2px solid #0276db77}
+#chat textarea{flex:1;min-width:0;min-height:24px;font:400 16px/23px var(--body);padding:0 3px}
+#chat button,#chat label{border-radius:28px;height:44px;flex:none}
+#chat button:first-child,#chat label{background:#f1f5f9}
+#chat button:first-child{width:44px;justify-content:center}
+#chat button:first-child:hover{background:#dfedff}
+#chat label{font-weight:500;gap:3px;padding:0 10px}
+#limit{width:7ch;padding:0;background:none;border:0;text-align:left;appearance:textfield;font-size:16px}
+#limit::-webkit-inner-spin-button,#limit::-webkit-outer-spin-button{appearance:none}
+#plan{padding:0 18px;border-radius:28px;font-size:15px;background:#102435}
+#plan:hover{background:var(--blue)}
+#tryList{
+ background:#f4fafff5;margin:10px auto 0;border-radius:26px;padding:9px 16px;font:400 14px var(--body);
+ box-shadow:0 3px 12px #12385e20;
+}
+#tryList strong{font-weight:500}
+#tryList svg{width:16px;height:16px}
+#error:not(:empty){background:white;border-radius:20px;padding:10px}
+#receipt{padding:0;border:none}
+#receipt #result{margin:0;border:none}
+@media(max-width:680px){
+ #composer{margin-top:22px}
+ .deck{gap:5px}
+ .deck button{flex:1;min-width:0;align-items:center;justify-content:flex-start;flex-direction:column;padding-top:10px;font-size:12px;gap:3px}
+ #chat{display:grid;grid-template-columns:auto auto 1fr;gap:8px;padding:10px;border-radius:24px}
+ #chat textarea{grid-column:1/-1;grid-row:1;padding:5px 7px;min-height:38px}
+ #chat #plan{justify-self:end;padding:0 12px;gap:6px;font-size:14px}
+ #chat button,#chat label{height:40px}
+ #chat button:first-child{width:40px}
+ #tryList{font-size:13px;padding:9px 12px;gap:5px}
+}
+@media(max-width:385px){
+ #chat #plan span{display:none}
+ #chat #plan{padding:0;width:40px}
+ #tryList{font-size:12px}
+}
 .hero{max-width:1400px;margin:auto}
 .hero:not(:has(#result:not([hidden]))){display:block;min-height:0}
 .hero:not(:has(#result:not([hidden]))) .copy{margin:auto;max-width:610px}
@@ -56,7 +106,7 @@ h2,h3{font:500 var(--heading-3)/1.2 var(--display);letter-spacing:-.04em}
  .brand svg{height:32px}
  .links{gap:14px}
  header .links .outline{padding:6px 14px}
- #welcome{padding-bottom:270px}
+ #welcome{padding-bottom:190px}
  #welcome p{max-width:340px}
  body:has(#welcome:not([hidden])){background:linear-gradient(white 36%,transparent 68%),url('/market.webp') 17% bottom/auto 65% no-repeat}
  #examples button{padding:6px 10px}

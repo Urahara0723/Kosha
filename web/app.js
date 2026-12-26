@@ -5,6 +5,12 @@ const examples = [
   ['₹120 for 2 packs of chips and 1 litre of Coke.',120,[['chips',2],['cola',1,'Coke']]],
   ['₹300 में 2 किलो आटा और 1 किलो चावल चाहिए।',300,[['atta',2],['rice',1]]]
 ];
+const market=location.pathname==='/market';
+if(market){
+  examples.push(['Milk, bread and eggs',200,[['milk',1],['bread',1],['eggs',1]]]);
+  $('plan').innerHTML='<span>Plan basket</span><svg><use href="#arrow"/></svg>';
+  $('plan').setAttribute('aria-label','Plan basket');
+}
 const promptButton = $('plan').innerHTML;
 const restart = 'Open Start-Kosha.cmd in your Kosha folder and use the new tab.';
 let selected = null, busy = false;
@@ -16,7 +22,16 @@ function resetResult(){
   $('result').hidden=true;
   $('art').hidden=false;
 }
+function updateComposer(){
+  if(!market)return;
+  if(selected){
+    $('query').value=selected.items.map(i=>i.packs+' × '+(i.brand?i.brand+' ':'')+catalogue[i.id].join(' ')).join(', ');
+  }
+  $('query').style.height='auto';
+  $('query').style.height=Math.min(110,$('query').scrollHeight)+'px';
+}
 function mode(){
+  updateComposer();
   const ready = selected;
   $('modeInfo').textContent = preview ? 'Offline preview · Choose a list or add items to plan without AI.' :
     ready ? 'Using a sample list · No AI request needed.' :
@@ -28,6 +43,7 @@ function mode(){
 function choose(i){
   const [text,budget,items] = examples[i];
   selected={index:i,budget,items:items.map(([id,packs,brand=null])=>({id,packs,brand}))};
+  if(market)$('limit').value=budget;
   $('query').value=text;
   resetResult();
   mode();
@@ -56,28 +72,51 @@ function render(d){
   $('delta').textContent=d.baseline>d.total?'You save '+money(d.baseline-d.total)+' compared with picking the cheapest items separately ('+money(d.baseline)+').':'The cheapest items also give the lowest total after delivery.';
   $('art').hidden=true;
   $('result').hidden=false;
+  if(market)$('receipt').showModal();
   $('result').focus({preventScroll:true});
-  if(matchMedia('(max-width:800px)').matches)$('result').scrollIntoView({block:'start'});
+  if(!market && matchMedia('(max-width:800px)').matches)$('result').scrollIntoView({block:'start'});
 }
 function setBusy(state){
   busy=state;
+  if(market)$('limit').disabled=state;
   document.querySelectorAll('button,textarea').forEach(b=>{if(!b.closest('dialog'))b.disabled=state});
   $('plan').innerHTML=state?(selected?'Comparing…':'Reading your list…'):promptButton;
+}
+// Only accept unambiguous catalogue names offline. Never guess quantities or brands.
+function marketRequest(){
+  const budget=Number($('limit').value);
+  const text=$('query').value.trim();
+  if(!selected && !preview){
+    if(budget && /₹|\b(?:rs|inr|rupees)\b/i.test(text))
+      throw Error('Use either the budget field or an amount in your message.');
+    return {text:budget?'Budget: ₹'+budget+'. '+text:text};
+  }
+  if(!budget)throw Error('Enter your budget in rupees.');
+  if(selected)return {...selected,budget};
+  const ids=text.toLowerCase().split(/,|\band\b/).map(name=>name.trim());
+  if(ids.some(id=>!Object.hasOwn(catalogue,id)) || new Set(ids).size!==ids.length)
+    throw Error('Offline preview accepts names like milk, bread, eggs. Use + for quantities or choose a card.');
+  return {budget,items:ids.map(id=>({id,packs:1,brand:null}))};
 }
 async function run(){
   if(busy)return;
   if(!$('query').value.trim()){
-    $('error').textContent='Enter a shopping list or choose an example below.';
+    $('error').textContent='Enter a shopping list or choose an example.';
     $('query').focus();
     return;
   }
   resetResult();
-  if(selected?.index===0 && sampleData)return render(sampleData);
+  let payload=selected||{text:$('query').value};
+  if(market){
+    if(!$('chat').reportValidity())return;
+    try{payload=marketRequest()}catch(e){$('error').textContent=e.message;return}
+  }
+  if(payload.index===0 && payload.budget===150 && sampleData)return render(sampleData);
   setBusy(true);
   try{
-    const res=await fetch(selected?'/basket':'/plan',{
+    const res=await fetch(payload.items?'/basket':'/plan',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(selected||{text:$('query').value}),signal:AbortSignal.timeout(26000)
+      body:JSON.stringify(payload),signal:AbortSignal.timeout(26000)
     });
     if(!res.headers.get('content-type')?.includes('application/json'))throw Error(restart);
     const data=await res.json();
@@ -113,6 +152,7 @@ $('custom').onsubmit=e=>{
   if(!items.length)return;
   const budget=Number($('amount').value);
   selected={items,budget};
+  if(market)$('limit').value=budget;
   $('query').value='₹'+budget+' for '+items.map(i=>i.packs+' × '+(i.brand?i.brand+' ':'')+catalogue[i.id].join(' ')).join(', ')+'.';
   $('pantry').close();
   resetResult();
@@ -123,7 +163,7 @@ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
   if(b.dataset.open==='pantry'){
     locks={};
     Object.keys(counts).forEach(id=>counts[id]=0);
-    $('amount').value=selected?.budget??300;
+    $('amount').value=(market && Number($('limit').value)) || selected?.budget || 300;
     for(const i of selected?.items||[]){
       counts[i.id]=i.packs;
       if(i.brand)locks[i.id]=i.brand;
@@ -139,24 +179,31 @@ document.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>choose(Number(
 $('request').onsubmit=e=>{e.preventDefault();run()};
 $('query').oninput=()=>{selected=null;resetResult();mode()};
 $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run()}};
-$('closeResult').onclick=()=>{resetResult();$('query').focus()};
-$('query').readOnly=preview;
+$('closeResult').onclick=()=>{if(market)return $('receipt').close();resetResult();$('query').focus()};
 refreshCounts();
-if(preview)choose(0);
-else{
-  $('query').value=examples[0][0];
+if(market){
+  $('welcome').hidden=false;
+  document.querySelector('.hero').hidden=true;
+  // Reuse the planner controls so both layouts share one basket and request flow.
+  $('chat').insertBefore($('query'),$('limit').parentElement);
+  $('chat').append($('plan'));
+  $('composer').append($('error'));
+  $('receipt').append($('result'));
+  $('receipt').onclose=()=>{if(!$('receipt').open)resetResult()};
+  window.addEventListener('resize',updateComposer);
+  $('query').placeholder=preview?'Try milk, bread, eggs':'What’s on your grocery list?';
+  $('query').rows=1;
+  $('query').maxLength=370;
+  $('chat').onsubmit=e=>{e.preventDefault();run()};
+  $('limit').oninput=resetResult;
+  $('tryList').onclick=()=>choose(3);
+  $('welcome').querySelector('small').textContent=preview?'Offline preview · Sample prices':'Sarvam 105B · Sample prices';
   mode();
-}
-
-if(location.pathname==='/market'){
-  const hero=document.querySelector('.hero');
-  const welcome=$('welcome');
-  welcome.hidden=false;
-  hero.hidden=true;
-  function openPlanner(){
-    welcome.hidden=true;
-    hero.hidden=false;
+}else{
+  $('query').readOnly=preview;
+  if(preview)choose(0);
+  else{
+    $('query').value=examples[0][0];
+    mode();
   }
-  $('start').onclick=()=>{openPlanner();$('query').focus()};
-  $('custom').addEventListener('submit',openPlanner);
 }

@@ -34,8 +34,18 @@
 <small>Explore with sample prices</small>
 <h1><span><span>Fill</span> <span>your</span> <span>basket.</span></span> <em><span>Keep</span> <span>the</span> <span>change.</span></em></h1>
 <p>One grocery list, three stores. Find the lowest total with delivery fees included.</p>
-<button id="start" class="primary">Start planning <svg><use href="#arrow"/></svg></button>
-
+<div id="composer">
+<div class="deck" role="group" aria-label="Example grocery lists">
+<button data-list="0"><svg viewBox="0 0 24 24"><path d="M4 19V10C0 6 4 3 8 3h8c4 0 8 3 4 7v9q0 2-2 2H6q-2 0-2-2Z M8 8h.1M12 7h.1M16 9h.1"/></svg>Breakfast</button>
+<button data-list="1"><svg viewBox="0 0 24 24"><path d="M2 9h20l-3 12H5ZM4 9a3 3 0 0 1 2-5q2-4 6-1 4-3 6 1a3 3 0 0 1 2 5M9 10l1 11m5-11-1 11"/></svg>Movie night</button>
+<button data-list="2"><svg viewBox="0 0 24 24"><path d="M5 3h14v4H5zM7 7q-3 4-2 12 0 2 2 2h10q2 0 2-2 1-8-2-12M5 12h14M5 17h14"/></svg>Pantry staples</button>
+</div>
+<form id="chat">
+<button type="button" data-open="pantry" aria-label="Add items" title="Add items"><svg><use href="#plus"/></svg></button>
+<label>₹<input type="number" id="limit" aria-label="Budget in rupees" min="1" max="1000000" placeholder="Budget"></label>
+</form>
+<button id="tryList">Try <strong>Milk, bread and eggs under ₹200</strong><svg><use href="#arrow"/></svg></button>
+</div>
 </section>
 <section class="hero">
 <div class="copy">
@@ -66,6 +76,7 @@
 <button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
 </section>
 </main>
+<dialog id="receipt" aria-label="Your basket"></dialog>
 <dialog id="guide"><div class="pair"><div class="kicker">Kosha</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
 <h2>How it works</h2>
 <h3>1. Start with your list</h3><p>Pick an example or use Add items to set quantities and a budget. These options work without AI.</p>
