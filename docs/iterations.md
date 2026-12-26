@@ -47,3 +47,11 @@
 **Results** — 19 offline tests passed, up from 17. Browser checks covered 320, 390, 768, 900 and 1280 px without horizontal overflow. Breakfast was ₹145. Doubling the locked Amul milk quantity made it ₹205. Movie night was ₹125 and pantry staples ₹235. All prices are simulated. The preloaded breakfast example also worked after a simulated connection failure.
 
 **Spend and limits** — No API calls for this redesign. Mindcase ₹0 of ₹200 cumulative. Prior confirmed Sarvam usage remains 1,698 tokens, with the earlier interrupted request unverified. The manual picker starts a new list when switching from free text. Next, verify live input on the redesigned page before recording a replacement demo.
+
+## 005 · 26 December 2026 · Blue wordmark and typography
+
+**Change and rationale** — Replaced the green lotus and serif lettering with a custom lowercase SVG wordmark. The raised o contains a shopping bag. The header, primary controls, headline accent and selected states use #0276DB sampled from the fourth reference. White surfaces and navy text keep the shopping list readable.
+
+**Checks** — Refreshed the 1366 px and 390 px screenshots. Browser checks included five viewport widths, preset pricing, locked-brand edits and a simulated connection failure. All 19 offline tests passed. The change is visual and makes no claim about conversion or savings.
+
+**Cost and next step** — No new API calls. Mindcase ₹0 of ₹200 cumulative. Prior confirmed Sarvam usage remains 1,698 tokens, with an earlier interrupted request unverified. Review the wordmark at header size before replacing the demo.
