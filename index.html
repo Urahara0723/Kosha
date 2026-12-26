@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kosha · Grocery planner</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="./fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/instrumentsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script>const currentKosha=/*KOSHA_SERVER*/false;</script>
+<script>const demoPrices={"products": {"milk": ["Milk", "1 L", ["Amul", 60], ["Amul", 68], ["Mother Dairy", 56]], "bread": ["Bread", "400 g", ["Britannia", 65], ["Britannia", 60], null], "eggs": ["Eggs", "6 pcs", ["Fresh", 54], ["Fresh", 48], ["Fresh", 49]], "paneer": ["Paneer", "200 g", ["Amul", 98], ["Mother Dairy", 92], ["Amul", 90]], "chips": ["Chips", "50 g", ["Lay's", 20], ["Lay's", 18], ["Lay's", 19]], "cola": ["Cola", "1 L", ["Coke", 65], ["Pepsi", 55], ["Coke", 62]], "atta": ["Atta", "1 kg", ["Aashirvaad", 62], ["Aashirvaad", 58], ["Fortune", 55]], "rice": ["Rice", "1 kg", ["India Gate", 110], ["Daawat", 99], ["India Gate", 105]]}, "fees": {"Blinkit": 2000, "Zepto": 2000, "Instamart": 2500}}, preview=true, sampleData=/*SAMPLE*/null, catalogue={"milk": ["Milk", "1 L"], "bread": ["Bread", "400 g"], "eggs": ["Eggs", "6 pcs"], "paneer": ["Paneer", "200 g"], "chips": ["Chips", "50 g"], "cola": ["Cola", "1 L"], "atta": ["Atta", "1 kg"], "rice": ["Rice", "1 kg"]};</script>
+<script defer src="./app.js"></script>
+<link rel="stylesheet" href="./market.css"><script src="./demo.js"></script></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l1.5 13a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1L5 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M5 18C0 6 13 7 20 3c0 8-1 20-15 15Zm-2 3L15 10"/></symbol>
+</svg>
+<header><nav>
+<a href="./" class="brand" aria-label="Kosha home">
+<svg viewBox="0 0 233 64" aria-hidden="true" fill-rule="evenodd">
+<path d="M1 1h16v32l12-16h19L30 38l19 24H29L17 45v17H1Z"/>
+<path d="M69 15a24 24 0 1 0 .01 0ZM57 35q0-2 2-2h3v-1a7 7 0 0 1 14 0v1h3q2 0 2 2l1 14q0 3-3 3H59q-3 0-3-3Zm8-2h8v-1a4 4 0 0 0-8 0Z"/>
+<path d="M132 27l-11 4c-2-4-5-5-8-5-6 0-7 5-1 6l9 2c19 4 15 29-8 29q-16 0-21-13l12-5q3 7 10 7c6 0 7-5 1-6l-9-2c-20-5-15-29 7-29q15 0 19 12Z"/>
+<path d="M135 1h16v20c10-11 29-5 29 13v28h-16V38c0-11-13-11-13 0v24h-16Z"/>
+<path d="M217 17h15v45h-15v-5c-14 14-34 2-34-18s21-31 34-18Zm-9 12a10 10 0 1 0 .01 0Z"/></svg></a>
+<div class="links"><button data-open="guide" aria-label="How it works">How it works</button><button class="outline" data-open="pantry"><svg><use href="#bag"/></svg>Grocery list<span id="badge" hidden></span></button></div>
+</nav></header>
+<main>
+<section id="welcome" hidden>
+<small>Explore with sample prices</small>
+<h1><span><span>Fill</span> <span>your</span> <span>basket.</span></span> <em><span>Keep</span> <span>the</span> <span>change.</span></em></h1>
+<p>Choose an example or build a grocery list to compare sample prices.</p>
+<div id="composer">
+<div class="deck" role="group" aria-label="Example grocery lists">
+<button data-list="0"><svg viewBox="0 0 24 24"><path d="M4 19V10C0 6 4 3 8 3h8c4 0 8 3 4 7v9q0 2-2 2H6q-2 0-2-2Z M8 8h.1M12 7h.1M16 9h.1"/></svg>Breakfast</button>
+<button data-list="1"><svg viewBox="0 0 24 24"><path d="M2 9h20l-3 12H5ZM4 9a3 3 0 0 1 2-5q2-4 6-1 4-3 6 1a3 3 0 0 1 2 5M9 10l1 11m5-11-1 11"/></svg>Movie night</button>
+<button data-list="2"><svg viewBox="0 0 24 24"><path d="M5 3h14v4H5zM7 7q-3 4-2 12 0 2 2 2h10q2 0 2-2 1-8-2-12M5 12h14M5 17h14"/></svg>Pantry staples</button>
+</div>
+<form id="chat">
+<button type="button" data-open="pantry" aria-label="Add items" title="Add items"><svg><use href="#plus"/></svg></button>
+<label>₹<input type="number" id="limit" aria-label="Budget in rupees" min="1" max="1000000" placeholder="Budget"></label>
+</form>
+<div id="preferenceHome"></div>
+<button id="tryList">Try <strong>Milk, bread and eggs under ₹200</strong><svg><use href="#arrow"/></svg></button>
+</div>
+</section>
+<section class="hero">
+<div class="copy">
+<div class="kicker"><span></span> Smart grocery planner</div>
+<h1>Fill your basket.<br><em>Keep the change.</em></h1>
+<p class="lead">Tell Kosha what you need and your budget. Find the lowest total across three stores, delivery fees included.</p>
+<form id="request">
+<textarea id="query" maxlength="400" rows="2" aria-label="Shopping request" placeholder="₹150 for milk and bread."></textarea>
+<div class="actions">
+<button class="add" data-open="pantry" type="button"><svg><use href="#plus"/></svg>Add items</button>
+<button class="primary" id="plan">Plan my basket <svg><use href="#arrow"/></svg></button>
+</div></form>
+<div id="error" role="alert"></div>
+<div id="examples"><span>Try a list</span><button id="sample" data-list="0">Breakfast</button><button data-list="1">Movie night</button><button data-list="2">Pantry staples</button></div>
+<div id="modeInfo"></div>
+</div>
+<div class="art" id="art"><img src="./market.webp" alt="An illustrated woven basket of groceries with a checked cloth" fetchpriority="high"></div>
+<section id="result" hidden aria-live="polite" tabindex="-1">
+<div class="pair"><span class="kicker" id="source"></span><button id="closeResult" aria-label="Close basket"><svg><use href="#x"/></svg></button></div>
+<h2>Your basket</h2><div id="budget"></div>
+<div id="lines"></div><div class="pair total"><span id="sum"></span><span id="balance"></span></div>
+<div id="demoChart" aria-label="Single-store sample totals"></div><div id="delta"></div><small>Simulated prices and fees · No order placed</small>
+</section>
+</section>
+<section class="stores" aria-label="Stores with sample prices">
+<span class="caption">Simulated prices</span>
+<div class="marks"><b>blink<span>it</span></b><b>zepto</b><b>instamart</b></div>
+<button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
+</section>
+</main>
+<dialog id="clarify" aria-labelledby="clarifyTitle">
+<h2 id="clarifyTitle"></h2>
+<div id="choices"><button class="primary" id="answerYes"></button><button id="answerNo"></button></div>
+<button id="editRequest">Edit request</button>
+</dialog>
+<dialog id="shopping" aria-labelledby="shoppingTitle">
+<div class="pair"><span class="kicker">Kosha &middot; New Delhi 110065</span><button data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
+<h2 id="shoppingTitle"></h2>
+<p id="shoppingMeta"></p>
+<div id="preferenceResult"></div><p id="preferenceNote" role="status"></p>
+<div class="planGrid">
+<aside class="insights">
+<div class="budgetBlock">
+<div id="budgetRing"><b id="ringValue"></b></div>
+<div><small id="totalLabel"></small><strong id="basketAmount"></strong><span id="budgetState"></span></div>
+</div>
+<details id="comparePanel"><summary>Compare stores</summary><div class="chartSwitch"><button id="byStore">By store</button><button id="byItem">By item</button></div>
+<div id="costChart"></div>
+<small id="chartHint"></small></details>
+<div><button type="button" class="primary" id="calculate">Calculate live basket</button>
+<small id="liveInfo"></small></div>
+</aside>
+<section class="planList">
+<div class="pair"><h3>Your basket</h3><button id="copyList">Copy list</button></div>
+<strong id="liveSummary" role="status"></strong>
+<div id="shoppingRows"></div>
+<p id="shoppingNotes"></p>
+</section>
+</div>
+<div class="planFooter">
+
+<div><div class="pair actions"><button id="listen">Listen to list</button></div>
+<small id="speechStatus" role="status"></small></div>
+</div>
+</dialog>
+
+
+<dialog id="receipt" aria-label="Your basket"></dialog>
+<dialog id="guide"><div class="pair"><div class="kicker">Kosha</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<h2>How it works</h2>
+<h3>1. Start with your list</h3><p>Try a free example or use Add items to build your own list.</p>
+<h3>2. Say it your way</h3><p>This demo runs locally with sample data. In the Python app, type in English, Hindi or Hinglish. Sarvam 105B reads the budget, packs and brands. Check the quantities before relying on the total.</p>
+<h3>3. Compare the whole basket</h3><p>The Python app adds live search and voice input. Examples and offline previews use sample data. Kosha never places orders.</p>
+<button class="primary" data-close>Got it</button></dialog>
+<dialog id="pantry"><div class="pair"><div class="kicker">Build a list</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<h2>Grocery list</h2><p><span id="listHint">Choose your packs.</span></p>
+<form id="custom"><label class="pair">Your budget (₹)<input id="amount" type="number" required min="1" max="1000000" value="300"></label>
+<div id="products"></div><div class="pair bar"><button id="reset" type="button">Clear list</button><button id="useList" class="primary" disabled>Use list</button></div>
+</form></dialog>
+</body></html>
