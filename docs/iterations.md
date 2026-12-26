@@ -55,3 +55,11 @@
 **Checks** — Refreshed the 1366 px and 390 px screenshots. Browser checks included five viewport widths, preset pricing, locked-brand edits and a simulated connection failure. All 19 offline tests passed. The change is visual and makes no claim about conversion or savings.
 
 **Cost and next step** — No new API calls. Mindcase ₹0 of ₹200 cumulative. Prior confirmed Sarvam usage remains 1,698 tokens, with an earlier interrupted request unverified. Review the wordmark at header size before replacing the demo.
+
+## 006 · 26 December 2026 · Option 04 wordmark
+
+**Why and how** — The selected concept keeps the shopping bag on the baseline. Replaced the floating o and separate smile with a round o, a bag cutout and a continuous stroke joining s to h. Kept the azure header. Exported blue and white transparent vectors plus a framed lockup in docs.
+
+**Checks** — Verified the header at 320, 390 and 1366 px without horizontal overflow. Updated both screenshots. No planner changes. Check the bag handle again before using this as a very small favicon.
+
+**Spend** — No additional provider calls. Mindcase ₹0 of ₹200 cumulative. Last confirmed Sarvam usage 1,698 tokens, with one earlier interrupted request unverified.
