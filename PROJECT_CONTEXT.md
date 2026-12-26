@@ -4,6 +4,8 @@ Solo project for the Sarvam Year-End Hackathon, Save More Money track. A shopper
 
 ## Start here
 
+Public sample demo https://kosha-basket.dewyadage32.chatgpt.site uses web/demo.js. Run python -m kosha.export_demo to rebuild. The project and first Day 2 post are pending review.
+
 - Run `python -m kosha.web --preview` from the repo. Append `market` to the printed URL. The default port is 8765 and may change. The root URL serves the split planner.
 - Select Breakfast and Plan basket. Expected sample total is INR 145 on a budget of INR 150. Buying the cheapest items separately costs INR 160 after two fees.
 - Preview uses sample data. On /market, type unique catalogue names for one pack each or use + to set quantities. Live mode uses `python -m kosha.web` and a local SARVAM_API_KEY for custom text.

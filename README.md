@@ -1,5 +1,7 @@
 # Kosha
 
+[Try Kosha online](https://kosha-basket.dewyadage32.chatgpt.site) with simulated prices. Pick Breakfast and select Plan basket. The public version runs in your browser. Use the Python app for Sarvam-powered free text.
+
 A personal budget agent for everyday shopping. Tell Kosha what you need, what you can spend and which preferences it must respect.
 
 **Save More Money · Sarvam Year-End Hackathon**

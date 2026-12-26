@@ -19,8 +19,8 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 
 ## Kosha — Marketing
 
-- [ ] Verify whether the new Checkpoint 2 post already exists. If pending, publish once with @SarvamAI, @SarvamForDevs and #SarvamYearEndHackathon. Label simulated prices.
-- [ ] Verify and submit the project update and post URL separately on the [leaderboard](https://www.sarvam.ai/year-end-hackathon#update). Record confirmation before marking complete.
+- [x] Day 2 demo posted at https://x.com/mohit_trivedii/status/2136835700603637986
+- [x] Sarvam acknowledged the project update, live link and demo post. Approval pending.
 - [ ] Check whether product feedback was submitted. Use only verified observations if feedback is requested.
 
 ## Kosha — Demo

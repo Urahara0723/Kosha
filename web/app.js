@@ -5,7 +5,8 @@ const examples = [
   ['₹120 for 2 packs of chips and 1 litre of Coke.',120,[['chips',2],['cola',1,'Coke']]],
   ['₹300 में 2 किलो आटा और 1 किलो चावल चाहिए।',300,[['atta',2],['rice',1]]]
 ];
-const market=location.pathname==='/market';
+const browserDemo=typeof demoPrices!=='undefined';
+const market=browserDemo || location.pathname==='/market';
 if(market){
   examples.push(['Milk, bread and eggs',200,[['milk',1],['bread',1],['eggs',1]]]);
   $('plan').innerHTML='<span>Plan basket</span><svg><use href="#arrow"/></svg>';
@@ -114,6 +115,7 @@ async function run(){
   if(payload.index===0 && payload.budget===150 && sampleData)return render(sampleData);
   setBusy(true);
   try{
+    if(browserDemo)return render(demoQuote(payload));
     const res=await fetch(payload.items?'/basket':'/plan',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(payload),signal:AbortSignal.timeout(26000)

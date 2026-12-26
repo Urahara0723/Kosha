@@ -109,3 +109,7 @@
 ## 012 - 26 December 2026 - Short project handoffs
 
 Previously, resuming a topic meant finding decisions in the conversation and historical log. Added a compact project overview and five topic queues, plus guidance for targeted reads and concise test output. The planner and its safeguards are unchanged. Check the handoff against the next task before assuming token savings. No provider requests. Mindcase INR 0 of 200 and Sarvam 2,376 confirmed tokens plus one earlier interrupted request of unknown usage.
+
+## 013 - 26 December 2026 - Public sample planner
+
+Previously a judge needed Python to try custom baskets. Exported only public assets and sample offers, with a browser calculator comparing all seven nonempty store subsets. Browser and Python totals, baseline, remaining budget and shortfall matched across 500 seeded baskets. The local export returned INR 145, 125 and 235 for the cards at 390 and 1366 px. Published the public build and submitted its URL for review. Free-form AI remains in the Python app. Next, test the deployed link with a first-time shopper. No new API calls to providers. Mindcase INR 0 of 200, Sarvam 2,376 confirmed tokens plus one earlier uncertain request.
