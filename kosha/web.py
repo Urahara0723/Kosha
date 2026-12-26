@@ -21,13 +21,17 @@ class App(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path in ("/style.css", "/app.js", "/basket.webp"):
+        if self.path in ("/style.css", "/app.js", "/basket.webp", "/market.webp", "/market.css"):
             mime = {".css": "text/css", ".js": "text/javascript", ".webp": "image/webp"}
             file = ROOT / "web" / self.path[1:]
             if file.is_file():
                 return self.reply(200, file.read_bytes(), mime[file.suffix])
-        if self.path == "/":
+        if self.path in ("/", "/market"):
             page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+            if self.path == "/market":
+                page = page.replace("</head>", '<link rel="stylesheet" href="/market.css"></head>')
+                page = page.replace('href="/" class="brand"', 'href="/market" class="brand"')
+                page = page.replace('src="/basket.webp"', 'src="/market.webp"')
             sample = dict(quote(DEMO), live=False, tokens=None)
             page = page.replace("/*SAMPLE*/null", json.dumps(sample))
             catalogue = {k: v[:2] for k, v in CATALOG.items()}

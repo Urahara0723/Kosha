@@ -147,3 +147,16 @@ else{
   $('query').value=examples[0][0];
   mode();
 }
+
+if(location.pathname==='/market'){
+  const hero=document.querySelector('.hero');
+  const welcome=$('welcome');
+  welcome.hidden=false;
+  hero.hidden=true;
+  function openPlanner(){
+    welcome.hidden=true;
+    hero.hidden=false;
+  }
+  $('start').onclick=()=>{openPlanner();$('query').focus()};
+  $('custom').addEventListener('submit',openPlanner);
+}

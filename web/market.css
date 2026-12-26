@@ -1,0 +1,26 @@
+header{background:transparent;color:var(--ink)}
+.brand{color:var(--blue)}
+header .outline{background:#ffffffad;border-color:#14263555;padding:9px 17px}
+header .outline:hover,header button:hover{color:var(--blue);text-decoration:none}
+header #badge{color:white;background:var(--blue)}
+header :focus-visible{outline-color:var(--blue)}
+.art{display:none}
+body:has(#welcome:not([hidden])){background:linear-gradient(#ffffffdb, #ffffff60 34%,transparent 60%),url('/market.webp') center bottom / 100% 100% no-repeat}
+body:has(#welcome:not([hidden])) .stores{display:none}
+#welcome{text-align:center;min-height:calc(100svh - 88px);padding:clamp(45px,8vh,120px) 0 260px}
+#welcome h1{font:650 clamp(48px,5.3vw,84px)/1.01 "Segoe UI",Arial,sans-serif;letter-spacing:-.06em;color:#142336;margin:0}
+#welcome em{letter-spacing:inherit}
+#welcome p{margin:20px auto 24px;max-width:440px;color:#293f51;font-size:18px}
+#welcome button{margin:auto;border-radius:40px;padding:15px 26px;background:#101d2c}
+#welcome button:hover{background:var(--blue)}
+#welcome small{display:inline-block;margin-top:12px;color:#2a4253}
+.hero:not(:has(#result:not([hidden]))){display:block;min-height:0}
+.hero:not(:has(#result:not([hidden]))) .copy{margin:auto;max-width:610px}
+.hero h1{font-size:clamp(36px,4.35vw,66px)}
+@media(max-width:800px){
+ #welcome{min-height:calc(100svh - 70px);padding:12vh 0 270px}
+ #welcome p{font-size:16px;max-width:330px}
+ #welcome h1{font-size:clamp(35px,10.4vw,59px)}
+ header .outline{padding:8px}
+ body:has(#welcome:not([hidden])){background:linear-gradient(white 36%,transparent 68%),url('/market.webp') 17% bottom/auto 65% no-repeat}
+}

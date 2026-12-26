@@ -63,3 +63,11 @@
 **Checks** — Verified the header at 320, 390 and 1366 px without horizontal overflow. Updated both screenshots. No planner changes. Check the bag handle again before using this as a very small favicon.
 
 **Spend** — No additional provider calls. Mindcase ₹0 of ₹200 cumulative. Last confirmed Sarvam usage 1,698 tokens, with one earlier interrupted request unverified.
+
+## 007 · 26 December 2026 · Option 01 and market preview
+
+**Decision** — Applied the selected separate-letter wordmark to both layouts and the SVG exports. Kept the split planner at / and added /market as an alternative opening screen. The market illustration frames a central action. Both layouts share the existing basket and pricing logic.
+
+**Checks** — Compared 1366 px desktop and 390 px phone layouts. Start planning returned the ₹145 breakfast example. Adding a six-pack of eggs through Grocery list returned ₹196 including fees. These are sample prices. The extra opening click is a design trade-off, with no measured effect on user behaviour.
+
+**Spend** — No new API requests. Mindcase ₹0 of ₹200. Last confirmed Sarvam usage 1,698 tokens with one earlier interrupted request unverified. Live inference and the demo recording were unchanged.
