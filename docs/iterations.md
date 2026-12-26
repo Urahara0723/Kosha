@@ -27,3 +27,13 @@
 **Spend** — Five successful Sarvam requests reported 1,698 total tokens (339 + 339 + 340 + 340 + 340). Credit debits unverified. Mindcase ₹0 this iteration, ₹0 cumulative, ₹200 remaining.
 
 **Limits and next step** — Typed input only, fixed offers, no substitutions or orders. Add an editable review of quantities and constraints before live pricing. Verify the billing unit and shared spending ledger before enabling Mindcase.
+
+## 003 · 26 December 2026 · Recover from a disconnected local server
+
+**Failure and cause** — The browser reported a fetch failure. The workspace blocked access to api.sarvam.ai and the previous server exited. A local connection check returned Windows error 10061. The old offline button depended on that server too.
+
+**Change** — Embed a sample quote during page load, distinguish local connection loss from an upstream error and a timeout, and provide a preview mode that cannot call Sarvam. If port 8765 is busy, the launcher opens a free loopback port. Use the new tab it opens.
+
+**Verification** — 17 tests passed. Browser checks simulated a provider outage and then stopped a test server. The disconnected page showed restart guidance and its offline button still returned the labelled ₹145 example. Live inference could not be reverified in this workspace.
+
+**Spend and next step** — No additional paid calls during recovery tests. Mindcase ₹0 cumulative of ₹200. Prior confirmed Sarvam usage was 1,698 tokens. Billing for the interrupted request is unknown. Verify a fresh live response on the user's machine.

@@ -36,7 +36,7 @@ footer{border-top:1px solid #dbd6c9;padding:16px 0}#error{color:#a52e15;margin:1
 <form id="request"><textarea id="query" aria-label="Your shopping request" required maxlength="400" rows="3">₹150 mein 1 litre Amul doodh aur 400g bread chahiye.</textarea>
 <div class="actions"><button id="sample" class="small" type="button">Try offline example</button><button class="primary" id="plan">Plan my basket &nbsp; →</button></div></form>
 <div role="alert" id="error"></div>
-<div class="small">“Plan my basket” sends your text to Sarvam 105B. One pack per item unless you specify a quantity.</div>
+<div class="small" id="modeInfo">“Plan my basket” sends your text to Sarvam 105B. One pack per item unless you specify a quantity.</div>
 </section>
 <section id="card" aria-live="polite">
 <div id="intro">
@@ -79,15 +79,38 @@ function render(d){
  $('note').textContent=(d.shortfall?'All required items kept. ':'')+'Sample prices · Check quantities and brand choices.';
  $('intro').hidden=true;$('result').hidden=false;
 }
+const preview=false, sampleData=/*SAMPLE*/null;
+const restart='Open Start-Kosha.cmd in your Kosha folder. Keep the terminal open and use the new tab.';
+if(preview){
+ $('plan').textContent='Preview basket →';
+ $('sample').hidden=true;
+ $('query').readOnly=true;
+ $('modeInfo').textContent='Offline preview · For live Sarvam requests, '+restart;
+}
 async function run(live){
+ if(preview)live=false;
+ if(!live && sampleData){
+   $('query').value=original;
+   $('error').textContent='';
+   render(sampleData);
+   return;
+ }
  if(!live)$('query').value=original;
  $('error').textContent='';$('result').hidden=true;$('intro').hidden=false;
  $('headline').textContent=live?'Reading your list…':'Loading example…';$('detail').textContent=live?'Sarvam 105B is finding your budget, products and brand preferences.':'Using a fixed shopping list.';
  for(const el of $('request').elements)el.disabled=true;
  try{
- const res=await fetch(live?'/plan':'/sample',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('query').value})});
+ if(location.protocol==='file:')throw Error(restart);
+ const res=await fetch(live?'/plan':'/sample',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('query').value}),signal:AbortSignal.timeout(26000)});
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Unexpected server response. '+restart);
  const d=await res.json();if(!res.ok)throw Error(d.error);render(d);
- }catch(e){$('error').textContent=e.message;$('headline').textContent='Let’s try again';$('detail').textContent='No basket calculated. Edit your list or try the offline example.'}
+ }catch(e){
+   const offline=e instanceof TypeError;
+   $('error').textContent=offline?'Cannot reach the local Kosha server. '+restart:
+     e.name==='TimeoutError'?'Sarvam took too long. Please retry or use the offline example.':e.message;
+   $('headline').textContent=offline?'Server disconnected':'Please try again';
+   $('detail').textContent='No live basket calculated. The offline example uses a fixed list.';
+ }
  finally{for(const el of $('request').elements)el.disabled=false}
 }
 $('request').onsubmit=e=>{e.preventDefault();run(true)};$('sample').onclick=()=>run(false);

@@ -47,3 +47,7 @@ The synthetic example locks milk to Amul and sets a ₹150 budget. Kosha selects
 3. Offer substitutions with explicit approval and benchmark on a larger multilingual set.
 
 Current scope excludes live inventory, varying checkout fees, promotions, ordering and speech. See the [iteration log](docs/iterations.md) for evidence and limits.
+
+## Recovering from a connection error
+
+Open Start-Kosha.cmd from the repository folder, leave its terminal running and use the new tab it opens. The port can change if another local server is running. A browser tab alone cannot run the Python backend. To run without provider access, use `python -m kosha.web --preview --open`. The offline example is a fixed basket stored in the loaded page. It never substitutes for a live result.

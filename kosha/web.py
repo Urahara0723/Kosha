@@ -22,7 +22,12 @@ class App(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
-            return self.reply(200, (ROOT/"web"/"index.html").read_bytes(), "text/html")
+            page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+            sample = dict(quote(DEMO), live=False, tokens=None)
+            page = page.replace("/*SAMPLE*/null", json.dumps(sample))
+            if getattr(self.server, "preview", False):
+                page = page.replace("const preview=false", "const preview=true")
+            return self.reply(200, page.encode(), "text/html")
         self.reply(404, {})
 
     def do_POST(self):
@@ -32,6 +37,8 @@ class App(BaseHTTPRequestHandler):
                 or self.headers.get("Content-Type") != "application/json"
                 or self.path not in ("/sample", "/plan")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
+        if self.path == "/plan" and getattr(self.server, "preview", False):
+            return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
         if not busy.acquire(False):
             return self.reply(429, {"error": "A request is already running."})
         try:
@@ -54,8 +61,15 @@ class App(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8765), App) as server:
-        url = "http://127.0.0.1:8765/"
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", 8765), App)
+    except OSError as exc:
+        if exc.errno not in (48, 98, 10048):
+            raise
+        server = ThreadingHTTPServer(("127.0.0.1", 0), App)
+    with server:
+        server.preview = "--preview" in sys.argv
+        url = f"http://127.0.0.1:{server.server_port}/"
         print("Kosha", url, flush=True)
         if "--open" in sys.argv:
             webbrowser.open(url)
