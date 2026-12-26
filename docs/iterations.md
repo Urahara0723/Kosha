@@ -125,3 +125,10 @@ The local server had stopped and the launcher opened the split planner. It now o
 The eight-item catalogue cannot cover arbitrary products. Added separate local Mindcase search with explicit submission, ten-minute cache, stock flags, name grouping and pack labels. Diet Coke and KitKat returned five rows per store across three stores in 110065. Name overlap is not proof of product equivalence. Next, verify exact variants before using live offers in baskets. 24 unit tests passed.
 
 Verified per-row USD 0.0002 pricing, no negotiated rates, max five rows per call. Six live calls reported USD 0.006 total. Conservative ledger reservations INR 6 of 200. No automatic retries. Sarvam 105B cumulative confirmed 3,036 tokens plus one earlier interrupted request. Three short Saaras calls, credit cost unverified.
+## 016 — 27 December 2026 · Voice, live comparisons and Pages
+
+The previous build required individual store searches. The local planner now searches basket items concurrently, checks pack compatibility, offers alternatives and reranks existing results across four preferences. Streaming speech and product clarification reduce manual steps. Live totals still exclude fees.
+
+Root-relative URLs broke project subpaths. The exporter now uses relative assets and bundles the checkpoint videos. Refreshed six screenshots. Chrome at 1440 and 390 px showed three store comparisons and the same simulated ₹145 Breakfast total versus ₹160 split. All 57 Python tests and Node preference checks passed. Physical microphone and paid services were not retested. Next, verify the deployed Pages URL and test a physical phone.
+
+No paid calls for release checks. Cumulative Mindcase reservations ₹60 of ₹200. Actual cumulative billing and Sarvam usage are unverified.

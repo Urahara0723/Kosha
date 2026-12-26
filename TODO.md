@@ -10,7 +10,7 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 ## Kosha — Backend
 
 - [ ] Benchmark Hindi, Hinglish and English requests for quantity, budget and brand accuracy. Start with offline fixtures.
-- [ ] Match requested quantities and brands to live packs before replacing simulated basket prices.
+- [x] Match live offers against requested quantities and brands in the local planner.
 
 ## Kosha — Frontend
 
@@ -25,5 +25,5 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 
 ## Kosha — Demo
 
-- [x] Verify the public [15-second story](https://raw.githubusercontent.com/Urahara0723/Kosha/2cf5b1c/docs/Kosha-Story.mp4) and submit Checkpoint 2.
+- [x] Verify the public [15-second story](https://urahara0723.github.io/Kosha/Kosha-Story.mp4) and submit Checkpoint 2.
 - [ ] Reuse the recordings until the product flow changes. Keep live model use and simulated prices clearly distinguished.

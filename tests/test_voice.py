@@ -13,7 +13,7 @@ class VoiceTests(unittest.TestCase):
         transport.return_value = io.BytesIO(b'{"transcript":" Amul doodh "}')
         self.assertEqual(transcribe(audio, "audio/webm"), "Amul doodh")
         req = transport.call_args.args[0]
-        for part in [audio, b"saaras:v4", b"codemix", b'name="file"']:
+        for part in [audio, b"saaras:v4", b"translate", b'name="file"']:
             self.assertIn(part, req.data)
 
     def test_invalid(self):

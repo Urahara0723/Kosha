@@ -8,6 +8,7 @@
 <link rel="preload" href="/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrumentsans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<script>const currentKosha=/*KOSHA_SERVER*/false;</script>
 <script>const preview=false, sampleData=/*SAMPLE*/null, catalogue=/*CATALOG*/null;</script>
 <script defer src="/app.js"></script>
 </head>
@@ -33,8 +34,7 @@
 <section id="welcome" hidden>
 <small>Explore with sample prices</small>
 <h1><span><span>Fill</span> <span>your</span> <span>basket.</span></span> <em><span>Keep</span> <span>the</span> <span>change.</span></em></h1>
-<p>One grocery list, three stores. Find the lowest total with delivery fees included.</p>
-<button id="prices" hidden data-open="lookup">Search live prices · 110065</button>
+<p>Tell us what you need. We’ll compare prices across three stores.</p>
 <div id="composer">
 <div class="deck" role="group" aria-label="Example grocery lists">
 <button data-list="0"><svg viewBox="0 0 24 24"><path d="M4 19V10C0 6 4 3 8 3h8c4 0 8 3 4 7v9q0 2-2 2H6q-2 0-2-2Z M8 8h.1M12 7h.1M16 9h.1"/></svg>Breakfast</button>
@@ -45,6 +45,7 @@
 <button type="button" data-open="pantry" aria-label="Add items" title="Add items"><svg><use href="#plus"/></svg></button>
 <label>₹<input type="number" id="limit" aria-label="Budget in rupees" min="1" max="1000000" placeholder="Budget"></label>
 </form>
+<div id="preferenceHome"></div>
 <button id="tryList">Try <strong>Milk, bread and eggs under ₹200</strong><svg><use href="#arrow"/></svg></button>
 </div>
 </section>
@@ -54,7 +55,7 @@
 <h1>Fill your basket.<br><em>Keep the change.</em></h1>
 <p class="lead">Tell Kosha what you need and your budget. Find the lowest total across three stores, delivery fees included.</p>
 <form id="request">
-<textarea id="query" maxlength="400" rows="2" aria-label="Shopping request" placeholder="₹150 mein 1 litre Amul doodh aur 400g bread chahiye…"></textarea>
+<textarea id="query" maxlength="400" rows="2" aria-label="Shopping request" placeholder="₹150 for milk and bread."></textarea>
 <div class="actions">
 <button class="add" data-open="pantry" type="button"><svg><use href="#plus"/></svg>Add items</button>
 <button class="primary" id="plan">Plan my basket <svg><use href="#arrow"/></svg></button>
@@ -77,26 +78,49 @@
 <button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
 </section>
 </main>
-<dialog id="lookup" aria-label="Live prices">
-<div class="pair"><h2>Live prices</h2><button data-close aria-label="Close search"><svg><use href="#x"/></svg></button></div>
-<p>New Delhi · 110065. Search one product at a time. Up to five listings per store. Delivery fees excluded. Searches use Mindcase credits and are cached for 10 minutes.</p>
-<form id="lookupForm" class="pair"><input id="product" aria-label="Product name" required minlength="2" maxlength="90" placeholder="Diet Coke, KitKat…"><button id="find" class="primary">Search</button></form>
-<p id="lookupStatus" role="status"></p><div id="offers"></div>
+<dialog id="clarify" aria-labelledby="clarifyTitle">
+<h2 id="clarifyTitle"></h2>
+<div id="choices"><button class="primary" id="answerYes"></button><button id="answerNo"></button></div>
+<button id="editRequest">Edit request</button>
 </dialog>
-<dialog id="voice" aria-labelledby="voiceTitle">
-<div class="pair"><h2 id="voiceTitle">Speak your list</h2><button data-close aria-label="Cancel recording"><svg><use href="#x"/></svg></button></div>
-<p>Record up to 15 seconds. Only Transcribe sends audio to Sarvam Saaras and uses credits. Review the text before replacing your list.</p>
-<label>Or choose a short audio file <input id="audioFile" type="file" accept=".wav,.webm,.ogg,.m4a,.mp4"></label>
-<p role="status" id="voiceStatus"></p>
-<textarea hidden id="draft" aria-label="Review transcript" maxlength="370"></textarea>
-<div class="pair"><button id="record">Record</button><button id="transcribe" class="primary" disabled>Transcribe</button></div>
+<dialog id="shopping" aria-labelledby="shoppingTitle">
+<div class="pair"><span class="kicker">Kosha &middot; New Delhi 110065</span><button data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
+<h2 id="shoppingTitle"></h2>
+<p id="shoppingMeta"></p>
+<div id="preferenceResult"></div><p id="preferenceNote" role="status"></p>
+<div class="planGrid">
+<aside class="insights">
+<div class="budgetBlock">
+<div id="budgetRing"><b id="ringValue"></b></div>
+<div><small id="totalLabel"></small><strong id="basketAmount"></strong><span id="budgetState"></span></div>
+</div>
+<details id="comparePanel"><summary>Compare stores</summary><div class="chartSwitch"><button id="byStore">By store</button><button id="byItem">By item</button></div>
+<div id="costChart"></div>
+<small id="chartHint"></small></details>
+<div><button type="button" class="primary" id="calculate">Calculate live basket</button>
+<small id="liveInfo"></small></div>
+</aside>
+<section class="planList">
+<div class="pair"><h3>Your basket</h3><button id="copyList">Copy list</button></div>
+<strong id="liveSummary" role="status"></strong>
+<div id="shoppingRows"></div>
+<p id="shoppingNotes"></p>
+</section>
+</div>
+<div class="planFooter">
+
+<div><div class="pair actions"><button id="listen">Listen to list</button></div>
+<small id="speechStatus" role="status"></small></div>
+</div>
 </dialog>
+
+
 <dialog id="receipt" aria-label="Your basket"></dialog>
 <dialog id="guide"><div class="pair"><div class="kicker">Kosha</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
 <h2>How it works</h2>
-<h3>1. Start with your list</h3><p>Pick an example or use Add items to set quantities and a budget. These options work without AI.</p>
+<h3>1. Start with your list</h3><p>Try a free example or use Add items to build your own list.</p>
 <h3>2. Say it your way</h3><p>In live mode, type in English, Hindi or Hinglish. Sarvam 105B reads the budget, packs and brands. Check the quantities before relying on the total.</p>
-<h3>3. Compare the whole basket</h3><p>Kosha checks each store combination and includes flat delivery fees. All product prices and fees are simulated. Availability and checkout totals may differ. No purchases are made.</p>
+<h3>3. Compare the whole basket</h3><p>Live searches compare product prices automatically for New Delhi 110065. Checkout fees are excluded. Examples and offline previews use sample data. Kosha never places orders.</p>
 <button class="primary" data-close>Got it</button></dialog>
 <dialog id="pantry"><div class="pair"><div class="kicker">Build a list</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
 <h2>Grocery list</h2><p><span id="listHint">Choose your packs.</span></p>

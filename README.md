@@ -1,75 +1,64 @@
 # Kosha
 
-[Try Kosha online](https://kosha-basket.dewyadage32.chatgpt.site) with simulated prices. Pick Breakfast and select Plan basket. The public version runs in your browser. Use the Python app for Sarvam-powered free text.
+**Compare the cost of your whole shopping list across Blinkit, Zepto and Instamart.**
 
-A personal budget agent for everyday shopping. Tell Kosha what you need, what you can spend and which preferences it must respect.
+[Try Kosha on GitHub Pages](https://urahara0723.github.io/Kosha/) · [15-second checkpoint video](https://urahara0723.github.io/Kosha/Kosha-Story.mp4) · [Vertical video](https://urahara0723.github.io/Kosha/Kosha-Story-Vertical.mp4)
 
-**Save More Money · Sarvam Year-End Hackathon**
+[![Kosha sample shopping planner](docs/Market-Desktop.png)](https://urahara0723.github.io/Kosha/)
 
-## Plan a basket
+## Can you get breakfast for ₹150?
 
-Try the [market interface](http://127.0.0.1:8765/market) after starting the server below. For an offline demo, run `python -m kosha.web --preview` and select Breakfast, then Plan basket.
+Choose **Breakfast**, then **Plan basket**. Buying milk and bread wherever each is cheapest costs ₹160 after two delivery fees. Kosha finds a ₹145 basket with ₹5 left. The chart shows how the stores compare.
 
-[Watch the 15-second checkpoint recording](https://raw.githubusercontent.com/Urahara0723/Kosha/main/docs/Kosha-Story.mp4) · [Vertical demo](https://raw.githubusercontent.com/Urahara0723/Kosha/main/docs/Kosha-Story-Vertical.mp4)
+These are simulated prices and fees. The public demo runs in your browser with eight sample products and needs no keys. The videos show the earlier hackathon checkpoint.
 
-![Kosha market planner](docs/Market-Desktop.png)
+![Breakfast basket and store totals](docs/Basket-Desktop.png)
 
-> ₹150 mein 1 litre Amul doodh aur 400g bread chahiye.
+[Mobile planner](docs/Market-Mobile.png) · [Mobile comparison](docs/Basket-Mobile.png) · [Local app on desktop](docs/Kosha-Desktop.png) · [Local app on mobile](docs/Kosha-Mobile.png)
 
-Use Python 3.11 or newer. On Windows, double-click **Start-Kosha.cmd**. On any platform, run the following from the repository root.
+## What the Python app adds
 
-```sh
-python -m kosha.web --open
-```
+Try “I want pasta for two under ₹500. I already have garlic.”
 
-Open [localhost](http://127.0.0.1:8765/) if your browser does not open automatically. Choose **Breakfast** for a fixed example without credentials. To use **Plan my basket**, set SARVAM_API_KEY in the server environment or a local .env file. Keep that file private. Free-text submissions send the text to Sarvam and consume credits. Stop the local server with Ctrl+C.
+1. Type or speak. Saaras handles voice input. Sarvam 105B turns the request into a list with quantities and a budget. Kosha can ask a yes/no question for ambiguous products such as earbuds.
+2. Kosha searches the three stores through Mindcase for New Delhi 110065. It checks quantities, brands and pack sizes. Sarvam Prism helps assess uncertain matches.
+3. Compare by store or item. Switch between **Balanced**, **Cheapest**, **Best Value** and **Best Quality** to rank existing offers without another store search. Review alternatives and missing prices before relying on a partial total.
+4. Copy the list or use Bulbul to hear it in English.
 
-**What is real?** Sarvam 105B reads a typed request via the [chat API](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2). Python checks the returned fields, filters brand choices and minimises the basket cost. The eight grocery products, store offers and flat fees are illustrative. Basket totals remain simulated. Local live product search is separate. The browser receives the quote and never receives your key.
+Live totals exclude checkout fees. Listings are cached for ten minutes. Ratings can be missing and stock can change. Kosha never places orders.
 
-**What to check** — Verify the inferred items and quantities. One pack is the default if unspecified. The number of people is context only. The model can miss details. Explicitly request whole packs of milk (1 L), bread (400 g), eggs (6), paneer (200 g), chips (50 g), cola (1 L), atta (1 kg) or rice (1 kg). The demo asks for clarification on unsupported requests when the model flags them. It never places orders.
+## Run locally
 
-## Try the offline planner
+Use Python 3.13. In Windows PowerShell, run the following from the repository root.
 
-Use Python 3.11+ from the repository root. No keys or third-party packages required.
+~~~powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt
+.\.venv\Scripts\python.exe -m kosha.web --preview --open
+~~~
 
-```sh
-python -m kosha examples/breakfast.json
+For live mode, copy the example once and fill in your own keys locally.
+
+~~~powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+.\Start-Kosha.cmd
+~~~
+
+On other platforms, activate a virtual environment, install the voice requirements and run `python -m kosha.web --open`. Use the printed URL if another app occupies the default port.
+
+**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹200 project ceiling. Reservations can exceed actual charges.
+
+## Test and build
+
+From an activated environment with Node.js available, run
+
+~~~sh
 python -m unittest discover -s tests -v
-```
+node tests/preferences.cjs
+python -m kosha.export_demo
+~~~
 
-The synthetic example locks milk to Amul and sets a ₹150 budget. Kosha selects one store and spends ₹145 including fees. Change the budget to 12000 paise to see a ₹25 shortfall.
+The static export goes to `.local/kosha-site/dist`. Publish only its contents at the root of `gh-pages`. The Python backend stays local.
 
-## How it works
-
-- [Example input](examples/breakfast.json) contains approved, quantity-equivalent offers. All money is integer paise. Fees are fixed once per store.
-- [Planner](kosha/planner.py) filters unavailable offers and respects locked brands. It tries every nonempty subset of up to three stores, at most seven combinations. For each subset it picks the cheapest eligible offer per line and charges only stores used. This finds the minimum for fixed nonnegative fees because the optimal store subset is among those tested.
-- [Spending guard](kosha/mindcase_budget.py) records worst-case reservations in SQLite. Mindcase calls are disabled. All future requests and retries must share one durable ledger. Unknown upper bounds block requests. The ₹200 limit applies across the whole project. This local guard cannot enforce a provider account limit across independent deployments.
-- [Tests](tests/test_kosha.py) compare the planner with exhaustive search and check concurrent reservations. GitHub Actions is configured to run them on pushes and pull requests.
-
-## Voice input
-
-Run python -m kosha.web and open /market on the printed local address in a browser supporting MediaRecorder. Press the mic, record up to 15 seconds and stop. Transcribe sends the audio to Saaras v4 and consumes credits. Review the text before using it. Plan basket sends the reviewed text to Sarvam 105B separately. Preview mode disables voice.
-
-## Local product search
-
-Open /market in live mode. Search live prices checks one product across Blinkit, Zepto and Instamart in New Delhi 110065. The search sends the product and location to Mindcase. Compare pack sizes manually. Delivery fees are excluded. A failed store is not evidence of missing inventory. The public demo never calls Mindcase.
-
-Requires MINDCASE_API_KEY in the private server environment or .env and the original persistent local project ledger. Never recreate a missing ledger or enable another deployment against a separate ledger. Each attempt reserves INR 1 per store without refunds, including on timeouts. Results are cached in memory for ten minutes.
-
-## Next iterations
-
-1. Test voice input on hardware and add editable constraint confirmation.
-2. Match pack sizes before using live listings in basket totals. Keep offline demo data visibly labelled.
-3. Offer substitutions with explicit approval and benchmark on a larger multilingual set.
-
-Current scope excludes live inventory, varying checkout fees, promotions, ordering and speech in the public demo. See the [iteration log](docs/iterations.md) for evidence and limits.
-
-## Recovering from a connection error
-
-Open Start-Kosha.cmd from the repository folder, leave its terminal running and use the new tab it opens. The port can change if another local server is running. A browser tab alone cannot run the Python backend. To run without provider access, use `python -m kosha.web --preview --open`. The offline example is a fixed basket stored in the loaded page. It never substitutes for a live result.
-
-## Interface
-
-[Desktop preview](docs/Kosha-Desktop.png) · [Mobile preview](docs/Kosha-Mobile.png)
-
-Choose Breakfast, Movie night or Pantry staples, then Plan my basket. Use Grocery list to change pack counts or budget. The manual picker starts a fresh list when switching from free text. Only typing a custom request in live mode sends text to Sarvam. The earlier checkpoint recording shows the previous interface.
+Built by [Mohit Trivedi](https://github.com/Urahara0723) for the Sarvam Year-End Hackathon · [Iteration log](docs/iterations.md)

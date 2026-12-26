@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import time
+from threading import Lock
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from urllib.request import Request, build_opener
@@ -14,6 +15,8 @@ from .mindcase_budget import reserve
 DB = ROOT / ".local" / "mindcase.sqlite3"
 STORES = ("blinkit", "zepto", "instamart")
 CACHE = {}
+_STORE_POOL = ThreadPoolExecutor(max_workers=6)
+_LOCKS = [Lock() for _ in range(128)]
 LIMIT = 5
 
 
@@ -48,17 +51,41 @@ def listings(rows):
             continue
         if not row.get("productName"):
             continue
-        result.append(dict(name=row["productName"], pack=row.get("packSize") or "Pack unknown",
+        try:
+            rating = float(row.get("rating") or row.get("averageRating"))
+        except (ValueError, TypeError, OverflowError):
+            rating = 0
+        minutes = row.get("deliveryTimeMinutes", row.get("etaMinutes"))
+        reviews = row.get("reviewCount")
+        result.append(dict(minutes=minutes if type(minutes) is int and 0 < minutes <= 1440 else None,
+                           reviews=reviews if type(reviews) is int and reviews >= 0 else None,
+                           rating=rating if 0 < rating <= 5 else None, name=row["productName"], pack=row.get("packSize") or "Pack unknown",
                            price=int(price * 100), available=row.get("inStock") is True
                            and row.get("stockCount") != 0))
     return sorted(result, key=lambda r: (not r["available"], r["price"]))
 
 
+def product_terms(query):
+    """Remove request framing only from the lookup copy, preserving the product."""
+    original = " ".join(query.split())
+    value = original.rstrip(".!?\u0964")
+    value = re.sub(r"^(?:(?:um+|uh+|please|mujhe|bhai|i want|i need|show me|find me|can you find|\u092e\u0941\u091d\u0947)[, ]+)+", "", value, flags=re.I)
+    value = re.sub(r"(?:[, ]+(?:please|chahiye|dikhao|ka price|ki price|\u091a\u093e\u0939\u093f\u090f))+$", "", value, flags=re.I)
+    return value.strip() or original
+
+
 def search(query, pin):
     if not isinstance(query, str) or not 2 <= len(query.strip()) <= 90 or pin != "110065":
         raise ValueError("Enter one product and use New Delhi 110065.")
-    query = " ".join(query.split())
+    query = product_terms(query)
+    if re.search(r"[\u0900-\u0dff]", query):
+        raise ValueError("Enter an English product name. No store search was made.")
     cache_key = query.casefold(), pin
+    with _LOCKS[hash(cache_key) % len(_LOCKS)]:
+        return _lookup(query, pin, cache_key)
+
+
+def _lookup(query, pin, cache_key):
     if cache_key in CACHE:
         at, result = CACHE[cache_key]
         if time.monotonic() - at < 600:
@@ -84,7 +111,6 @@ def search(query, pin):
             return {"error": "Budget limit reached"}
         except (ValueError, OSError, KeyError, AttributeError, TypeError, sqlite3.Error):
             return {"error": "No verified response"}
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        result = dict(stores=dict(zip(STORES, pool.map(fetch, STORES))), cached=False)
+    result = dict(terms=query, stores=dict(zip(STORES, _STORE_POOL.map(fetch, STORES))), cached=False)
     CACHE[cache_key] = time.monotonic(), result
     return result
