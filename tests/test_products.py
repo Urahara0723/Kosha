@@ -50,7 +50,9 @@ class ProductTests(unittest.TestCase):
             products.reserve(products.DB, products.LIMIT_PAISE)
             products.CACHE[('rice','110065')] = (time.monotonic(), {'stores':{}})
             self.assertTrue(products.search('Rice','110065')['cached'])
-            self.assertTrue(products.search('Olive Oil','110065')['budgetBlocked'])
+            blocked=products.search('Olive Oil','110065')
+            self.assertTrue(blocked['budgetBlocked'])
+            self.assertEqual(blocked['ceilingPaise'],30000)
             self.assertNotIn(('olive oil','110065'),products.CACHE)
             network.assert_not_called()
 
@@ -71,15 +73,15 @@ class ProductTests(unittest.TestCase):
     def test_lowered_ceiling_preserves_existing_reservations(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
                 patch.object(products,'CACHE',{}), patch.object(products,'call') as network:
-            self.assertEqual(products.LIMIT_PAISE, 25000)
+            self.assertEqual(products.LIMIT_PAISE, 30000)
             with patch('kosha.mindcase_budget.LIMIT_PAISE', 200000):
-                products.reserve(products.DB, 29600)
+                products.reserve(products.DB, 30600)
             self.assertTrue(products.search('Milk','110065')['budgetBlocked'])
             network.assert_not_called()
             with self.assertRaises(PermissionError):
                 products.reserve(products.DB, 100)
             db = sqlite3.connect(products.DB)
-            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0], 29600)
+            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0], 30600)
             db.close()
 
     def test_checkpoint_counts_later_attempts_and_preserves_originals(self):
@@ -93,11 +95,11 @@ class ProductTests(unittest.TestCase):
             db.execute('INSERT INTO billing_checkpoint VALUES (1,200,2000)')
             db.commit()
             self.assertEqual(accounted(db),11600)
-            self.assertEqual(products.reserve(path,8400),5000)
+            self.assertEqual(products.reserve(path,13400),5000)
             self.assertEqual(products.reserve(path,5000),0)
             with self.assertRaises(PermissionError):
                 products.reserve(path,1)
-            self.assertEqual(accounted(db),25000)
+            self.assertEqual(accounted(db),30000)
             self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],298)
             db.close()
 
@@ -106,3 +108,18 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(products.expanded_terms(q),"Country Delight Cow Milk")
         self.assertEqual(products.expanded_terms(q+" chocolate"),q+" chocolate")
         self.assertEqual(products.expanded_terms("Amul Gold Milk"),"Amul Gold Milk")
+
+    def test_produce_terms(self):
+        from kosha.live import matches_name, amount
+        for local, canonical in [('aloo','Potato'),('pyaaz','Onion'),('tamatar','Tomato'),
+                                 ('nimbu','Lemon'),('dhaniya','Coriander Leaves')]:
+            self.assertEqual(products.product_terms(local),canonical)
+            self.assertTrue(matches_name(canonical,local))
+            self.assertNotEqual(products.expanded_terms(canonical),canonical)
+        for q in ['Coriander powder','Dhaniya seeds','Baby potato','Organic tomato']:
+            self.assertEqual(products.product_terms(q),q)
+        for q, name in [('Potato','Potato chips'),('Coriander Leaves','Dhania seeds'),
+                        ('Coriander Leaves','Coriander powder'),('Lemon','Lemon with Mint Leaves')]:
+            self.assertFalse(matches_name(q,name))
+        self.assertEqual(amount('2 bunches'),('bunch',2))
+        self.assertIsNone(amount('1.5 bunch'))

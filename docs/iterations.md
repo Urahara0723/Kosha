@@ -248,3 +248,56 @@ Previously each line had equal influence and missing ratings became 3.5. Compare
 A cached miss could repeat and a manual selection could freeze automatic ranking for the whole list. Explicit missing-price retries now bypass cached misses for missing items. Both retry paths finish with the same recalculation. Preserve individual choices and recalculate the remaining basket, store scores, budget and Mix.
 
 Mocked desktop and mobile replay moved the winner from Zepto to Blinkit, selected total INR 110 to 80 and Mix INR 90 to 60. Only milk was retried. 84 Python tests and Node checks passed. No paid test calls. Ledger INR 217 of 250 accounted, actual billing unknown. Explicit retries may reserve INR 3 per missing product or INR 1 per extended store. Next verify with normal live use.
+
+## 042 - Optional Sarvam tools
+
+Five services covered planning, matching, review, speech and playback. Added clean dictation, photo drafts and translation so shoppers can reuse lists without automatically spending on another price search. Added a preset-voice dubbing CLI and optional adapters for a Voice Agents guide and a Managed Agent meal planner intended for Cowork.
+
+Python suite grew from 84 to 95 passing tests. Node checks passed. Desktop and mobile browser tests used simulated scan and translation responses and confirmed hidden paid controls in the static sample. No paid calls this iteration. Last Mindcase ledger reading INR 217 of 250 accounted. Actual cumulative billing and Sarvam usage unknown. Next verify provider access and hosted deployments before claiming live support.
+
+## 043 - Attach photos from the composer
+
+Replaced the standalone tools panel and opt-in checkbox with a + menu and automatic Dictate on the shopping mic. Ask Kosha stays on Saaras. Preview and remove locally before an explicit scan to avoid accidental uploads. Review the draft before searching.
+
+Desktop and mobile browser checks recorded zero scan requests on attachment/removal and one mocked request on Scan photo. Static demo, Node and 95 Python tests passed. One JPG or PNG up to 4 MB per scan. Next verify real microphone accuracy and provider access. No paid tests. Last ledger INR 217 of 250 accounted, cumulative actual billing unknown.
+
+## 044 - Editable grocery list
+
+Replaced fixed pack counters with product rows so shoppers can specify any product and exact amounts. Added quick additions, Enter for another row, duplicate checks and an optional local budget. Pass structured rows directly to comparison to preserve amounts. Offline demo retains sample pack limits.
+
+Desktop and mobile Chrome checks preserved 1.5 L milk and 250 g peas through reopening and a simulated comparison handoff. Both offline layouts accepted two sample milk packs. All 95 Python tests and Node checks passed. No paid requests. Last ledger INR 217 of 250 accounted, actual cumulative billing unknown. Local market limit 15 products and 400 characters. Next check real store pack coverage.
+## 045 - Simplify the + menu
+
+Removed the standalone language button and its handler to keep the menu focused on adding items. Three actions became two. Desktop and mobile browser checks confirmed both labels, grocery list opening, photo removal, simulated scan and translation. JavaScript syntax passed. Backend unchanged. No paid calls. Last ledger INR 217 of 250 accounted, actual billing unknown. Next verify on a physical phone.
+
+## 045a - Roman shopping dictation
+
+Default script and three vocabulary hints produced a reported Hindi kheer error. Request translit in the same Dictate call with grocery hints and guard cleanup against changed words in Roman text and selected quantities, brands and negations in mixed scripts. Prefer raw on conflict. Ask Kosha unchanged.
+
+95 to 98 passing tests including simulated kheer, kheera, budget and quantity cases. No paid calls. Last ledger INR 217 of 250 accounted. Actual billing unknown. Initial recognition errors remain possible. Roman mode applies to all shopping mic languages. Next repeat the original utterance with a real microphone.
+
+## 046 - Ask Kosha and the selected basket
+
+The chat previously reported a proposed subtotal and a separate store winner without explaining the difference. Use the current picks, exact candidate offers and ranking data for savings, store trade-offs, proactive advice and review breakdowns. Action cards update the same selections as manual choices. Added numbered follow-ups, budget previews, session brand exclusions and undo. Refined 105B and Gemma instructions. Reuse existing Prism matching and Bulbul speech.
+
+Simulated desktop and mobile replay changed INR 80 to 100, applied savings to 80, restored 100 and selected a different brand for 84. Two mocked initial product requests per device, zero additional lookups. Retry replay, Node checks and 98 Python tests passed. English shortcuts only. Exclusions apply to assistant suggestions, not store rankings. No live provider or microphone test. Next verify multilingual follow-ups on device. No paid test calls. Last Mindcase ledger INR 217 of 250 accounted. Actual cumulative billing unknown.
+
+## 047 - Send photos in the composer
+
+Removed Scan photo and Use this list from the local UI. Paste, drop or select a single photo, optionally add instructions, then submit once. Document AI text and user instructions are separate fields for 105B. Home opens comparisons directly. Ask Kosha uses current picks, answers questions or proposes edits. Images stay local until submit.
+
+100 Python tests passed, up from 98. Node checks and simulated desktop and mobile browser replays passed for paste, removal, image-only defaults, caption handling, failure recovery and existing chat. One JPG/PNG up to 4 MB. Intended for text on lists and receipts. Next verify live recognition and physical clipboard behaviour. No paid test calls. Last Mindcase ledger INR 217 of 250 accounted. Actual cumulative billing unknown.
+
+## 048 - Mindcase reservation increase
+
+The user requested INR 50 more after the shared ledger reached INR 250. Raised the project ceiling and pause message to INR 300. Read-only ledger checks before and after showed INR 250 accounted, leaving INR 50 for future reservations. No changes to caching, retries or billing checkpoint. All 100 tests passed including concurrent reservations and boundary checks. No paid test calls. Provider balance and actual charges unverified. Next check the provider statement before further increases.
+
+## 049 - Distinguish stale price servers
+
+Older server on 8767, current ledger INR 250 accounted despite an INR 300 warning. The page previously hardcoded the newest limit even for older processes. Display the ceiling reported by the responding backend, flag older responses, distinguish permission errors and avoid caching blocked results. Health now reports the active cap. 100 tests passed. Verified fresh server and ledger offline. INR 50 reservation room, actual billing unknown. No paid calls. Next verify normal usage on the new tab.
+
+## 050 - Produce search and partial store comparisons
+
+The 842002 example had two of five matches at Blinkit, none at Zepto and three at Instamart. Normalise standalone regional produce names, refine coriander in vegetable contexts, compare bunches separately and reject unrelated variants. Label unsupported coverage, no results, unconfirmed stock and irrelevant products. Show matched subtotals without letting partial stores win. Automatically expand up to two eligible uncached misses per basket session, once per product at a single supported store. Reserve at most INR 2 extra for those automatic attempts.
+
+Simulated Muzaffarpur replay used ten initial store queries and two targeted retries. Instamart reached five of five for INR 100, Blinkit showed INR 55 for two, Zepto had no product requests. Repeat used cached rows only. Desktop and mobile produce, retry and assistant checks, Node checks and 101 Python tests passed. No paid testing. Ledger unchanged at INR 262 of 300, actual billing unknown. Real stock and provider coverage still need live verification next.

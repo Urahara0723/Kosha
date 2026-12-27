@@ -1,8 +1,10 @@
 """Run the private local demo with python -m kosha.web."""
 import json
-from .products import search, expand_store, STORES, merge_rows
+import re
+from .products import LIMIT_PAISE, search, expand_store, STORES, merge_rows
 from .ranking import rank, store_matches
 from .live import offers_for, amount, matches_name
+from .sarvam_tools import attachment_text, tool, widget_config, setting
 from .voice import TYPES, transcribe, speak
 from .shopping import shopping_plan
 from .languages import LANGUAGES, SPOKEN
@@ -47,7 +49,7 @@ class App(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/kosha-health":
             preview = getattr(self.server, "preview", False)
-            body = json.dumps(dict(app="kosha", build=BUILD, preview=preview,
+            body = json.dumps(dict(app="kosha", build=BUILD, preview=preview, ceilingPaise=LIMIT_PAISE,
                                    voice=bool(getattr(self.server, "voice_port", None)))).encode()
             self.send_response(200)
             origin = self.headers.get("Origin","")
@@ -59,6 +61,10 @@ class App(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path == "/agent-widget":
+            if getattr(self.server, "preview", False) or self.headers.get("Host") not in {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}:
+                return self.reply(403, {})
+            return self.reply(200, widget_config())
         if self.path == "/voice-port":
             return self.reply(200, {"port": getattr(self.server, "voice_port", None)})
         if self.path == "/capture.js":
@@ -77,7 +83,7 @@ class App(BaseHTTPRequestHandler):
                 page = page.replace('href="/" class="brand"', 'href="/market" class="brand"')
                 page = page.replace('src="/basket.webp"', 'src="/market.webp"')
             page = page.replace("/*KOSHA_SERVER*/false", "true")
-            page = page.replace("/*ASK_LANGS*/{}", json.dumps(dict(names=LANGUAGES, spoken=sorted(SPOKEN))))
+            page = page.replace("/*ASK_LANGS*/{}", json.dumps(dict(names=LANGUAGES, spoken=sorted(SPOKEN), agent=bool(widget_config()), cowork=bool(setting("KOSHA_COWORK_AGENT_ID")))))
             sample = dict(quote(DEMO), live=False, tokens=None)
             page = page.replace("/*SAMPLE*/null", json.dumps(sample))
             catalogue = {k: v[:2] for k, v in CATALOG.items()}
@@ -92,19 +98,22 @@ class App(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             n = 0
+        tools = ("/translate", "/detect", "/weekly", "/scan")
+        attached = self.path in ("/photo-plan", "/photo-ask")
+        scan = self.path == "/scan"
         voice = self.path == "/voice"
         mime = self.headers.get_content_type()
-        if not 0 < n <= (1_000_000 if voice else 24000 if self.path == "/ask" else 12000 if self.path == "/speak" else 4096):
+        if not 0 < n <= (5_360_000 if attached else 4_000_000 if scan else 1_000_000 if voice else 24000 if self.path == "/ask" else 12000 if self.path == "/speak" else 4096):
             return self.reply(400, {"error": "Check your request length."})
         # Consume the bounded body before rejecting a request to avoid TCP resets on Windows.
         raw = self.rfile.read(n)
         hosts = {f"{h}:{self.server.server_port}" for h in ("localhost", "127.0.0.1")}
         host = self.headers.get("Host")
         if (host not in hosts or self.headers.get("Origin") != "http://" + host
-                or (mime not in TYPES if voice else self.headers.get("Content-Type") != "application/json")
-                or self.path not in ("/location", "/sample", "/ask", "/plan", "/basket", "/voice", "/products", "/speak")):
+                or (mime not in ("image/jpeg", "image/png") if scan else mime not in TYPES if voice else self.headers.get("Content-Type") != "application/json")
+                or self.path not in (*tools, "/photo-plan", "/photo-ask", "/location", "/sample", "/ask", "/plan", "/basket", "/voice", "/products", "/speak")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
-        if self.path in ("/ask", "/voice", "/plan", "/products", "/speak") and getattr(self.server, "preview", False):
+        if self.path in (*tools, "/photo-plan", "/photo-ask", "/ask", "/voice", "/plan", "/products", "/speak") and getattr(self.server, "preview", False):
             return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
         if self.path == "/location":
             from .locations import validate_pin
@@ -118,9 +127,22 @@ class App(BaseHTTPRequestHandler):
         if not gate.acquire(timeout=.3 if self.path in ("/ask", "/speak") else 0):
             return self.reply(429, {"error": "A request is already running."})
         try:
+            if self.path in tools:
+                return self.reply(200, tool(self.path, raw, mime))
             if voice:
                 return self.reply(200, {"transcript": transcribe(raw, mime)})
             body = json.loads(raw)
+            if attached:
+                if not isinstance(body, dict) or not isinstance(body.get("photo"), dict):
+                    raise ValueError("Attach a shopping list.")
+                meta = {k: v for k, v in body.items() if k != "photo"}
+                if len(json.dumps(meta, ensure_ascii=False).encode()) > 24000:
+                    raise ValueError("Please shorten your message.")
+                if self.path == "/photo-ask":
+                    from .ask import ask
+                    if body.get("action") != "edit" or not isinstance(body.get("plan"), dict):
+                        raise ValueError("Open your basket to attach a photo.")
+                    return self.reply(200, ask(body, photo_text=attachment_text(body)))
             if self.path == "/ask":
                 from .ask import ask
                 return self.reply(200, ask(body))
@@ -142,7 +164,13 @@ class App(BaseHTTPRequestHandler):
                                          or body.get("cacheOnly") or not body.get("rank")):
                     raise ValueError("Choose a store and a valid quantity.")
                 refresh = body.get("retryMissing") is True and deep is None and not body.get("cacheOnly")
-                result = search(body.get("query"), body.get("pin"), refresh=refresh,
+                query = body.get("query")
+                context = str(body.get("request", ""))
+                if (isinstance(query, str) and query.strip().casefold() == "coriander"
+                        and not body.get("brand") and not re.search(r"\b(seed[s]?|powder|spices?|masala)\b", context, re.I)
+                        and re.search(r"\b(vegetables?|potato|onion|tomato|lemon|fresh|leaves|bunch|sabzi)\b", context, re.I)):
+                    query = "Coriander Leaves"
+                result = search(query, body.get("pin"), refresh=refresh,
                                 cache_only=deep is not None or body.get("cacheOnly") is True)
                 terms = result.get("terms", body["query"])
                 def filtered(rows):
@@ -187,6 +215,10 @@ class App(BaseHTTPRequestHandler):
                     store_matches(terms, qty, result, body)
                     if body.get("rank") and amount(qty) and not result.get("budgetBlocked"):
                         result["expandable"] = [k for k in eligible if k != deep]
+                        # Only fresh, supported misses can trigger one browser-coordinated retry.
+                        if not (deep or refresh or body.get("cacheOnly") or result.get("cached") or expanded):
+                            result["retryStores"] = [k for k in eligible
+                                if result["storeMatches"][k].get("issue") in ("empty", "irrelevant", "stock", "size")]
                     if not amount(qty):
                         result["reason"] = "Cannot verify the requested quantity against store pack sizes."
                 return self.reply(200, result)
@@ -195,8 +227,13 @@ class App(BaseHTTPRequestHandler):
             text = body.get("text") if isinstance(body, dict) else None
             if not isinstance(text, str) or not 1 <= len(text.strip()) <= 400:
                 raise ValueError("Describe your shopping list in up to 400 characters.")
-            live = self.path == "/plan"
-            intent, tokens = extract(text) if live else (DEMO, None)
+            live = self.path in ("/plan", "/photo-plan")
+            if attached:
+                intent, tokens = extract(text, photo_text=attachment_text(body))
+                # The final products may carry brand information only present in the photo.
+                text = ""
+            else:
+                intent, tokens = extract(text) if live else (DEMO, None)
             if live and isinstance(intent, dict) and ("goal" in intent or intent.get("question")):
                 return self.reply(200, dict(shopping_plan(intent, source=text), tokens=tokens))
             self.reply(200, dict(quote(intent), live=live, tokens=tokens))

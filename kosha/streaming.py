@@ -101,6 +101,35 @@ def speech_params(path):
                           high_vad_sensitivity="false"))
 
 
+def dictate_clip(client):
+    from .sarvam_tools import dictate
+    from array import array
+    parts = bytearray()
+    silent = 0
+    speech = False
+    client.send('{"ready":true}')
+    deadline = time.monotonic()+20
+    while time.monotonic()<deadline:
+        chunk = client.recv(timeout=5)
+        if chunk == "stop":
+            break
+        if not isinstance(chunk, bytes) or not chunk or len(chunk)%2 or len(parts)+len(chunk)>512000:
+            return
+        parts.extend(chunk)
+        samples = array("h", chunk)
+        if sum(x*x for x in samples)/len(samples)>180**2:
+            speech=True
+            silent=0
+        else:
+            silent+=len(chunk)
+        if speech and silent>=32000:
+            break
+    if not speech:
+        return {"error":"No clear speech detected. Try speaking closer to the microphone."}
+    client.send('{"processing":true}')
+    return dictate(bytes(parts))
+
+
 def start(port, busy):
     from websockets.sync.server import serve
     from websockets.sync.client import connect
@@ -112,6 +141,13 @@ def start(port, busy):
             return
         held = True
         try:
+            if client.request.path == "/dictate":
+                result = dictate_clip(client)
+                busy.release()
+                held = False
+                if result:
+                    client.send(json.dumps(result))
+                return
             params = speech_params(client.request.path)
             with connect("wss://api.sarvam.ai/speech-to-text/ws?" + params,
                          additional_headers={"api-subscription-key": key()},

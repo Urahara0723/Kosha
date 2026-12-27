@@ -62,6 +62,7 @@ milk 1 L, bread 400 g, eggs 6, paneer 200 g, chips 50 g, cola 1 L, atta 1 kg,
 rice 1 kg. For everything else leave id and packs null and retain actual quantity.
 Use quantities like 250 g, 1 kg, 500 ml, 2 L, 6 pieces or 1 pack. Avoid
 cups and spoons. For recipe estimates use grams for fresh vegetables, onion and garlic. Preserve explicit user counts and always include a unit. Use a pack if the exact ingredient weight is unknown.
+For fresh produce use specific names such as Coriander Leaves for fresh dhaniya. Keep spice seeds and powder distinct. Preserve explicit bunch counts.
 For generic cold drinks use "Soft drink" with no brand. Keep brand null unless requested. Never force products into those eight IDs."""
 
 
@@ -134,16 +135,23 @@ def has_indic(value):
     return bool(re.search(r"[\u0900-\u0dff]", json.dumps(value, ensure_ascii=False)))
 
 
-def extract(text):
-    intent, tokens = chat_json(text, PROMPT)
+def extract(text, *, photo_text=None):
+    prompt = PROMPT
+    if photo_text is not None:
+        from .sarvam_tools import PHOTO_RULES
+        prompt += PHOTO_RULES + " Build the requested shopping list from the photo. Always return a goal or a question."
+        text = json.dumps({"instruction": text, "photo_text": photo_text}, ensure_ascii=False)
+    intent, tokens = chat_json(text, prompt)
     if has_indic(intent):
-        intent, more = chat_json(text, PROMPT + "\nRequired: English only. Translate every field into English before returning JSON.", timeout=12)
+        intent, more = chat_json(text, prompt + "\nRequired: English only. Translate every field into English before returning JSON.", timeout=12)
         tokens = (tokens or 0) + (more or 0)
         if has_indic(intent):
             raise ValueError("Could not generate an English list. Please retry.")
     if isinstance(intent, dict) and ("goal" in intent or intent.get("question")):
         intent["language"] = "en-IN"
         return intent, tokens
+    if photo_text is not None:
+        raise ValueError("Could not read the shopping list. Try a clearer photo.")
     return reconcile_eggs(text, intent), tokens
 
 

@@ -2,7 +2,11 @@
 import sqlite3
 from contextlib import closing
 
-LIMIT_PAISE = 25_000
+LIMIT_PAISE = 30_000
+
+
+class ReservationLimit(PermissionError):
+    """The next store attempt exceeds the shared ceiling."""
 
 
 def accounted(db):
@@ -30,6 +34,6 @@ def reserve(database, maximum_paise):
         db.execute("CREATE TABLE IF NOT EXISTS reservations (paise INTEGER NOT NULL)")
         spent = accounted(db)
         if spent + maximum_paise > LIMIT_PAISE:
-            raise PermissionError("Kosha Mindcase project limit reached")
+            raise ReservationLimit("Kosha Mindcase project limit reached")
         db.execute("INSERT INTO reservations VALUES (?)", (maximum_paise,))
         return LIMIT_PAISE - spent - maximum_paise

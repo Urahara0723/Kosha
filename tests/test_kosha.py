@@ -51,7 +51,7 @@ class BudgetTests(unittest.TestCase):
     def test_limit(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "ledger.sqlite"
-            self.assertEqual(reserve(path, 24999), 1)
+            self.assertEqual(reserve(path, 29999), 1)
             self.assertEqual(reserve(path, 1), 0)
             with self.assertRaises(PermissionError):
                 reserve(path, 1)
@@ -65,7 +65,7 @@ class BudgetTests(unittest.TestCase):
                 except PermissionError:
                     return False
             with ThreadPoolExecutor(max_workers=5) as pool:
-                self.assertEqual(sum(pool.map(attempt, range(5))), 2)
+                self.assertEqual(sum(pool.map(attempt, range(5))), 3)
 
     def test_unknown_price(self):
         for value in [0, -5, None, 1.2, True]:

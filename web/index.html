@@ -48,10 +48,15 @@
 <button data-list="2"><svg viewBox="0 0 24 24"><path d="M5 3h14v4H5zM7 7q-3 4-2 12 0 2 2 2h10q2 0 2-2 1-8-2-12M5 12h14M5 17h14"/></svg>Pantry staples</button>
 </div>
 <form id="chat">
-<button type="button" data-open="pantry" aria-label="Add items" title="Add items"><svg><use href="#plus"/></svg></button>
+<button type="button" id="addItems" data-open="pantry" aria-label="Add items" title="Add items"><svg><use href="#plus"/></svg></button>
 <label>₹<input type="number" id="limit" aria-label="Budget in rupees" min="1" max="1000000" placeholder="Budget"></label>
 </form>
 <div id="preferenceHome"></div>
+<div id="addMenu" popover="auto" role="group" aria-label="Add to your search">
+<button id="pickPhoto" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>Add a photo</button>
+<button type="button" data-open="pantry"><svg><use href="#bag"/></svg>Grocery list</button>
+</div>
+<input id="photoList" type="file" accept="image/jpeg,image/png" aria-label="Shopping list photo" hidden>
 <button id="tryList">Try <strong>Milk, bread and eggs under ₹200</strong><svg><use href="#arrow"/></svg></button>
 </div>
 </section>
@@ -103,7 +108,7 @@
 <div class="pair"><span class="kicker">Kosha &middot; PIN <span id="basketPin"></span></span><button autofocus data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
 <h2 id="shoppingTitle"></h2>
 <p id="shoppingMeta"></p>
-<div id="pricePause" role="status" hidden><strong>Live prices paused</strong> &middot; Kosha has reached its &#8377;250 Mindcase reservation limit. Cached prices can still appear. You can edit your list or try Breakfast for sample prices.</div>
+<div id="pricePause" role="status" hidden><strong>Live prices paused</strong> &middot; <span id="pauseReason">This server is out of date. Run Start-Kosha.cmd and use the new tab.</span></div>
 
 <div id="preferenceResult"></div><p id="preferenceNote" role="status"></p>
 <div id="serviceNote" role="status" hidden></div><div id="storeRace" class="race"></div><div class="planGrid">
@@ -142,9 +147,21 @@
 <div class="pair"><select id="askLanguage" aria-label="Reply language"><option value="auto">Auto · Match me</option></select><button id="askUndo" hidden>Undo edit</button></div>
 <div class="talkRow"><button type="button" id="talkKosha" aria-pressed="false"><span aria-hidden="true"></span><b>Talk to Kosha</b></button><small id="talkState" role="status">Voice &amp; text · Uses Sarvam credits</small></div>
 <div id="askLog" role="log" aria-live="polite"></div>
-<form id="askForm"><input dir="auto" id="askInput" aria-label="Ask about your basket" maxlength="400" placeholder="Ask about your list"><button>Send</button></form>
+<form id="askForm"><button id="askAttach" type="button" aria-label="Attach grocery photo" hidden>+</button><input dir="auto" id="askInput" aria-label="Ask about your basket" maxlength="400" placeholder="Ask about your list"><button>Send</button></form>
 <div id="askConfirm" hidden><strong>Update this basket?</strong><div id="askPreview"></div><button type="button" id="applyAsk">Apply changes</button> <button type="button" id="keepAsk">Keep current basket</button></div>
 <div id="askChoices"></div>
+<details class="koshaTools" id="basketTools">
+<summary>Translate &amp; plan</summary>
+<p>Uses Sarvam credits. Only list names and quantities are sent for translation and planning.</p>
+<select id="listLanguage" aria-label="Translate list into"></select>
+<button id="translateList" type="button">Translate</button>
+<button id="romanList" type="button">Roman script</button>
+<button id="weekPlan" type="button" hidden>Plan three meals</button>
+<div id="basketToolResult" role="status" dir="auto"></div>
+<button id="agentLaunch" hidden type="button">Open hosted voice guide</button>
+<small id="agentHint" hidden>Separate Sarvam session. No access to your current basket.</small>
+<div id="agentHost"></div>
+</details>
 <button type="button" id="playReply" hidden>Listen to reply</button> <small id="askStatus"></small>
 <details><summary>Session checks</summary><div id="askMetrics"></div></details>
 </section>
@@ -159,8 +176,15 @@
 <h3>3. Compare the whole basket</h3><p>Live searches compare product prices for your PIN. Missing coverage uses the nearest listed PIN within 10 km. Nearby prices do not guarantee delivery. Checkout fees are excluded. Examples and offline previews use sample data. Kosha never places orders.</p>
 <button class="primary" data-close>Got it</button></dialog>
 <dialog id="pantry"><div class="pair"><div class="kicker">Build a list</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
-<h2>Grocery list</h2><p><span id="listHint">Choose your packs.</span></p>
-<form id="custom"><label class="pair">Your budget (₹)<input id="amount" type="number" required min="1" max="1000000" value="300"></label>
-<div id="products"></div><div class="pair bar"><button id="reset" type="button">Clear list</button><button id="useList" class="primary" disabled>Use list</button></div>
+<h2>Grocery list</h2>
+<p id="listHint"></p>
+<form id="custom">
+<div id="quickItems" aria-label="Quick additions"></div>
+<div class="listHeading"><strong id="lineCount" aria-live="polite"></strong><button id="reset" type="button">Clear list</button></div>
+<div id="products"></div>
+<button type="button" id="newLine">+ Add another item</button>
+<label class="pair">Budget (&#8377;)<input id="amount" type="number" min="1" max="1000000" placeholder="Optional"></label>
+<div id="listWarning" role="alert"></div>
+<div class="pair bar"><span class="meta" id="listNext"></span><button id="useList" class="primary" disabled>Use list</button></div>
 </form></dialog>
 </body></html>

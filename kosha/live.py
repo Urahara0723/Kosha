@@ -5,7 +5,7 @@ from decimal import Decimal, ROUND_CEILING
 UNITS = {
     "g": ("mass", 1), "kg": ("mass", 1000),
     "ml": ("volume", 1), "l": ("volume", 1000),
-    "pc": ("count", 1), "pack": ("pack", 1),
+    "pc": ("count", 1), "pack": ("pack", 1), "bunch": ("bunch", 1),
 }
 
 
@@ -15,15 +15,15 @@ def amount(value):
         s += " pc"
     for pattern, unit in [(r"kilograms?|kgs", "kg"), (r"grams?|gms?", "g"),
                           (r"millilit(?:re|er)s?|mls", "ml"), (r"lit(?:re|er)s?|ltrs?", "l"),
-                          (r"pieces?|pcs|units?|eggs?|bars?|bulbs?|heads?", "pc"), (r"packets?|packs", "pack")]:
+                          (r"pieces?|pcs|units?|eggs?|bars?|bulbs?|heads?", "pc"), (r"bunches", "bunch"), (r"packets?|packs", "pack")]:
         s = re.sub(pattern + r"\b", unit, s)
-    match = re.fullmatch(r"(?:(\d+)\s*[x\u00d7]\s*)?(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pc|pack)", s)
+    match = re.fullmatch(r"(?:(\d+)\s*[x\u00d7]\s*)?(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pc|pack|bunch)", s)
     if not match or len(s)>48:
         return None
     multiple, number, unit = match.groups()
     kind, scale = UNITS[unit]
     size = Decimal(number)*scale*int(multiple or 1)
-    if size <= 0 or (kind in ("pack","count") and size != int(size)):
+    if size <= 0 or (kind in ("pack","count","bunch") and size != int(size)):
         return None
     return kind, size
 
@@ -60,7 +60,39 @@ def product_words(text):
     return {singular(w) for w in re.findall(r"\w+", text.casefold())}
 
 
+# Only rewrite standalone produce names. Keep specific varieties and brands intact.
+PRODUCE = {
+    "Potato": ("Aloo", "alu", "potatoes"),
+    "Onion": ("Pyaz", "pyaaz", "onions"),
+    "Tomato": ("Tamatar", "tomatoes"),
+    "Lemon": ("Nimbu", "neembu", "lemons"),
+    "Coriander Leaves": ("Dhaniya", "dhania", "hara dhania", "hara dhaniya",
+                         "coriander leaves", "fresh coriander", "cilantro", "coriander leaf"),
+    "Spinach": ("Palak",), "Cauliflower": ("Phool gobhi", "phool gobi"),
+    "Green Chilli": ("Hari mirch", "green chili", "green chillies"),
+    "Ginger": ("Adrak",), "Garlic": ("Lahsun", "lehsun"),
+}
+PRODUCE_LOOKUP = {alias.casefold(): key for key, aliases in PRODUCE.items() for alias in (key, *aliases)}
+
+
+def fresh_match(query, name):
+    query = PRODUCE_LOOKUP.get(query.casefold())
+    if not query:
+        return None
+    title = re.sub(r"[\W_]+", " ", str(name).casefold()).strip()
+    aliases = (query, *PRODUCE[query]) + (("coriander",) if query == "Coriander Leaves" else ())
+    if not any(" "+alias.casefold()+" " in " "+title+" " for alias in aliases):
+        return False
+    return not re.search(r"\b(seeds?|powder|masala|paste|juice|sauce|chips?|fries|frozen|pickle|oil|"
+                         r"dried|dry|flavou?r|soap|drink|mint|ketchup|puree|soup|mix|dehydrated|"
+                         r"candy|syrup|snacks?|biscuits?|seasoning|extract|cleaner|detergent|"
+                         r"sweet potato|spring onion|sir[kc]a|ginger garlic)\b", title)
+
+
 def matches_name(query, name):
+    fresh = fresh_match(query, name)
+    if fresh is not None:
+        return fresh
     words, tokens = product_words(query), product_words(str(name))
     if not words or not words <= tokens:
         return False
@@ -85,7 +117,7 @@ def offers_for(query, quantity, result, reasons=None, semantic=False):
         for row in data.get("rows", []):
             returned = True
             name = str(row["name"])
-            if not semantic and not matches_name(query, name):
+            if fresh_match(query, name) is False or (not semantic and not matches_name(query, name)):
                 continue
             named = True
             if not row["available"]:
@@ -141,7 +173,8 @@ def alternative_packs(query, result, brand=None):
             tokens = product_words(name)
             if not row["available"] or not amount(row["pack"]):
                 continue
-            if not words <= tokens or (brand and not product_words(str(brand)) <= tokens):
+            fresh = fresh_match(query, name)
+            if fresh is False or (fresh is None and not words <= tokens) or (brand and not product_words(str(brand)) <= tokens):
                 continue
             if (tokens-words) & {"powder","paste","sauce","pickle","oil","juice","chips","seasoning",
                                 "shampoo","soap","biscuit","soup","mix","granule","flavour","extract"}:

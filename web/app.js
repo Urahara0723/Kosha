@@ -30,10 +30,9 @@ if(market){
 }
 const promptButton = $('plan').innerHTML;
 const restart = 'Open Start-Kosha.cmd in your Kosha folder and use the new tab.';
-let selected = null, busy = false;
+let selected = null, busy = false, homeImage;
 let readPreference=()=>({mode:'auto',brand:'',health:''});
-let locks = {};
-const counts = Object.fromEntries(Object.keys(catalogue).map(id=>[id,0]));
+const customMarket=market&&!preview&&!browserDemo;
 
 function resetResult(){
   $('error').textContent='';
@@ -43,7 +42,7 @@ function resetResult(){
 function updateComposer(){
   if(!market)return;
   if(selected){
-    $('query').value=selected.items.map(i=>i.packs+' × '+(i.brand?i.brand+' ':'')+catalogue[i.id].join(' ')).join(', ');
+    $('query').value=selected.items.map(i=>i.name?i.name+' '+i.quantity:i.packs+' × '+(i.brand?i.brand+' ':'')+catalogue[i.id].join(' ')).join(', ');
   }
   $('query').style.height='auto';
   $('query').style.height=Math.min(110,$('query').scrollHeight)+'px';
@@ -52,13 +51,14 @@ function mode(){
   updateComposer();
   const ready = selected;
   $('modeInfo').textContent = preview ? 'Offline preview · Choose a list or add items to plan without AI.' :
-    ready ? 'Using a sample list · No AI request needed.' :
+    selected?.manual ? 'Ready to compare your list.' : ready ? 'Using a sample list · No AI request needed.' :
     'Your request will be sent to Sarvam 105B. Prices are illustrative.';
   $('badge').hidden=!selected;
   $('badge').textContent=selected?.items.length || '';
   document.querySelectorAll('[data-list]').forEach(b=>b.setAttribute('aria-pressed', String(selected?.index===Number(b.dataset.list))));
 }
 function choose(i){
+  homeImage?.clear();
   const [text,budget,items] = examples[i];
   selected={index:i,budget,items:items.map(([id,packs,brand=null])=>({id,packs,brand}))};
   if(market)$('limit').value=budget;
@@ -86,7 +86,7 @@ function liveBasket(plan,rows,signal,session){
   const pinned=new Set();
   let followMix=false;
   $('pricePause').hidden=true;
-  info.textContent='Excludes checkout fees. Prices cached for 10 min.';
+  info.textContent='Before fees. Prices cached for 10 min. Automatic retries reserve up to INR 2 per basket.';
   $('comparePanel').open=false;
   $('storeRace').replaceChildren();
   summary.textContent='';
@@ -201,6 +201,7 @@ function liveBasket(plan,rows,signal,session){
         return group&&!group.alternative?group:{offers:[]};
       });
       const stores=chooseBasket(groups,pref,plan.budget*100,request,true);
+      askState.stores=stores;
       const mix=entries.find(e=>e.store==='');
       const cheapestSingle=Math.min(...stores.map(e=>e.cheapest));
       const mixInfo=mix.complete?{
@@ -256,6 +257,7 @@ function liveBasket(plan,rows,signal,session){
   }
   total();
   session.searched??=new Set();
+  session.autoRetries??=new Set();
   let initialLookup=true;
   button.onclick=async()=>{
     const automatic=initialLookup;
@@ -268,6 +270,7 @@ function liveBasket(plan,rows,signal,session){
     stop=false;
     button.hidden=false;
     button.textContent='Stop search';
+    const retryQueue=[];
     const queue=[...plan.items.entries()].filter(([i])=>!comparisons.has(i));
     for(const [i] of queue)rows.children[i].querySelector('.liveMatch').textContent='Queued';
     async function checkItem(i,item,expandStore){
@@ -288,6 +291,9 @@ function liveBasket(plan,rows,signal,session){
         const data=cached?structuredClone(hit.data):await res.json();
         if(signal.aborted)return;
         if(res&&!res.ok)throw Error(data.error);
+        if(automatic&&!cached&&!cacheOnly&&!expandStore&&!data.cached&&!data.budgetBlocked&&data.retryStores?.length){
+          retryQueue.push({i,item,term,stores:data.retryStores,missing:!data.offers?.length});
+        }
         const priorPick=expandStore&&selected.get(i);
         if(expandStore){comparisons.delete(i);selected.delete(i)}
         if(retryMissing)session.cache.delete(cacheKey);
@@ -306,6 +312,9 @@ function liveBasket(plan,rows,signal,session){
         }
         if(data.budgetBlocked||Object.values(data.stores).some(v=>v.error==='Budget limit reached')){
           blocked=true;
+          $('pauseReason').textContent=data.ceilingPaise?
+            'The '+money(data.ceilingPaise)+' reservation limit has been reached. Cached prices remain available.':
+            'This server is out of date. Run Start-Kosha.cmd and use the new tab.';
           $('pricePause').hidden=false;
           if(!Object.values(data.stores).some(v=>v.rows?.length)){
             box.textContent='Price unavailable';
@@ -443,6 +452,19 @@ function liveBasket(plan,rows,signal,session){
       while(queue.length&&!signal.aborted&&!stop)await checkItem(...queue.shift());
     }
     await Promise.all(Array.from({length:Math.min(5,queue.length)},worker));
+    // Prefer products missing everywhere, then stores closest to a complete basket.
+    const coverage=store=>[...matches.values()].filter(m=>m?.[store]?.status==='exact').length;
+    retryQueue.sort((a,b)=>Number(b.missing)-Number(a.missing)||a.i-b.i);
+    for(const {i,item,term,stores} of retryQueue){
+      if(signal.aborted||stop||blocked||session.autoRetries.size>=2)break;
+      if(session.autoRetries.has(term))continue;
+      const store=stores.filter(k=>['blinkit','zepto','instamart'].includes(k))
+        .sort((a,b)=>coverage(b)-coverage(a))[0];
+      if(!store)continue;
+      session.autoRetries.add(term);
+      button.textContent='Stop extended search';
+      await checkItem(i,item,store);
+    }
     if(signal.aborted)return;
     for(const [i] of queue)rows.children[i].querySelector('.liveMatch').textContent='Search stopped.';
     running=false;
@@ -452,6 +474,8 @@ function liveBasket(plan,rows,signal,session){
   function finishSearch(){
     rerank(false);
     if(session.restore){
+      const priorItems=new Map(session.restore);
+      for(const [i,g] of comparisons)if(!priorItems.has(i)){selected.delete(i);g.pick.value='';pinned.add(i)}
       for(const [i,prior] of session.restore){
         const group=comparisons.get(i);
         if(!group)continue;
@@ -507,6 +531,7 @@ function showShopping(plan,session={cache:new Map(),history:[],undo:[],searches:
   const list=plan.items.map(i=>i.name+', '+i.quantity).join('. ');
   const text='Your shopping list. '+list+'.';
   const controller=new AbortController();
+  setupBasketTools(list,controller.signal);
   liveBasket(plan,rows,controller.signal,session);
   let audio;
   const reset=()=>{listen.textContent='Listen in English'};
@@ -613,12 +638,14 @@ function showRace(root,rows,pending,sample,budget,mode="price",mix=null){
     const top=add(card,'div','shopTop');
     const mark=[...document.querySelectorAll('.marks .storeBadge')].find(el=>el.textContent===id);
     if(mark)top.append(mark.cloneNode(true));else add(top,'b','',row.store);
-    add(top,'span','shopStatus',pending?'Checking':wins?(leaders.length>1?'Joint winner':'Winner'):!ready?'Partial':
+    const outside=!sample&&!ready&&row.breakdown?.length&&row.breakdown.every(item=>item.issue==='coverage');
+    const partial=!ready&&!sample&&row.offers?.length?row.offers.reduce((sum,o)=>sum+o.price,0):null;
+    add(top,'span','shopStatus',pending?'Checking':outside?'Outside coverage':wins?(leaders.length>1?'Joint winner':'Winner'):!ready?'Partial':
       budget&&row.total>budget?'Over budget':row.total===best?'Lowest price':'Complete');
     if(pending)continue;
     const total=add(card,'div','shopPrice');
-    add(total,'strong','',ready?money(row.total):'\u2014');
-    add(total,'span','',!ready?'Incomplete':budget&&row.total>budget?money(row.total-budget)+' over budget':
+    add(total,'strong','',ready?money(row.total):partial?money(partial):'\u2014');
+    add(total,'span','',outside?'No local listings':partial?'Partial subtotal':!ready?(sample?'Incomplete':'No matches'):budget&&row.total>budget?money(row.total-budget)+' over budget':
       row.total===best?'Lowest total':'+'+money(row.total-best)+' vs lowest');
     if(ready){
       const pct=score(row);
@@ -638,7 +665,22 @@ function showRace(root,rows,pending,sample,budget,mode="price",mix=null){
       if(row.pieces)metric('Quantity',row.pieces+' pieces');
       if(row.area)add(card,'small','shopArea',row.area);
       const missing=row.breakdown.filter(x=>!x.offer);
-      if(missing.length)add(card,'div','shopMissing','Missing: '+missing.map(x=>x.name).join(', '));
+      if(outside){
+        add(card,'div','shopMissing','No supported PIN in the provider directory nearby. Delivery availability is unknown.');
+        continue;
+      }
+      if(missing.length){
+        const labels={empty:'No listings',irrelevant:'Different products',stock:'Stock unconfirmed',size:'Pack mismatch',
+          variant:'Variant unverified',error:'Search failed',coverage:'Outside coverage'};
+        const groups=new Map();
+        for(const x of missing){
+          const label=labels[x.issue]||'Missing';
+          if(!groups.has(label))groups.set(label,[]);
+          groups.get(label).push(x.name);
+        }
+        const box=add(card,'div','shopMissing');
+        for(const [label,names] of groups)add(box,'div','',label+': '+names.join(', '));
+      }
       const more=details(card,id,'View items & prices');
       if(row.credits){
         const c=row.credits;
@@ -732,6 +774,7 @@ async function marketRequest(){
     }
     return {text:text.slice(0,stated.start)+field+text.slice(stated.end)};
   }
+  if(selected?.manual)return {...selected,budget:budget||null};
   if(!budget)throw Error('Enter your budget in rupees.');
   if(selected)return {...selected,budget};
   const ids=text.toLowerCase().split(/,|\band\b/).map(name=>name.trim());
@@ -766,7 +809,8 @@ async function resolveProduct(text){
 
 async function run(){
   if(busy)return;
-  if(!$('query').value.trim()){
+  const attached=homeImage?.has();
+  if(!attached&&!$('query').value.trim()){
     $('error').textContent='Enter a shopping list or choose an example.';
     $('query').focus();
     return;
@@ -778,13 +822,15 @@ async function run(){
     if(!preview&&$('deliveryPin').value!==deliveryPin&&!(await applyLocation()))return;
     try{
       busy=true;
-      payload=await marketRequest();
+      if(attached&&!$('query').value.trim()){
+        payload={text:'Compare the groceries in the attached list.'+($('limit').value?' Budget INR '+$('limit').value+'.':'')};
+      }else payload=await marketRequest();
       if(!payload){$('query').focus();return}
     }catch(e){$('error').textContent=e.message;return}
     finally{busy=false}
   }
   if(market && !preview && !browserDemo && selected && selected.index===undefined){
-    const items=selected.items.map(({id,brand,packs})=>{
+    const items=selected.manual?structuredClone(selected.items):selected.items.map(({id,brand,packs})=>{
       const [title,unit]=catalogue[id];
       const name=(brand?brand+' ':'')+title;
       const quantity=packs===1?unit:packs+' x '+unit;
@@ -794,21 +840,26 @@ async function run(){
   }
   if(payload.index===0 && payload.budget===150 && sampleData)return render(sampleData);
   setBusy(true);
+  if(attached)homeImage.lock(true);
   try{
     if(browserDemo)return render(demoQuote(payload));
-    if(payload.text){
+    if(attached){
+      $('plan').textContent='Reading...';
+      payload.photo=await homeImage.encode();
+    }
+    if(!attached&&payload.text){
       payload.text=await resolveProduct(payload.text);
       if(!payload.text)return;
     }
     for(let turn=0;turn<3;turn++){
-    const res=await fetch(payload.items?'/basket':'/plan',{
+    const res=await fetch(attached?'/photo-plan':payload.items?'/basket':'/plan',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload),signal:AbortSignal.timeout(36000)
+      body:JSON.stringify(payload),signal:AbortSignal.timeout(attached?95000:36000)
     });
     if(!res.headers.get('content-type')?.includes('application/json'))throw Error(restart);
     const data=await res.json();
     if(!res.ok)throw Error(data.error);
-    if(data.question && data.choices && turn<2){
+    if(!attached && data.question && data.choices && turn<2){
       const answer=await askProduct(data.question,data.choices);
       if(!answer)return;
       payload.text+=' (Clarification: '+answer+')';
@@ -819,60 +870,149 @@ async function run(){
       $('error').textContent=data.question+' Add the answer to your request and submit again.';
       return;
     }
-    if(data.shopping)return showShopping({...data.shopping,request:payload.text});
+    if(data.shopping){
+      if(attached){
+        homeImage.clear();
+        const list=data.shopping.items.map(i=>i.name+' '+i.quantity).join(', ');
+        $('query').value=list;updateComposer();
+        payload.text=[payload.text,list].join(' ');
+      }
+      return showShopping({...data.shopping,request:payload.text});
+    }
     return render(data);
     }
   }catch(e){
     $('error').textContent=e instanceof TypeError?'Server disconnected. '+restart+' The Breakfast example still works.':
       e.name==='TimeoutError'?'Request timed out. Try again or choose Breakfast.':e.message;
-  }finally{setBusy(false);if(!$('shopping').open&&!$('receipt').open)$('query').focus()}
+  }finally{if(attached)homeImage.lock(false);setBusy(false);if(!$('shopping').open&&!$('receipt').open)$('query').focus()}
 }
-function refreshCounts(){
-  for(const [id,n] of Object.entries(counts)){
-    $('qty-'+id).textContent=n;
-    $('lock-'+id).textContent=locks[id]?locks[id]+' ':'';
-    $('less-'+id).disabled=n===0;
-    $('more-'+id).disabled=n===100;
+const groceryRows=()=>Array.from($('products').children);
+const groceryLimit=customMarket?15:Object.keys(catalogue).length;
+function groceryStatus(){
+  const rows=groceryRows(),count=rows.filter(r=>r.firstChild.value.trim()).length;
+  $('lineCount').textContent=count+' of '+groceryLimit+' items';
+  $('useList').disabled=!count;
+  $('reset').disabled=!count&&rows.length<=1;
+  $('newLine').disabled=rows.length>=groceryLimit;
+  $('listWarning').textContent='';
+  for(const chip of $('quickItems').children)
+    chip.disabled=rows.some(r=>r.firstChild.value.trim().toLowerCase()===chip.dataset.item)
+      ||(rows.length>=groceryLimit&&count===rows.length);
+}
+function groceryRow(item={},focus=true){
+  const row=document.createElement('div');
+  row.className='groceryRow';
+  const name=document.createElement(customMarket?'input':'select');
+  name.setAttribute('aria-label','Product name');
+  const qty=document.createElement('input'),unit=document.createElement('select');
+  qty.type='number';qty.required=true;qty.setAttribute('aria-label','Quantity');
+  unit.setAttribute('aria-label','Unit');
+  const updateUnit=()=>{
+    const whole=!customMarket||['pieces','packs','bunch'].includes(unit.value);
+    qty.step=qty.min=whole?'1':'0.001';
+    qty.inputMode=whole?'numeric':'decimal';
+    qty.max=customMarket?'100000':'100';
+  };
+  if(customMarket){
+    name.placeholder='Item or brand, e.g. Amul milk';name.maxLength=80;
+    name.value=item.name||'';
+    for(const u of ['pieces','packs','kg','g','L','ml','bunch'])unit.add(new Option(u,u));
+    qty.value=item.qty||1;unit.value=item.unit||'pieces';
+    unit.onchange=updateUnit;
+  }else{
+    name.add(new Option('Choose an item',''));
+    for(const [id,[title,size]] of Object.entries(catalogue))name.add(new Option(title+' / '+size,id));
+    name.value=item.id||'';qty.value=item.packs||1;
+    unit.add(new Option('packs'));unit.disabled=true;
+    if(item.brand)name.selectedOptions[0].textContent=item.brand+' '+name.selectedOptions[0].textContent;
   }
-  $('useList').disabled=!Object.values(counts).some(Boolean);
+  updateUnit();
+  const remove=document.createElement('button');
+  remove.type='button';remove.textContent='\u00d7';remove.setAttribute('aria-label','Remove item');
+  remove.onclick=()=>{const next=row.nextElementSibling||row.previousElementSibling;row.remove();
+    if(!next)groceryRow();else next.firstChild.focus();groceryStatus()};
+  row.append(name,qty,unit,remove);
+  row.original=item;
+  row.oninput=groceryStatus;
+  row.onkeydown=e=>{
+    if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){
+      e.preventDefault();
+      if(!name.value.trim())name.focus();
+      else if(!qty.reportValidity())qty.focus();
+      else if(groceryRows().length<groceryLimit)groceryRow();
+      else $('useList').focus();
+    }
+  };
+  $('products').append(row);groceryStatus();if(focus)name.focus();
 }
-for(const [id,[name,unit]] of Object.entries(catalogue)){
-  const line=document.createElement('div');
-  line.className='pair';
-  line.innerHTML='<span><span id="lock-'+id+'"></span>'+name+' <span class="meta">· '+unit+'</span></span>'+
-    '<div class="stepper"><button type="button" aria-label="Remove '+name+'" id="less-'+id+'">−</button>'+
-    '<output id="qty-'+id+'">0</output><button type="button" aria-label="Add '+name+'" id="more-'+id+'">+</button></div>';
-  $('products').append(line);
-  $('less-'+id).onclick=()=>{counts[id]--;refreshCounts()};
-  $('more-'+id).onclick=()=>{counts[id]++;refreshCounts()};
+function openGroceries(){
+  $('products').replaceChildren();$('quickItems').replaceChildren();
+  $('amount').required=!customMarket;
+  $('amount').value=market?($('limit').value||(customMarket?'':300)):(selected?.budget||300);
+  $('listHint').textContent=customMarket?'Type a product and choose how much you need. Press Enter for a new row.':'Choose sample products and the number of packs.';
+  $('listNext').textContent=!selected&&$('query').value.trim()?'Replaces your current request.':'Review before comparing prices.';
+  for(const [id,[title,size]] of Object.entries(catalogue).slice(0,4)){
+    const chip=document.createElement('button');chip.type='button';chip.textContent='+ '+title;
+    chip.dataset.item=customMarket?title.toLowerCase():id;
+    chip.onclick=()=>{
+      const empty=groceryRows().find(r=>!r.firstChild.value.trim());
+      const [qty,u]=size.split(' ');
+      if(empty){
+        const [field,amount,unit]=empty.children;
+        field.value=customMarket?title:id;
+        if(customMarket&&amount.value==='1'&&unit.selectedIndex===0){
+          amount.value=qty;unit.value=u==='pcs'?'pieces':u;unit.onchange();
+        }
+        groceryStatus();amount.focus();amount.select();return;
+      }
+      groceryRow({id,name:title,qty,unit:u==='pcs'?'pieces':u});
+      $('products').lastChild.children[1].select();
+    };
+    $('quickItems').append(chip);
+  }
+  for(const item of selected?.items||[]){
+    if(!customMarket)groceryRow(item,false);
+    else if(item.name){
+      const [qty,unit]=item.quantity.split(' ');
+      groceryRow({...item,qty,unit},false);
+    }else{
+      const [title,size]=catalogue[item.id],[qty,u]=size.split(' ');
+      groceryRow({name:(item.brand?item.brand+' ':'')+title,brand:item.brand,qty:Number(qty)*item.packs,unit:u==='pcs'?'pieces':u},false);
+    }
+  }
+  if(!groceryRows().length)groceryRow({},false);
 }
+$('newLine').onclick=()=>groceryRow();
+$('reset').onclick=()=>{$('products').replaceChildren();groceryRow()};
 $('custom').onsubmit=e=>{
   e.preventDefault();
-  const items=Object.entries(counts).filter(([,n])=>n).map(([id,packs])=>({id,packs,brand:locks[id]||null}));
-  if(!items.length)return;
-  const budget=Number($('amount').value);
-  selected={items,budget};
-  if(market)$('limit').value=budget;
-  $('query').value='₹'+budget+' for '+items.map(i=>i.packs+' × '+(i.brand?i.brand+' ':'')+catalogue[i.id].join(' ')).join(', ')+'.';
-  $('pantry').close();
-  resetResult();
-  mode();
-};
-$('reset').onclick=()=>{locks={};Object.keys(counts).forEach(id=>counts[id]=0);refreshCounts()};
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.open==='pantry'){
-    locks={};
-    Object.keys(counts).forEach(id=>counts[id]=0);
-    $('amount').value=(market && Number($('limit').value)) || selected?.budget || 300;
-    for(const i of selected?.items||[]){
-      counts[i.id]=i.packs;
-      if(i.brand)locks[i.id]=i.brand;
+  const items=[],seen=new Set();
+  for(const row of groceryRows()){
+    const [field,qty,unit]=row.children,name=field.value.trim().replace(/\s+/g,' ');
+    if(!name&&qty.value==='1'&&unit.selectedIndex===0)continue;
+    if(!name||seen.has(name.toLowerCase())){
+      $('listWarning').textContent=name?'Combine duplicate products in one row.':'Add a product name for this quantity.';
+      field.focus();return;
     }
-    $('listHint').textContent=selected?'Adjust the pack counts. Clear the list to remove brand choices.':
-      'Choose packs for a new list. This replaces any typed request when you press Use list.';
-    refreshCounts();
+    seen.add(name.toLowerCase());
+    const brand=(customMarket?row.original.name:row.original.id)===name?row.original.brand||null:null;
+    items.push(customMarket?{name,quantity:Number(qty.value)+' '+unit.value,brand}:{id:name,packs:Number(qty.value),brand});
   }
+  if(!items.length)return;
+  if(customMarket&&items.map(i=>i.name+' '+i.quantity).join(', ').length>400){
+    $('listWarning').textContent='Shorten the list to 400 characters or split it into two searches.';return;
+  }
+  const budget=Number($('amount').value)||null;
+  homeImage?.clear();
+  selected=customMarket?{manual:true,items,budget}:{items,budget};
+  if(market)$('limit').value=budget||'';
+  else $('query').value=money(budget*100)+' for '+items.map(i=>i.packs+' x '+(i.brand?i.brand+' ':'')+catalogue[i.id].join(' ')).join(', ')+'.';
+  $('pantry').close();resetResult();mode();
+};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.open==='pantry')openGroceries();
   $(b.dataset.open).showModal();
+  if(b.dataset.open==='pantry')$('products').firstChild.firstChild.focus();
 });
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>choose(Number(b.dataset.list)));
@@ -883,13 +1023,13 @@ $('query').oninput=()=>{
 };
 $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run()}};
 $('closeResult').onclick=()=>{if(market)return $('receipt').close();resetResult();$('query').focus()};
-refreshCounts();
 if(market){
   $('welcome').hidden=false;
   document.querySelector('.hero').hidden=true;
   // Reuse the planner controls so both layouts share one basket and request flow.
   $('chat').insertBefore($('query'),$('limit').parentElement);
   if(!preview){
+    setupListTools();
     installVoice();
     installVoice(true);
     readPreference=preferenceControl($('preferenceHome'),{auto:true,mode:'auto'});
@@ -918,7 +1058,7 @@ if(market){
   if(!preview){
     const note=document.createElement('small');
     note.id='searchNotice';
-    note.textContent='Searches use Sarvam credits and reserve up to INR 3 per product on Mindcase. Examples use sample prices.';
+    note.textContent='Searches use Sarvam credits and reserve up to INR 3 per product plus up to INR 2 for automatic retries per basket. Examples use sample prices.';
     $('composer').append(note);
   }
   mode();
@@ -945,12 +1085,13 @@ function installVoice(chatVoice=false){
   $(chatVoice?'askForm':'chat').after(status);
   const query=$(chatVoice?'askInput':'query');
   let finish=null;
-  const idle='Speak your list. Audio streams to Sarvam while recording.';
+  const idle='Speak your list. Sarvam Dictate cleans it after you pause.';
   mic.title=chatVoice?'Speak a follow-up':idle;
   mic.setAttribute('aria-label',mic.title);
   mic.onclick=async()=>{
     if(finish)return finish();
     if(busy)return;
+    const clean=!chatVoice;
     let ctx,socket,limit,pause,timeout,closed=false,stopping=false;
     const candidates=[];
     let winner,check,selection;
@@ -1155,7 +1296,7 @@ function installVoice(chatVoice=false){
       if(!candidates.length)return silent();
       check=setTimeout(()=>{if(!sound)silent()},7000);
       function connect(){
-        socket=new WebSocket('ws://127.0.0.1:'+port+(chatVoice?'/ask/'+$('askLanguage').value:''));
+        socket=new WebSocket('ws://127.0.0.1:'+port+(clean?'/dictate':chatVoice?'/ask/'+$('askLanguage').value:''));
         socket.onopen=()=>{
           for(const data of queued)socket.send(data);
           queued.length=0;
@@ -1166,6 +1307,12 @@ function installVoice(chatVoice=false){
           if(closed)return;
           const event=JSON.parse(data);
           if(event.error)return done(event.error);
+          if(event.processing){
+            stopping=true;release();mic.disabled=true;
+            status.textContent='Cleaning your list with Dictate...';
+            clearTimeout(timeout);timeout=setTimeout(()=>done('Dictate timed out.'),30000);
+            return;
+          }
           if(event.done){
             finalText=event.text||'';
             return done(event.warning||'',true);
@@ -1451,6 +1598,9 @@ function mountAsk(state){
   const {session:s,plan,selected,comparisons,signal,readResult}=state;
   const log=$('askLog'),choices=$('askChoices'),input=$('askInput'),status=$('askStatus');
   const language=$('askLanguage'),play=$('playReply');
+  const picker=document.createElement('input');
+  picker.type='file';picker.accept='image/jpeg,image/png';
+  const askImage=photoComposer($('askForm'),input,picker,$('askAttach'),signal);
   const names=askLanguages.names||{};
   const talk=$('talkKosha'),mic=$('askMic'),indicator=$('talkState'),confirm=$('askConfirm');
   let pending=null,turnTimer,replyVersion=0;
@@ -1465,6 +1615,7 @@ function mountAsk(state){
       log.scrollTop=log.scrollHeight;
       if(focus)(input.disabled?$('hideAsk'):input).focus({preventScroll:true});
     }else if(focus){
+      if($('agentHost').childElementCount)$('agentLaunch').click();
       endTalk('Conversation ended.');
       launcher.focus({preventScroll:true});
     }
@@ -1586,7 +1737,67 @@ function mountAsk(state){
     s.history=s.history.slice(-24);
     draw();
   }
+  const insight=document.createElement('button');
+  insight.type='button';insight.className='askInsight';
+  $('ask').querySelector('.askInsight')?.remove();
+  log.before(insight);
+  signal.addEventListener('abort',()=>insight.remove(),{once:true});
+  const keyOf=()=>JSON.stringify([plan.budget,readResult().mode,[...selected].map(([i,o])=>[i,o.store,o.name,o.pack,o.count,o.price])]);
+  s.avoid??=[];
+  const allowed=o=>!o.alternative&&!s.avoid.some(term=>(' '+normalize(o.name)+' ').includes(' '+term+' '));
+  function normalize(text){return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+  let options=[],optionKey='',lastSwap=null;
+  const storeName=o=>o.store[0].toUpperCase()+o.store.slice(1);
+  const offerKeyForChat=o=>JSON.stringify([o.name,o.pack,o.count,o.store,o.price]);
+  const packText=o=>o.count>1?o.count+' packs of '+o.pack:o.pack;
+  function suggestions(index=null){
+    const all=[];
+    for(const [i,old] of selected){
+      const g=comparisons.get(i);
+      if(!g||g.alternative||old.alternative||(index!==null&&index!==i))continue;
+      const seen=new Set([offerKeyForChat(old)]);
+      for(const o of g.offers){
+        const id=offerKeyForChat(o);
+        if(!allowed(o)||seen.has(id))continue;
+        seen.add(id);
+        const delta=old.price-o.price;
+        const unit=o.unit&&o.unit===old.unit&&o.unitPrice>0&&old.unitPrice>0;
+        const value=unit&&o.unitPrice<old.unitPrice;
+        const reason=value?money(o.unitPrice)+' per '+o.unit+' vs '+money(old.unitPrice):
+          o.rating&&old.rating&&o.rating>old.rating?'Rated '+o.rating+' vs '+old.rating:
+          o.pack!==old.pack?'Different pack size. You requested '+plan.items[i].quantity+'.':
+          o.store!==old.store?'Same pack size at another store.':'Another match for '+plan.items[i].name+'.';
+        all.push({i,g,o,old,delta,value,reason,next:sum()-delta});
+      }
+    }
+    return all.sort((a,b)=>b.delta-a.delta||Number(b.value)-Number(a.value));
+  }
+  function advise(){
+    insight.hidden=true;
+    if(state.running()||input.disabled||!plan.items.length||pending)return;
+    const gap=plan.budget?sum()-plan.budget*100:0;
+    const deals=suggestions(),best=deals[0],value=deals.find(x=>x.value&&(!plan.budget||x.next<=plan.budget*100));
+    let text='',action='Find alternatives';
+    if(!complete()){
+      text=selected.size<plan.items.length?'Some items are missing prices. Check the matches.':'Check substitute pack sizes before relying on this total.';
+      action=null;
+    }else if(gap>0){text=money(gap)+' over budget. See cheaper combinations.';action='Make it cheaper'}
+    else if(best?.delta>0)text='Save '+money(best.delta)+' on '+plan.items[best.i].name+' at '+storeName(best.o)+'.';
+    else if(value){text='Lower unit price on '+plan.items[value.i].name+(value.delta<0?' for '+money(-value.delta)+' more.':' at the same price.');action=value.i}
+    if(!text){
+      const stores=(state.stores||[]).filter(r=>r.complete).sort((a,b)=>a.price-b.price);
+      if(stores.length<2||stores[0].price===stores[1].price)return;
+      text=stores[0].label+' is '+money(stores[1].price-stores[0].price)+' below '+stores[1].label+' on the displayed baskets.';
+      action='Why this store?';
+    }
+    insight.hidden=false;insight.textContent=text;
+    insight.onclick=()=>{if(action===null){panel(false);$('shoppingRows').scrollIntoView({block:'center'})}
+      else if(typeof action==='number'){choices.replaceChildren();alternatives(action);option('Back',reset)}
+      else send(action)};
+  }
   function metrics(){
+    advise();
+    if(options.length&&keyOf()!==optionKey){options=[];choices.querySelectorAll('.dealCard').forEach(c=>c.remove())}
     const missing=plan.items.length-selected.size;
     const uncertain=[...selected.values()].filter(o=>o.alternative).length;
     $('askMetrics').textContent=[missing+' missing',uncertain+' unverified packs',
@@ -1625,6 +1836,7 @@ function mountAsk(state){
   }
   function reset(){
     choices.replaceChildren();
+    options=[];
     for(const title of prompts){
       const prompt=title==='Make it cheaper'&&plan.budget&&sum()>plan.budget*100?'Bring it within my budget':title;
       option(prompt,()=>send(prompt));
@@ -1637,7 +1849,7 @@ function mountAsk(state){
     confirm.inert=on;
     language.disabled=on;
     if($('askMic'))$('askMic').disabled=on;
-    input.disabled=on;
+    input.disabled=on;askImage.lock(on);
     if(!state.running())$('calculate').disabled=on;
     $('shoppingRows').inert=on;
     $('preferenceResult').inert=on&&!state.running();
@@ -1653,9 +1865,10 @@ function mountAsk(state){
   $('askUndo').onclick=()=>{
     s.lastRemoval=null;
     const last=s.undo.pop();
-    if(last){s.restore=last.picks;s.pref=last.pref;say('Restored the previous list and preference.');showShopping(last.plan,s)}
+    if(last){s.restore=last.picks;s.pref=last.pref;s.receipt='Restored your previous list and preference. I will use the same picks where still available.';say(s.receipt);showShopping(last.plan,s)}
   };
   function save(){
+    $('askUndo').hidden=false;
     s.undo.push({plan:structuredClone(plan),pref:readResult(),picks:structuredClone([...selected])});
     if(s.undo.length>8)s.undo.shift();
   }
@@ -1718,7 +1931,7 @@ function mountAsk(state){
     pending=next;
     if(direct&&!lookups)return decide(true);
     confirm.hidden=false;
-    $('askPreview').textContent=describe(next)+(lookups?' · Up to '+money(lookups*300)+' reserved for new searches.':' · Cached prices only.');
+    $('askPreview').textContent=describe(next)+(lookups?' · Up to '+money(lookups*300+Math.max(0,2-(s.autoRetries?.size||0))*100)+' reserved including possible retries.':' · Cached prices only.');
     say(question||'Your list is unchanged so far. '+describe(next)+'. Say yes or select Apply to update it.');
   }
   state.resume=()=>{
@@ -1727,31 +1940,94 @@ function mountAsk(state){
     delete s.receipt;
     if(s.talking)spokenResponse(text.slice(0,800),'en-IN',false);
   };
-  function alternatives(){
-    let count=0;
-    for(const [i,g] of comparisons){
-      if(g.alternative)continue;
-      const old=selected.get(i);
-      const choicesForItem=g.offers.filter(o=>o!==old).sort((a,b)=>a.price-b.price);
-      for(const o of choicesForItem.slice(0,2)){
-        const next=sum()-(old?.price||0)+o.price;
-        const delta=old?old.price-o.price:0;
-        const line=o.name+' · '+o.store+' · '+o.count+' × '+o.pack+' · '+money(o.price);
-        const over=plan.budget&&next>plan.budget*100;
-        say((count+1)+'. '+line+'\n'+(delta>0?'Save '+money(delta)+' · ':'')+'New subtotal '+money(next)+(over?' (over budget)':''));
-        if(!over)option('Use option '+(count+1)+' · '+money(o.price),()=>{
-          save();g.pick.value=String(g.offers.indexOf(o));g.pick.onchange();
-          say('Selected '+line);reset();
-        });
-        count++;
-        if(count===4)return;
-      }
+  function explainStore(){
+    const mode=readResult().mode;
+    const rows=(state.stores||[]).filter(r=>r.complete).map(r=>({...r,total:r.price})).sort((a,b)=>a.total-b.total);
+    const {leaders}=storeLeaders(rows,mode,plan.budget*100);
+    const w=leaders[0],other=rows.find(r=>r!==w);
+    if(!plan.items.length)return 'Your basket is empty.';
+    if(!w)return rows.length?'The lowest complete store basket is '+money(rows[0].price-plan.budget*100)+' over budget before fees.':'No single store has confirmed every requested item.';
+    const preference={price:'Cheapest',value:'Best Value',balanced:'Balanced',quality:'Best Quality'}[mode]||mode;
+    let text=leaders.length>1?leaders.map(x=>x.label).join(' and ')+' tie for '+preference+' at the top of the comparison. '+w.label+' costs '+money(w.price)+' before fees. ':
+      w.label+' wins for '+preference+' and covers your full list for '+money(w.price)+' before fees. ';
+    if(!other)text+='The other stores are missing matches.';
+    else{
+      const diff=other.price-w.price;
+      const benefits=comparePicks(w.picks.map(x=>x[1]),other.picks.map(x=>x[1]),mode);
+      text+=other.label+' costs '+money(other.price)+(diff?' ('+money(Math.abs(diff))+(diff>0?' more).':' less).'):'.');
+      const tradeoffs=w.picks.map(([g,o],i)=>{
+        const alt=other.picks[i][1];
+        if(!o.unit||o.unit!==alt.unit||!o.unitPrice||!alt.unitPrice||o.unitPrice===alt.unitPrice)return '';
+        return plan.items[g.i].name+' costs '+money(o.unitPrice)+' per '+o.unit+' at '+w.label+' vs '+money(alt.unitPrice)+' at '+other.label+'.';
+      }).filter(Boolean);
+      if(tradeoffs.length)text+=' '+tradeoffs[0];
+      if(benefits.length)text+=' '+w.label+' has '+benefits.join(' and ')+'.';
+      if(diff<0&&w.match!=null&&other.match!=null)text+=' '+preference+' scores are '+w.match.toFixed(1)+' vs '+other.match.toFixed(1)+' out of 100.';
     }
-    if(!count)say('No other confirmed packs in these results. Ask me to replace an item by name to propose a different search.');
+    if(complete()&&!w.picks.every(([g,o])=>selected.get(g.i)===o))text+=' Your current picks total '+money(sum())+' and differ from this store basket.';
+    return text;
+  }
+  function reviewSummary(){
+    const lines=plan.items.map((item,i)=>item.name+' '+(selected.has(i)?money(selected.get(i).price):'unpriced'));
+    const gap=plan.budget*100-sum(),deal=suggestions()[0];
+    return (complete()?'Your basket is ':'Your partial subtotal is ')+money(sum())+' before fees. '+
+      (plan.budget&&(complete()||gap<0)?money(Math.abs(gap))+(gap<0?' over budget. ':' left. '):'')+
+      lines.slice(0,5).join(', ')+(lines.length>5?' and '+(lines.length-5)+' more':'')+'.'+
+      (deal?.delta>0?'\nYou could save '+money(deal.delta)+' on '+plan.items[deal.i].name+' at '+storeName(deal.o)+'.':'');
+  }
+  function replaceDeal(n){
+    const d=options[n];
+    if(!d){say('Please choose a number from the displayed options.');return reset()}
+    if(optionKey!==keyOf()||comparisons.get(d.i)!==d.g||!allowed(d.o)||state.running()){
+      say('Those options are out of date. Ask for alternatives again.');return reset();
+    }
+    const {i,g,o,old,next,reason}=d;
+    const idx=g.all.indexOf(o);
+    if(idx<0||selected.get(i)!==old)return say('That offer has changed. Refresh alternatives.');
+    if(plan.budget&&next>plan.budget*100)return say('That would exceed your budget by '+money(next-plan.budget*100)+'. I kept your current pick.');
+    save();options=[];g.pick.value=String(idx);g.pick.onchange();
+    lastSwap={i,o,old,reason};
+    say('Changed '+plan.items[i].name+' to '+o.name+' at '+storeName(o)+' for '+money(o.price)+'. Your subtotal is now '+money(sum())+' before fees.');
+    reset();
+  }
+  function alternatives(index=null){
+    const deals=suggestions(index);
+    if(index!==null)deals.sort((a,b)=>Number(b.value)-Number(a.value));
+    const byItem=new Map();
+    for(const d of deals){
+      if(!byItem.has(d.i))byItem.set(d.i,[]);
+      byItem.get(d.i).push(d);
+    }
+    options=[];
+    for(let round=0;round<deals.length&&options.length<4;round++)
+      for(const group of byItem.values())if(group[round]&&options.length<4)options.push(group[round]);
+    optionKey=keyOf();
+    if(!options.length)return say('I found no other confirmed packs for this selection. Your basket is unchanged.');
+    const first=options[0];
+    const spokenOptions=options.map(({o},i)=>(i+1)+'. '+o.name.slice(0,55)+' at '+storeName(o)+' for '+money(o.price)+'.').join(' ');
+    say('I found '+options.length+' option'+(options.length===1?'':'s')+'. '+(first.delta>0?'Option 1 saves '+money(first.delta)+' on '+plan.items[first.i].name+'. ':'')+(s.talking?spokenOptions+' ':'')+'Choose a replacement or say its option number.');
+    options.forEach(({o,i,delta,next,reason},n)=>{
+      const card=document.createElement('div');card.className='dealCard';
+      const title=document.createElement('strong'),detail=document.createElement('span'),why=document.createElement('span'),cost=document.createElement('b');
+      title.textContent=(n+1)+'. '+o.name;
+      detail.textContent=storeName(o)+' \u00b7 '+packText(o)+' \u00b7 '+money(o.price);
+      why.textContent=reason;
+      cost.textContent=(delta>0?'Save '+money(delta):delta<0?money(-delta)+' more':'Same price')+' \u00b7 Subtotal '+money(next);
+      const button=document.createElement('button');
+      button.type='button';button.disabled=!!plan.budget&&next>plan.budget*100;
+      button.textContent=button.disabled?'Over budget':'Replace';
+      button.setAttribute('aria-label',button.textContent+' '+plan.items[i].name+' with option '+(n+1));
+      button.onclick=()=>replaceDeal(n);
+      card.append(title,detail,why,cost,button);choices.append(card);
+    });
   }
   function simulate(onlyCheap){
     if(!complete())return say('Some quantities are unconfirmed. Resolve missing items before comparing full totals.');
-    const groups=plan.items.map((_,i)=>comparisons.get(i));
+    const groups=plan.items.map((_,i)=>{
+      const group=comparisons.get(i);
+      return {...group,offers:group.offers.filter(allowed)};
+    });
+    if(groups.some(g=>!g.offers.length))return say('I cannot cover every item after excluding those brands. Your picks are unchanged.');
     const modes=onlyCheap?['price']:['price','balanced','value','quality','single'];
     const names={price:'Cheapest',balanced:'Balanced',value:'Best value',quality:'Best quality',single:'One store'};
     const output=[];
@@ -1761,15 +2037,26 @@ function mountAsk(state){
       const total=cart.reduce((a,c)=>a+c.o.price,0);
       const changes=cart.flatMap(({o},i)=>o===selected.get(i)?[]:[o.name+' ('+o.store+', '+o.count+' × '+o.pack+')']);
       const over=plan.budget&&total>plan.budget*100;
-      output.push(names[mode]+' · '+money(total)+(total<sum()?' · save '+money(sum()-total):'')+
+      if(onlyCheap){
+        const saving=sum()-total;
+        output.push((saving>0?'You can save '+money(saving)+' by switching to '+money(total)+' before fees. '+changes.join(', ')+'.':
+          saving===0?'Your basket is already at the lowest subtotal I found, '+money(total)+', for the requested quantities before fees.':
+          'The lowest subtotal with your exclusions is '+money(total)+', above your current picks.')+
+          (over?' You would still be '+money(total-plan.budget*100)+' over budget.':''));
+      }else output.push(names[mode]+' · '+money(total)+(total<sum()?' · save '+money(sum()-total):'')+
         (over?' · '+money(total-plan.budget*100)+' over budget':'')+
         (changes.length?'\n'+changes.join(', '):' · current picks'));
-      if(changes.length&&!over)option(names[mode]+' '+money(total),()=>{
+      const before=keyOf();
+      if(changes.length&&!over&&(!onlyCheap||total<sum()))option((onlyCheap?'Apply savings \u00b7 ':names[mode]+' ')+money(total),()=>{
+        if(before!==keyOf()||cart.some(({o},i)=>!comparisons.get(i)?.offers.includes(o)||!allowed(o))){
+          say('Your basket changed. Please compare again.');return reset();
+        }
         save();
         if(mode!=='single')$('preferenceResult').querySelector('[data-mode="'+mode+'"]').click();
-        cart.forEach(({o},i)=>{const g=groups[i];g.pick.value=String(g.offers.indexOf(o));g.pick.onchange()});
+        cart.forEach(({o},i)=>{const g=groups[i];g.pick.value=String(g.all.indexOf(o));g.pick.onchange()});
         say('Applied '+names[mode]+' · '+money(sum()));reset();
       });
+      if(onlyCheap&&total<sum()&&!over)output[0]+=' Say "apply savings" or choose the button to switch.';
       if(mode==='price'&&over){
         const gap=total-plan.budget*100;
         option('Raise limit to '+money(total),()=>{choices.replaceChildren();propose({...plan,budget:Math.ceil(total/100)})});
@@ -1790,22 +2077,86 @@ function mountAsk(state){
     say(output.join('\n\n'));
   }
   async function send(message){
-    const q=message.trim();
+    const attached=askImage.has();
+    const q=message.trim()||(attached?'Add the groceries from this photo to my basket.':'');
     if(!q||input.disabled)return;
+    if(attached&&pending){status.textContent='Apply or dismiss your pending change first.';return}
     clearTimeout(turnTimer);
+    const applySavings=[...choices.children].find(b=>b.textContent.startsWith('Apply savings'));
     stopReply();input.value='';choices.replaceChildren();
     let voiceReply='',voiceCode='en-IN',failed=false;
     if(s.talking)talkUI('Thinking…');
     const history=s.history.slice(-6).map(([role,text])=>[role,text.slice(-500)]);
     const snapshot=JSON.stringify([...selected.values()]);
-    say(q,'user');
+    say((attached?'[Photo] ':'')+q,'user');
+    const english=language.value==='auto'||language.value==='en-IN';
     try{
+      if(attached)return await askModel();
       if(pending&&confirmsItem(q,plan.items,pending.items))return await decide(true);
       if(pending&&/^(yes|yes please|please do that|do that|apply( changes)?|ok(ay)?|confirm|go ahead|haan|han|हाँ|हां|जी हाँ|कर दो)[.!।, ]*$/i.test(q))return await decide(true);
       if(pending&&/^(no|no thanks|cancel|keep current basket|nahi|नहीं)[.!।, ]*$/i.test(q))return decide(false);
       const budget=q.match(/^(?:set |change |my |new |bring it )*(?:budget|limit|under|within)(?: to| is| of)?\s*(?:₹|rs\.?|inr)?\s*(\d{1,7})$/i);
       const command=cleanCommand(q);
       const base=pending||plan;
+      if(!pending&&english){
+        if(/^(?:apply (?:the )?savings|use (?:the )?cheapest(?: basket)?)$/i.test(command)){
+          if(applySavings)return applySavings.click();
+        }
+        if(/^(undo|undo (that|last change)|go back to (my |the )?previous basket|restore (my |the )?previous basket)$/i.test(command)){
+          if(!s.undo.length)return say('There is no earlier basket in this session.');
+          return $('askUndo').click();
+        }
+        const pick=command.match(/^(?:(?:use|choose|select|replace with|go with|take) )?(?:the )?(?:option )?([1-4]|one|two|three|four|first|second|third|fourth)(?: option| one)?(?: please)?$/i);
+        if(pick&&options.length){
+          const n=pick[1].toLowerCase();
+          return replaceDeal((Number(n)||['one','two','three','four','first','second','third','fourth'].indexOf(n)%4+1)-1);
+        }
+        if(/^(?:why|how).*(?:more expensive|cost more|pricier|more costly)$/i.test(command)&&lastSwap){
+          const {o,old,reason,i}=lastSwap;
+          if(selected.get(i)!==o)return say('Which product should I compare? Your picks have changed.');
+          const diff=o.price-old.price;
+          return say(o.name+' costs '+money(o.price)+' for '+packText(o)+' versus '+money(old.price)+' for '+packText(old)+'. '+
+            (diff>0?'That is '+money(diff)+' more. ':diff<0?'That is '+money(-diff)+' less. ':'The prices are equal. ')+reason);
+        }
+        const avoid=command.match(/^(?:avoid|skip|don['\u2019]?t suggest|do not suggest|never suggest) (.+?)(?: again)?$/i);
+        const brandReply=s.waitingBrand&&!avoid&&/^[\p{L}\p{N} '&.-]{1,40}$/u.test(command)&&
+          [...comparisons.values()].some(g=>g.offers.some(o=>(' '+normalize(o.name)+' ').includes(' '+normalize(command)+' ')));
+        if(s.waitingBrand&&/^cancel$/i.test(command)){s.waitingBrand=false;return say('No brands were excluded.')}
+        s.waitingBrand=false;
+        if(avoid||brandReply){
+          let term=normalize(avoid?avoid[1]:command);
+          if(/^(this|that) brand$/.test(term)){
+            const d=lastSwap&&selected.get(lastSwap.i)===lastSwap.o?lastSwap:null;
+            term=normalize(d?.o.brand||plan.items[d?.i]?.brand||'');
+            if(!term){
+              s.waitingBrand=true;
+              return say('Which brand should I avoid? Type its name or say cancel.');
+            }
+          }
+          if(!term||term.length>60)return say('Please give me one brand name.');
+          if(!s.avoid.includes(term))s.avoid.push(term);
+          options=[];
+          return say('I will leave '+term+' out of Ask Kosha alternatives and savings suggestions for this basket. Your current picks are unchanged.');
+        }
+        if(/^clear (brand )?exclusions$/i.test(command)){s.avoid=[];return say('I cleared your brand exclusions.')}
+        const change=command.match(/^(?:keep .+? (?:and|but) )?(?:change|replace|swap|find alternatives for|show alternatives for) (?:the )?(.+)$/i);
+        if(change&&!/\b(with|for|to|and|instead)\b/i.test(change[1])){
+          const word=normalize(change[1]);
+          const ids=plan.items.flatMap((item,i)=>(' '+normalize(item.name+' '+(selected.get(i)?.name||''))+' ').includes(' '+word+' ')?[i]:[]);
+          if(ids.length===1)return alternatives(ids[0]);
+          if(ids.length>1)return say('Which one do you mean? '+ids.map(i=>plan.items[i].name).join(' or ')+'?');
+        }
+        const raise=command.match(/^(what if (?:i )?)?(increase|raise|decrease|reduce|lower) (?:my |the )?budget by (?:\u20b9|rs\.? ?|inr ?)?(\d{1,7})(?: rupees| inr)?$/i);
+        if(raise){
+          if(!plan.budget)return say('What budget should I start with? Try "budget 500".');
+          const next=plan.budget+(/increase|raise/i.test(raise[2])?1:-1)*Number(raise[3]);
+          if(next<1||next>1000000)return say('Choose a limit between 1 and 1,000,000 rupees.');
+          if(!raise[1])return propose({...plan,budget:next},true);
+          const gap=next*100-sum();
+          say('At '+money(next*100)+', '+(complete()?'your basket':'the priced items')+' would leave you '+money(Math.abs(gap))+(gap<0?' over budget':' under budget')+' before fees. Your limit is unchanged.');
+          option('Set budget to '+money(next*100),()=>propose({...plan,budget:next},true));return;
+        }
+      }
       if(!pending&&s.lastRemoval?.length===1&&confirmsItem(q,[{name:s.lastRemoval[0]}],[])){
         say(s.lastRemoval[0]+' is already off your list.');return;
       }
@@ -1832,16 +2183,16 @@ function mountAsk(state){
         return propose(addition.plan,!pending);
       }
       if(!plan.items.length){say('Your list is empty. Try "add milk" or undo.');return}
-      const local=!pending&&!s.talking&&(language.value==='auto'||language.value==='en-IN');
+      const local=!pending&&english;
       if(local&&budget&&+budget[1]>0&&+budget[1]<=1000000)propose({...plan,budget:+budget[1]},true);
       else if(local&&/^(why|explain).*(store|winner|blinkit|zepto|instamart)/i.test(q)){
-        const winner=$('storeRace').querySelector('.leads');
-        say(($('storeRace').querySelector('.raceTitle')?.innerText||'')+(winner?'\nYour picks can mix stores. The cards compare single-store baskets.':'\nNo store qualifies for a win.'));
+        say(explainStore());
       }else if(local&&/^(what if…|compare stores|compare quality|explain my savings|show options)$/i.test(q))simulate(false);
-      else if(local&&/^find alternatives$/i.test(q))alternatives();
-      else if(local&&/^(make it cheaper|cheapest|bring it within my budget)$/i.test(q))simulate(true);
-      else{
-        const review=/^(review|check|validate|audit)( my)? basket[.?]?$/i.test(q);
+      else if(local&&/^(?:find|show)(?: me)? alternatives$/i.test(command))alternatives();
+      else if(local&&/^(make it cheaper|cheapest|bring it within my budget)$/i.test(command))simulate(true);
+      else return await askModel();
+      async function askModel(){
+        const review=!attached&&/^(review|check|validate|audit)( my)? basket[.?]?$/i.test(q);
         const {goal,items,budget:limit,people,owned,constraints}=plan;
         const picks=items.map((_,i)=>{
           const o=selected.get(i);
@@ -1852,19 +2203,23 @@ function mountAsk(state){
         state.busy(true);
         status.textContent=review?'Token Factory · Gemma 4 is checking your basket…':'Kosha is thinking…';
         const start=performance.now();s.calls++;
-        const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal,
-          body:JSON.stringify({action:review?'review':'edit',plan:{goal,items,budget:limit,people,owned,constraints},language:language.value,pending,
-            comparison:readResult().mode+' · '+$('storeRace').innerText,message:q,history,picks})});
+        if(attached)status.textContent='Reading the photo with your message...';
+        const photo=attached?await askImage.encode():undefined;
+        const res=await fetch(attached?'/photo-ask':'/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal,
+          body:JSON.stringify({photo,action:review?'review':'edit',plan:{goal,items,budget:limit,people,owned,constraints},language:language.value,pending,
+            comparison:'Avoid recommending '+(s.avoid.join(', ')||'no excluded brands')+'. '+readResult().mode+' · '+$('storeRace').innerText,message:q,history,picks})});
         const data=await res.json();
         if(signal.aborted)return;
         s.elapsed=Math.round(performance.now()-start);
         if(!res.ok)throw Error(data.error);
+        if(attached&&!data.question)askImage.clear();
         s.tokens+=data.tokens||0;
         state.busy(false);choices.replaceChildren();
         if(review){
           s.reviewKey=snapshot;
           s.review=data.issues.length+' flags last review';
-          say('Gemma 4 · Independent review\n'+(data.issues.join('\n')||'No issues flagged. Double-check sizes before buying.'));
+          say((english?reviewSummary()+'\n':'')+(data.issues.length?data.issues.join('\n'):'Gemma 4 flagged no additional concerns.'));
+          if(english&&suggestions().length)option('See replacements',()=>{choices.replaceChildren();alternatives();option('Back',reset)});
         }else{
           if(data.decision&&pending)return await decide(data.decision==='apply');
           const reply=data.question||(data.shopping?null:data.answer);
@@ -1880,6 +2235,8 @@ function mountAsk(state){
       }
     }catch(e){
       if(signal.aborted)return;
+      if(attached)input.value=message;
+      if(/^review( my)? basket/i.test(q))say(reviewSummary());
       failed=true;say(e.message+' Your basket is unchanged.');
     }finally{
       if(!signal.aborted){
@@ -2010,4 +2367,123 @@ function resolveSwap(command,items){
   const excludeVariant=old.brand||old.name.replace(/\b(?:cold drinks?|soft drinks?|biscuits?|cookies?|chocolates?|chips)\b/ig,'').trim();
   if(!excludeVariant)return {message:'Which brand or variant should I avoid?'};
   return {old,item:{name:kind,quantity:old.quantity,excludeVariant}};
+}
+
+
+async function sarvamTool(path,data,signal){
+  const response=await fetch(path,{method:'POST',signal,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(data)});
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||'Unable to complete this request.');
+  return result.text;
+}
+function setupListTools(){
+  const add=$('addItems'),menu=$('addMenu');
+  add.onclick=null;
+  add.popoverTargetElement=menu;
+  add.title='Add a photo or grocery list';
+  function place(){
+    const r=add.getBoundingClientRect();
+    menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
+    menu.style.top=Math.max(8,r.top>menu.offsetHeight+12?r.top-menu.offsetHeight-8:r.bottom+8)+'px';
+  }
+  menu.ontoggle=()=>{if(menu.matches(':popover-open'))place()};
+  window.addEventListener('resize',()=>{if(menu.matches(':popover-open'))place()});
+  menu.querySelector('[data-open]').addEventListener('click',()=>menu.hidePopover());
+  homeImage=photoComposer($('chat'),$('query'),$('photoList'),$('pickPhoto'),null,menu);
+}
+
+function photoComposer(form,input,picker,trigger,signal,menu){
+  let file=null,url='',locked=false;
+  const home=!!menu;
+  const card=document.createElement('div');
+  card.className='photoChip';card.hidden=true;card.setAttribute('role','status');
+  const thumb=document.createElement('img'),note=document.createElement('span'),remove=document.createElement('button');
+  thumb.alt='Attached grocery photo';
+  remove.type='button';remove.textContent='\u00d7';remove.setAttribute('aria-label','Remove photo');
+  card.append(thumb,note,remove);form.before(card);
+  const placeholder=()=>home?'What\u2019s on your grocery list?':'Ask about your list';
+  function clear(){
+    if(url)URL.revokeObjectURL(url);
+    file=null;url='';picker.value='';thumb.removeAttribute('src');card.hidden=true;
+    input.placeholder=placeholder();
+  }
+  function attach(files){
+    if(locked||input.disabled||!files.length)return;
+    const f=files[0];
+    clear();card.hidden=false;thumb.hidden=true;
+    if(files.length!==1||!['image/png','image/jpeg'].includes(f.type)||!f.size||f.size>4000000){
+      note.textContent='Attach one JPG or PNG up to 4 MB.';return;
+    }
+    if(home&&selected){input.value='';input.dispatchEvent(new Event('input'))}
+    file=f;url=URL.createObjectURL(f);thumb.src=url;thumb.hidden=false;
+    note.textContent=(home?'Compare this list':'Photo attached')+' \u00b7 Sends to Sarvam on submit';
+    input.placeholder=home?'Add instructions, e.g. skip eggs':'Add items or ask a question';
+    input.focus();
+  }
+  trigger.hidden=false;
+  trigger.onclick=()=>{menu?.hidePopover();if(!locked&&!input.disabled)picker.click()};
+  picker.onchange=()=>attach([...picker.files]);
+  remove.onclick=()=>{if(!locked){clear();input.focus()}};
+  const opts=signal?{signal}:{};
+  form.addEventListener('paste',e=>{
+    const files=[...e.clipboardData.files];
+    if(files.length){e.preventDefault();attach(files)}
+  },opts);
+  form.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()},opts);
+  form.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();attach([...e.dataTransfer.files])}},opts);
+  signal?.addEventListener('abort',()=>{clear();card.remove()},{once:true});
+  return {clear,has:()=>!!file,lock(on){locked=on;remove.disabled=trigger.disabled=on},
+    encode:()=>new Promise((resolve,reject)=>{
+      const reader=new FileReader(),mime=file.type;
+      reader.onload=()=>resolve({mime,data:reader.result.split(',')[1]});
+      reader.onerror=()=>reject(Error('Cannot read this photo. Attach it again.'));
+      reader.readAsDataURL(file);
+    })};
+}
+
+function setupBasketTools(list,signal){
+  const lang=$('listLanguage'),out=$('basketToolResult'),launch=$('agentLaunch');
+  if(!lang.length)for(const [code,name] of Object.entries(askLanguages.names||{}))
+    if(code!=='en-IN')lang.add(new Option(name,code));
+  out.textContent='';
+  const buttons=[$('translateList'),$('romanList'),$('weekPlan')];
+  $('weekPlan').hidden=!askLanguages.cowork;
+  const enable=()=>{buttons.forEach(b=>b.disabled=!list);$('romanList').disabled=!list||!askLanguages.spoken.includes(lang.value)};
+  enable();lang.disabled=false;lang.onchange=()=>{enable();out.textContent=''};
+  for(const b of buttons)b.onclick=async()=>{
+    buttons.forEach(x=>x.disabled=true);lang.disabled=true;
+    out.textContent='Working on your list...';
+    try{
+      const text=await sarvamTool(b.id==='weekPlan'?'/weekly':'/translate',{text:list,target:lang.value,roman:b.id==='romanList'},signal);
+      if(!signal.aborted)out.textContent=text;
+    }catch(e){if(!signal.aborted)out.textContent=e.message}
+    finally{if(!signal.aborted){enable();lang.disabled=false}}
+  };
+  launch.hidden=$('agentHint').hidden=!askLanguages.agent;
+  const host=$('agentHost');
+  function closeAgent(){host.replaceChildren();launch.textContent='Open hosted voice guide'}
+  signal.addEventListener('abort',closeAgent,{once:true});
+  launch.disabled=false;
+  launch.onclick=async()=>{
+    if(host.childElementCount)return closeAgent();
+    launch.disabled=true;
+    try{
+      const config=await (await fetch('/agent-widget',{signal})).json();
+      if(!config['app-id'])throw Error('Missing widget configuration.');
+      if(!customElements.get('sarvam-widget'))await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://cdn.jsdelivr.net/npm/@sarvam/voice-agents-embed@1.0.0/index.js';
+        script.integrity='sha384-P6Wo3WEJPwO7WIRFZ+ehF/nb+EOT82WdXnMGMhWwxDHSSCXjwqclh7tH/xp+YNDR';
+        script.crossOrigin='anonymous';
+        script.onload=resolve;script.onerror=()=>reject(Error('Could not load the voice guide.'));
+        document.head.append(script);
+      });
+      if(signal.aborted||!$('ask').checkVisibility())return;
+      const widget=document.createElement('sarvam-widget');
+      for(const [k,v] of Object.entries(config))widget.setAttribute(k,v);
+      host.append(widget);launch.textContent='Close voice guide';
+    }catch(e){if(!signal.aborted)out.textContent=e.message}
+    finally{if(!signal.aborted)launch.disabled=false}
+  };
 }

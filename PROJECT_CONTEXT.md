@@ -9,7 +9,12 @@ Run `python -m kosha.web --preview --open` for offline examples. Start-Kosha.cmd
 - See [work queue](TODO.md) and [iteration log](docs/iterations.md). Checkpoint 2 was submitted with the earlier recording.
 Ask Kosha runs in the live shopping dialog. kosha/ask.py handles confirmed-plan proposals and advisory Gemma reviews. Use mocked services for offline checks.
 Ask uses kosha/languages.py for 23 chat input choices and 11 Bulbul reply languages. Native chat audio uses /ask/<code> on the voice relay.
-Mindcase reservation ceiling INR 250. Preserve prior reservations and reserve INR 1 per store attempt. Actual charges vary.
+Mindcase reservation ceiling INR 300. Preserve prior reservations and reserve INR 1 per store attempt. Actual charges vary.
 Use one server. Local normalized price cache lasts ten minutes across restarts. Existing products on edits are cache-only. Use the ledger for the current balance.
-Checkpoint supersedes gross reservation sum. Use accounted(db). Three initial results per store, optional ten-result search for one unmatched store per click, INR 250 ceiling. Do not remove checkpoint or original reservations.
+Checkpoint supersedes gross reservation sum. Use accounted(db). Three initial results per store, up to two automatic ten-result retries per basket session (one supported store per missed product), manual store search available, INR 300 ceiling. Do not remove checkpoint or original reservations.
 The live planner uses delivery PIN input and kosha/locations.py with a 10 km approximate nearby fallback per store. Keep sample receipts offline.
+
+Ask Kosha uses current offers for replacements, savings and explanations. Exclusions last for the basket session. Shopping mic requests Roman script with grocery vocabulary and raw fallback. Ask Kosha speech is unchanged. Local market grocery rows go straight to comparison with explicit quantities. Offline rows use sample packs.
+
+The + menu offers Add a photo and Grocery list. Paste or drop one grocery image into home or Ask Kosha. Home compares on submit, Ask proposes edits. Local photo scans, automatic microphone dictation and translation require updated requirements-voice.txt. Hosted agents need separate configuration. Studio is an opt-in CLI. See README.
+Check /kosha-health ceilingPaise and build to distinguish stale local servers from ledger exhaustion.

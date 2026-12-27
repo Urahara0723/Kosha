@@ -1,4 +1,4 @@
-"""Local-only, explicit Mindcase product searches. Never retry automatically."""
+"""Local Mindcase searches. Each request reserves once per supported store."""
 import json
 import os
 import re
@@ -11,7 +11,8 @@ from urllib.request import Request, build_opener
 
 from .intent import ROOT, NoRedirect
 from .locations import validate_pin, coverage, resolve
-from .mindcase_budget import reserve, LIMIT_PAISE, accounted
+from .live import PRODUCE, PRODUCE_LOOKUP
+from .mindcase_budget import ReservationLimit, reserve, LIMIT_PAISE, accounted
 from contextlib import closing
 
 DB = ROOT / ".local" / "mindcase.sqlite3"
@@ -77,7 +78,8 @@ def product_terms(query):
     value = original.rstrip(".!?\u0964")
     value = re.sub(r"^(?:(?:um+|uh+|please|mujhe|bhai|i want|i need|show me|find me|can you find|\u092e\u0941\u091d\u0947)[, ]+)+", "", value, flags=re.I)
     value = re.sub(r"(?:[, ]+(?:please|chahiye|dikhao|ka price|ki price|\u091a\u093e\u0939\u093f\u090f))+$", "", value, flags=re.I)
-    return value.strip() or original
+    term = value.strip() or original
+    return PRODUCE_LOOKUP.get(term.casefold(), term)
 
 
 def disk_cache(cache_key, result=None):
@@ -152,7 +154,7 @@ def _lookup(query, pin, cache_key, cache_only, stores=STORES, limit=LIMIT, refre
                 reserved = accounted(db)
                 if reserved + STORE_RESERVE > LIMIT_PAISE:
                     return dict(terms=query, stores={store: {"error": "Budget limit reached"} for store in stores},
-                                cached=False, budgetBlocked=True)
+                                cached=False, budgetBlocked=True, ceilingPaise=LIMIT_PAISE)
     except sqlite3.Error:
         raise ValueError("Budget ledger unavailable. Search disabled.") from None
     token = api_key()
@@ -173,23 +175,25 @@ def _lookup(query, pin, cache_key, cache_only, stores=STORES, limit=LIMIT, refre
             if d.get("status") != "completed" or len(d["data"]) > limit:
                 return {"error": "Store unavailable"}
             return {"location": area, "rows": listings(d["data"]), "usd": str(d.get("usd_charged","unknown"))}
-        except PermissionError:
+        except ReservationLimit:
             return {"error": "Budget limit reached"}
         except (ValueError, OSError, KeyError, AttributeError, TypeError, sqlite3.Error):
             return {"error": "No verified response"}
     result = dict(terms=query, stores=dict(zip(stores, _STORE_POOL.map(fetch, stores))), cached=False)
     if any(info.get("error") == "Budget limit reached" for info in result["stores"].values()):
         result["budgetBlocked"] = True
-    if any("rows" in info for info in result["stores"].values()):
+        result["ceilingPaise"] = LIMIT_PAISE
+    if not result.get("budgetBlocked") and any("rows" in info for info in result["stores"].values()):
         CACHE[cache_key] = time.monotonic(), result
-        if not result.get("budgetBlocked"):
-            disk_cache(cache_key, result)
+        disk_cache(cache_key, result)
     return result
 
 
 def expanded_terms(query):
     # Only broaden retrieval. Ranking still checks the original product and brand.
     q = query.casefold()
+    if query in PRODUCE:
+        return PRODUCE[query][0]
     if "country delight" in q and "protein" in q and "milk" in q and not re.search(
             r"\b(chocolate|coffee|flavou?red|strawberry|vanilla)\b", q):
         return "Country Delight Cow Milk"

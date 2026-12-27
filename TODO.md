@@ -9,12 +9,15 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 
 ## Kosha — Backend
 
+- [x] Add Roman shopping dictation and intent checks with mocked speech.
+- [ ] Verify Dictate, scans, translation and Studio live. Connect a deployed voice widget and compatible meal agent.
+
 - [ ] Benchmark Hindi, Hinglish and English requests for quantity, budget and brand accuracy. Start with offline fixtures.
 - [x] Match live offers against requested quantities and brands in the local planner.
 
 ## Kosha — Frontend
 
-- [ ] Allow shoppers to review and correct extracted quantities and brands before comparison.
+- [x] Send a grocery image and optional instructions together in search or Ask Kosha.
 - [ ] Check the market layout on a physical phone. Test the physical microphone with a Hinglish list.
 
 ## Kosha — Marketing
@@ -28,3 +31,4 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 - [x] Verify the public [15-second story](https://urahara0723.github.io/Kosha/Kosha-Story.mp4) and submit Checkpoint 2.
 - [ ] Reuse the recordings until the product flow changes. Keep live model use and simulated prices clearly distinguished.
 - [ ] Compare Ask Kosha reviews with labelled shopping cases and measure actual usage.
+- [x] Report the active server ceiling instead of a hardcoded pause amount.

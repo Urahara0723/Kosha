@@ -23,6 +23,33 @@ class RecoveryTests(unittest.TestCase):
         res = conn.getresponse()
         return res.status, res.read().decode()
 
+    @patch("kosha.sarvam_tools.read_photo", return_value="Milk 2 L, eggs 6")
+    @patch("kosha.intent.chat_json")
+    def test_photo_and_instruction(self, model, read):
+        model.return_value = (dict(goal="List", items=[dict(name="Milk", quantity="2 L")]), 4)
+        photo = dict(mime="image/png", data="YWJj")
+        body = dict(text="skip eggs", photo=photo)
+        status, result = self.call("/photo-plan", payload=body)
+        self.assertEqual(status, 200, result)
+        self.assertEqual(json.loads(model.call_args.args[0]), dict(instruction="skip eggs", photo_text=read.return_value))
+        self.assertEqual(len(json.loads(result)["shopping"]["items"]), 1)
+        self.assertEqual(self.call("/photo-plan", payload=dict(body,photo=dict(photo,data="!")))[0], 400)
+        self.server.preview = True
+        self.assertEqual(self.call("/photo-plan", payload=body)[0], 503)
+        self.assertEqual(self.call("/photo-ask", payload=body)[0], 503)
+        read.assert_called_once()
+
+    @patch("kosha.sarvam_tools.read_photo", return_value="Eggs 6")
+    @patch("kosha.ask.chat_json")
+    def test_chat_photo(self, model, read):
+        model.return_value = (dict(answer="The photo lists six eggs."), 4)
+        body = dict(action="edit", plan=dict(goal="List",items=[dict(name="Milk",quantity="2 L")]),
+                    message="What is on the list?", photo=dict(mime="image/jpeg",data="YWJj"))
+        status, result = self.call("/photo-ask",payload=body)
+        self.assertEqual(status, 200, result)
+        self.assertEqual(json.loads(model.call_args.args[0])["photo_text"], read.return_value)
+        self.assertNotIn("shopping",json.loads(result))
+
     @patch("kosha.web.search")
     def test_swap_excludes_old_variant_before_ranking(self, search):
         rows = [dict(name=n, price=2000, available=True, pack="100 g")
