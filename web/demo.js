@@ -27,3 +27,40 @@ function demoQuote({budget,items}){
   const left=budget*100-best.total;
   return {...best,totals,baseline,budget:budget*100,remaining:Math.max(0,left),shortfall:Math.max(0,-left),live:false};
 }
+
+// The public build supplies fixtures to the same comparison and basket UI as the local app.
+function demoItem({id,packs,brand}){
+  const [name,size]=demoPrices.products[id];
+  return {id,name,packs,brand,quantity:packs===1?size:packs+' x '+size};
+}
+function demoPlan({items,budget,index}){
+  return {goal:['Breakfast','Movie night','Pantry staples','Breakfast with eggs'][index]||'Grocery list',
+    items:items.map(demoItem),budget,owned:[],constraints:[],language:'en-IN'};
+}
+function demoOffers(item){
+  const [name,pack,...prices]=demoPrices.products[item.id];
+  const stores={},storeMatches={},offers=[];
+  Object.keys(demoPrices.fees).forEach((label,i)=>{
+    const store=label.toLowerCase(),p=prices[i];
+    stores[store]={};
+    if(!p||(item.brand&&item.brand!==p[0])){
+      storeMatches[store]={status:'unavailable',issue:p?'variant':'empty',
+        reason:p?'Requested brand missing in this sample.':'No sample listing.'};
+      return;
+    }
+    storeMatches[store]={status:'exact'};
+    offers.push({name:p[0]+' '+name,brand:p[0],pack,store,count:item.packs,price:p[1]*100*item.packs,
+      rating:[4.8,4.3,4.6][i],reviews:[120,75,92][i],unit:pack,unitPrice:p[1]*100});
+  });
+  return {offers,stores,storeMatches,ranker:'Sample data'};
+}
+function demoAddition(item){
+  const id=item.name.toLowerCase();
+  if(!Object.hasOwn(demoPrices.products,id))return null;
+  const quantity=item.quantity.match(/^(\d+)\s*(packs?|pieces?|kg|g|l|ml)$/i);
+  if(!quantity)return null;
+  const [size,unit]=demoPrices.products[id][1].toLowerCase().split(' ');
+  const requested=quantity[2].toLowerCase().replace(/^pieces?$/,'pcs');
+  const packs=/^packs?$/.test(requested)?+quantity[1]:requested===unit?+quantity[1]/Number(size):NaN;
+  return Number.isInteger(packs)&&packs>=1&&packs<=100?demoItem({id,packs}):null;
+}

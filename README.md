@@ -8,9 +8,9 @@
 
 ## Can you get breakfast for ₹150?
 
-Choose **Breakfast**, then **Plan basket**. Buying milk and bread wherever each is cheapest costs ₹160 after two delivery fees. Kosha finds a ₹145 basket with ₹5 left. The chart shows how the stores compare.
+Choose **Breakfast**, then **Find prices**. Explore the store cards and Ask Kosha, then select **Compare delivery fees** to see the cheapest combination with simulated delivery. Buying milk and bread wherever each is cheapest costs ₹160 after two delivery fees. Kosha finds a ₹145 basket with ₹5 left. The chart shows how the stores compare.
 
-These are simulated prices and fees. The public demo runs in your browser with eight sample products and needs no keys. The videos show the earlier hackathon checkpoint.
+The comparison uses simulated prices and ratings. The delivery comparison optimises the full list again with sample fees. The public demo runs in your browser with eight sample products and needs no keys. The videos show the earlier hackathon checkpoint.
 
 ![Breakfast basket and store totals](docs/Basket-Desktop.png)
 

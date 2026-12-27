@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import shutil
+from hashlib import sha256
 from .intent import CATALOG, FEES, ROOT
 
 def build(out):
@@ -26,6 +27,14 @@ def build(out):
     (out / '.nojekyll').touch()
     for name in ('Kosha-Story.mp4','Kosha-Story-Vertical.mp4'):
         shutil.copyfile(ROOT / 'docs' / name, out / name)
+    html = html.replace('<head>', '''<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">''')
+    html = html.replace('Kosha &middot; PIN ', '').replace('<small id="liveInfo">', '<button type="button" class="primary" id="demoFees">Compare delivery fees</button><small id="liveInfo">')
+    html = html.replace('Choose an example or build a grocery list to compare sample prices.', 'Pick a list, compare stores and try Ask Kosha.')
+    html = html.replace('/*ASK_LANGS*/{}', '{"names":{},"spoken":[]}')
+    html = html.replace('2. Say it your way','2. Explore your basket').replace('This demo runs locally with sample data. In the Python app, type in English, Hindi or Hinglish. Sarvam 105B reads the budget, packs and brands. Check the quantities before relying on the total.', 'Change preferences, compare matched items and use Ask Kosha for alternatives. Voice, photo scanning and live prices require the Python app.')
+    for asset in ('app.js','demo.js','style.css','market.css'):
+        version = sha256((src / asset).read_bytes()).hexdigest()[:12]
+        html = html.replace('./'+asset+'"', './'+asset+'?v='+version+'"')
     (out / 'index.html').write_text(html, 'utf8')
     shutil.copyfile(src / 'app.js', out / 'app.js')
 

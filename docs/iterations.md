@@ -301,3 +301,9 @@ Older server on 8767, current ledger INR 250 accounted despite an INR 300 warnin
 The 842002 example had two of five matches at Blinkit, none at Zepto and three at Instamart. Normalise standalone regional produce names, refine coriander in vegetable contexts, compare bunches separately and reject unrelated variants. Label unsupported coverage, no results, unconfirmed stock and irrelevant products. Show matched subtotals without letting partial stores win. Automatically expand up to two eligible uncached misses per basket session, once per product at a single supported store. Reserve at most INR 2 extra for those automatic attempts.
 
 Simulated Muzaffarpur replay used ten initial store queries and two targeted retries. Instamart reached five of five for INR 100, Blinkit showed INR 55 for two, Zepto had no product requests. Repeat used cached rows only. Desktop and mobile produce, retry and assistant checks, Node checks and 101 Python tests passed. No paid testing. Ledger unchanged at INR 262 of 300, actual billing unknown. Real stock and provider coverage still need live verification next.
+
+## 051 - Bring the current comparison to Pages
+
+Published HTML, JS and CSS matched branch 8c5a0c2, but that export still opened the old receipt. Feed sample offers into the real store comparison and local Ask Kosha actions. Keep the fee optimiser accessible separately. Block network connections through the static page policy and version CSS/JS URLs to avoid stale assets.
+
+Desktop and mobile local export checks opened three store cards, four preferences, the INR 145 fee comparison, replacements, adding eggs and reviewing the updated basket. Zero browser API requests. No paid calls. Last ledger INR 262 of 300, actual spend unknown. Voice, uploads, AI and live store data remain local. Next verify after publishing.
