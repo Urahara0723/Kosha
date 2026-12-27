@@ -7,6 +7,7 @@ import wave
 from urllib.parse import urlencode
 from threading import Thread
 from .intent import key
+from .languages import LANGUAGES
 
 
 def refine(parts, display=None):
@@ -66,7 +67,7 @@ def relay(client, upstream):
                 client.send(json.dumps({"speaking": signal in ("START_SPEECH","SPEECH_START")}))
     final = {"done": True}
     final["text"] = refine(parts, final)
-    client.send(json.dumps(final))
+    return final
 
 
 def voice_error(exc):
@@ -91,30 +92,49 @@ def voice_error(exc):
     return f"Voice stream interrupted ({type(exc).__name__}). You can still type your list."
 
 
+def speech_params(path):
+    chat = path.startswith("/ask/")
+    language = path.split("/")[-1]
+    return urlencode(dict(model="saaras:v4", mode="transcribe" if chat else "translate",
+                          language_code=language if chat and language in LANGUAGES else "unknown",
+                          sample_rate=16000, input_audio_codec="wav", vad_signals="true",
+                          high_vad_sensitivity="false"))
+
+
 def start(port, busy):
     from websockets.sync.server import serve
     from websockets.sync.client import connect
-    params = urlencode(dict(model="saaras:v4", mode="translate", sample_rate=16000,
-                            input_audio_codec="wav", vad_signals="true",
-                            high_vad_sensitivity="false"))
+
 
     def handle(client):
         if not busy.acquire(False):
             client.send('{"error":"Another request is running. Try again."}')
             return
+        held = True
         try:
+            params = speech_params(client.request.path)
             with connect("wss://api.sarvam.ai/speech-to-text/ws?" + params,
                          additional_headers={"api-subscription-key": key()},
                          open_timeout=7, close_timeout=1) as upstream:
                 client.send('{"ready":true}')
-                relay(client, upstream)
+                result = relay(client, upstream)
+                # The browser can submit /ask as soon as it receives "done".
+                # Hand off before sending it, without waiting for upstream close.
+                if result is None:
+                    return
+                busy.release()
+                held = False
+                client.send(json.dumps(result))
         except Exception as exc:
+            if not held:
+                return
             message = voice_error(exc)
             print("Voice connection:", type(exc).__name__, message, flush=True)
             if client.close_code is None:
                 client.send(json.dumps({"error":message}))
         finally:
-            busy.release()
+            if held:
+                busy.release()
 
     server = serve(handle, "127.0.0.1", 0, max_size=8192, close_timeout=1,
                    origins=[f"http://{host}:{port}" for host in ("localhost","127.0.0.1")])

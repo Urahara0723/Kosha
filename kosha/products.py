@@ -10,14 +10,16 @@ from decimal import Decimal
 from urllib.request import Request, build_opener
 
 from .intent import ROOT, NoRedirect
-from .mindcase_budget import reserve
+from .mindcase_budget import reserve, LIMIT_PAISE, accounted
+from contextlib import closing
 
 DB = ROOT / ".local" / "mindcase.sqlite3"
 STORES = ("blinkit", "zepto", "instamart")
 CACHE = {}
 _STORE_POOL = ThreadPoolExecutor(max_workers=6)
 _LOCKS = [Lock() for _ in range(128)]
-LIMIT = 5
+LIMIT = 3
+STORE_RESERVE = 100
 
 
 def api_key():
@@ -74,7 +76,28 @@ def product_terms(query):
     return value.strip() or original
 
 
-def search(query, pin):
+def disk_cache(cache_key, result=None):
+    """Share normalized listings across local restarts without touching reservations."""
+    import hashlib
+    digest = hashlib.sha256(json.dumps(cache_key).encode()).hexdigest()
+    path = DB.with_name("kosha-listings.sqlite3")
+    now = time.time()
+    try:
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS prices (id TEXT PRIMARY KEY, at REAL, stores TEXT)")
+            if result is not None:
+                db.execute("DELETE FROM prices WHERE at <= ?", (now-600,))
+                db.execute("INSERT OR REPLACE INTO prices VALUES (?,?,?)",
+                           (digest, now, json.dumps(result["stores"])))
+            else:
+                row = db.execute("SELECT at, stores FROM prices WHERE id=?", (digest,)).fetchone()
+                if row and 0 <= now-row[0] < 600:
+                    return now-row[0], json.loads(row[1])
+    except (sqlite3.Error, ValueError, TypeError):
+        return None
+
+
+def search(query, pin, *, cache_only=False):
     if not isinstance(query, str) or not 2 <= len(query.strip()) <= 90 or pin != "110065":
         raise ValueError("Enter one product and use New Delhi 110065.")
     query = product_terms(query)
@@ -82,16 +105,35 @@ def search(query, pin):
         raise ValueError("Enter an English product name. No store search was made.")
     cache_key = query.casefold(), pin
     with _LOCKS[hash(cache_key) % len(_LOCKS)]:
-        return _lookup(query, pin, cache_key)
+        return _lookup(query, pin, cache_key, cache_only)
 
 
-def _lookup(query, pin, cache_key):
+def _lookup(query, pin, cache_key, cache_only):
     if cache_key in CACHE:
         at, result = CACHE[cache_key]
         if time.monotonic() - at < 600:
             return dict(result, cached=True)
     if not DB.is_file():
         raise ValueError("Budget ledger unavailable. Search disabled.")
+    prior = disk_cache(cache_key)
+    if prior:
+        age, stores = prior
+        result = dict(terms=query, stores=stores, cached=True)
+        CACHE[cache_key] = time.monotonic()-age, result
+        return result
+    if cache_only:
+        raise ValueError("No recent prices. Use Retry missing prices to refresh this item.")
+    # Skip even pricing metadata calls once no store attempt fits. The atomic
+    # reservation remains authoritative when concurrent requests race.
+    try:
+        with closing(sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reservations'").fetchone():
+                reserved = accounted(db)
+                if reserved + STORE_RESERVE > LIMIT_PAISE:
+                    return dict(terms=query, stores={store: {"error": "Budget limit reached"} for store in STORES},
+                                cached=False, budgetBlocked=True)
+    except sqlite3.Error:
+        raise ValueError("Budget ledger unavailable. Search disabled.") from None
     token = api_key()
 
     def fetch(store):
@@ -101,8 +143,8 @@ def _lookup(query, pin, cache_key):
                     or rate.get("price_per_record") != Decimal("0.0002")
                     or rate["parameters"]["maxResults"]["limit"] != "results"):
                 return {"error": "Pricing changed. Search paused."}
-            # Five rows at USD 0.0002 = USD 0.001. Reserve a full rupee even on failure.
-            reserve(DB.as_uri() + "?mode=rw", 100)
+            # Three rows at USD 0.0002 = USD 0.0006. Reserve a full rupee even on failure.
+            reserve(DB.as_uri() + "?mode=rw", STORE_RESERVE)
             d = call(store, token, dict(query=query, city="New Delhi", pincode=pin, maxResults=LIMIT))
             if d.get("status") != "completed" or len(d["data"]) > LIMIT:
                 return {"error": "Store unavailable"}
@@ -112,5 +154,10 @@ def _lookup(query, pin, cache_key):
         except (ValueError, OSError, KeyError, AttributeError, TypeError, sqlite3.Error):
             return {"error": "No verified response"}
     result = dict(terms=query, stores=dict(zip(STORES, _STORE_POOL.map(fetch, STORES))), cached=False)
-    CACHE[cache_key] = time.monotonic(), result
+    if any(info.get("error") == "Budget limit reached" for info in result["stores"].values()):
+        result["budgetBlocked"] = True
+    if any("rows" in info for info in result["stores"].values()):
+        CACHE[cache_key] = time.monotonic(), result
+        if not result.get("budgetBlocked"):
+            disk_cache(cache_key, result)
     return result

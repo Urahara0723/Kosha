@@ -132,3 +132,63 @@ The previous build required individual store searches. The local planner now sea
 Root-relative URLs broke project subpaths. The exporter now uses relative assets and bundles the checkpoint videos. Refreshed six screenshots. Chrome at 1440 and 390 px showed three store comparisons and the same simulated ₹145 Breakfast total versus ₹160 split. All 57 Python tests and Node preference checks passed. Physical microphone and paid services were not retested. Next, verify the deployed Pages URL and test a physical phone.
 
 No paid calls for release checks. Cumulative Mindcase reservations ₹60 of ₹200. Actual cumulative billing and Sarvam usage are unverified.
+
+## 017 — Store comparison
+
+The previous live view hid store comparisons in a collapsed panel. A shared table now compares three full baskets by price, highlights a winner or tie and lets shoppers apply complete live offers. Partial results never win. Sample prices include fees, live prices exclude them. Chrome at 390 and 1440 px showed Blinkit ₹145 vs Zepto ₹148 with Instamart unavailable. Mock store selection changed ₹55 to ₹60. Tested ties, one full basket and none. 57 Python tests and Node preference checks passed. No paid calls. Last known reservations ₹60/₹200, actual cumulative charges unverified. Next check physical mobile interaction before deployment.
+
+## 018 — Counted chocolates
+
+A screenshot showed a 68 g gift pack as a complete five-piece order. The original full title was unavailable. Counted chocolates now require exact pack arithmetic and exclude gift assortments unless requested. Alternatives cannot win. Over-budget results have no winner. The receipt shows piece counts and per-piece cost. In fixtures five ₹25 bars cost ₹125 and a five-pack costs ₹110. All 58 tests passed and mocked Chrome checks verified counts at 390 and 1440 px. Single bars may still be inferred from product names. Next verify real listings. No paid checks, last known Mindcase reservation ₹60/₹200, actual cumulative charges unknown.
+
+## 019 — Preference winners
+
+The banner previously compared cheapest baskets for every mode. Each store now optimizes the same item scores under the budget before comparing complete baskets. Missing value or rating data falls back to price. On desktop and mobile, one mocked search produced Blinkit for Cheapest, Zepto for Value and Balanced, and Instamart for Quality. No additional searches on switching. Node tests and 58 Python tests passed. Ratings are proxies. Next verify on real vegetables. No paid calls, last recorded Mindcase reservations INR 60/200, actual billing unknown.
+
+## 020 — Ask Kosha
+
+Previously, follow-ups required a new plan. The local shopping dialog now keeps the last 24 conversation entries, sends up to six recent entries for edits, and retains up to eight undo snapshots. Sarvam 105B proposes edits. Gemma 4 reviews current picks through Token Factory on request. Neither model supplies checkout prices. A local simulator compares cached options, proposes swaps and offers budget changes for confirmation. Session checks show missing items, unverified packs, budget, feedback, latency, product requests and reported Ask tokens. Feedback measures perceived helpfulness, not ground-truth accuracy.
+
+In mocked Chrome tests at 390 and 1440 px, starting with milk and adding bread required two product requests total through removal, budget adjustment, undo and simulation. 62 Python tests passed and Node preference tests passed. No paid calls. Last observed Mindcase reservation INR 60/200. Cumulative billing unknown. Live Gemma access and real-world recommendation quality remain unverified. Next compare reviewed and unreviewed baskets against labelled cases.
+
+## 021 — Visible Ask Kosha
+
+Moved the chat from below the basket to immediately after the result heading. Sample receipts previously skipped chat entirely and now answer three local questions. The launcher checks frontend changes too. Chrome found the input 215 px from the desktop top and 191 px on mobile. Mocked edit, undo and review checks, 62 Python tests and Node preference tests passed. No paid requests. Last known Mindcase reservations INR 60/200, actual billing unknown. Next verify live AI replies. Public deployment unchanged.
+
+## 022 — Multilingual Ask Kosha
+
+Previously free-form questions were treated as edits and microphone input was always translated to English. Ask now separates replies from proposed edits, sends recent turns, selected prices and store context, and supports automatic or explicit reply language. Chat speech uses native transcription. The original shopping search retains English translation. A shared list exposes 23 language choices and restricts read-aloud to 11 supported codes. UI controls and store searches stay English.
+
+65 offline Python tests and Node preference checks passed. Mocked desktop and mobile Chrome checks verified switching Hindi, Urdu and Tamil without changing the subtotal. No paid requests. Last known Mindcase reservations INR 60/200 and actual billing unknown. Next evaluate live transcription, conversation quality and speech across speakers and scripts.
+
+## 023 — Mindcase reservation ceiling
+
+Read-only inspection found 200 reservations of INR 1, reaching INR 200/200. Actual charges unknown. A cache-first ledger check prevents metadata calls at the cap. The UI replaces repeated stock errors with a single notice and hides retry. All 66 tests and desktop/mobile oil basket checks passed with provider calls blocked. No new charges. Reconcile authorized provider billing before considering any changes to the spending controls.
+
+## 024 — Reservation ceiling
+
+Raised the user-requested reservation ceiling from INR 200 to INR 2,000 without changing INR 1 per store attempt. Read-only check confirmed INR 200 reserved and INR 1,800 available. User reported INR 20 billed so far. Actual billing may vary. All 66 tests passed including concurrent reservation enforcement. No paid calls. Restart the local server to load the new limit.
+
+## 025 — Talk to Kosha and basket confirmations
+
+Previously the mic filled a text field and only a button applied a proposed list. A separate opt-in voice loop now submits completed turns, shows text, plays supported replies and resumes listening. Proposals survive follow-ups and accept yes/no. Direct cached removals and budget edits have undo. New lookups still require confirmation. Chrome desktop and mobile tests with simulated speech and listings verified a second listening turn, stop, adding bread with yes and removing it. All 68 Python tests and Node checks passed. No paid calls. Last known reservations INR 200/2000, user reported INR 20 billed. Physical audio and live speech latency remain to be verified. Applied-list confirmations use English.
+
+## 026 — Voice handoff
+
+The voice relay sent the final transcript before releasing the shared request slot. Release now precedes the browser notification, and chat and speech allow a short handoff window. Polite exact-name removals use local matching. 69 Python tests and Node checks passed. Simulated voice in Chrome at 390 and 1440 px removed olive oil, kept mustard oil, made no extra product requests and resumed listening. Live microphone and provider timing remain untested. No paid calls. Last known INR 200/2000 reserved and user-reported INR 20 billed.
+
+## 027 — Reuse price searches
+
+Restarting lost in-memory listings and edits could refresh previously searched products. Normalized prices now have a private ten-minute disk cache. Existing search terms use cache-only requests on automatic basket edits, including undo. Missing prices require manual retry. New product searches retain the original three-store comparison and INR 1 reservation per attempt. Read-only ledger check found INR 296/2000 reserved, actual cumulative billing unknown. No paid tests. 70 Python tests, Node checks and simulated Chrome desktop/mobile removal passed. Next verify cache hits in normal usage. Separate simultaneous server processes can still race on a first lookup.
+
+## 028 — Restore INR 200 reservation ceiling
+
+Reduced the ceiling from INR 2,000 to 200 by request. Existing INR 296 reserved remains intact. Actual billing unknown. No paid calls. Kept three-store comparisons, cached prices and cache-only edits. All 71 Python tests and Node checks passed, including an over-limit ledger test that confirmed zero network calls. Restart existing servers for the new limit. Reconcile billing before resuming paid searches.
+
+## 029 — Multi-item removal
+
+Single-name matching previously passed compound removals to the conversational model. Resolve named removals against the current list as one edit, cancel stale proposals and derive the receipt from actual changes. Ambiguous items require clarification. Replayed the two reported turns with simulated voice and listings on desktop and mobile. Eggs remained, spices, salt and cooking oil stayed removed, and neither turn needed more product requests. Node checks and 71 Python tests passed. Live audio and other language variants remain unverified. No paid tests. Last ledger reading INR 296 reserved against INR 200, actual billing unknown.
+
+## 030 — Restore live comparisons within INR 200
+
+All three pricing metadata endpoints confirmed USD 0.0002 per record. Reduced the limit from five to three listings per store (15 to 9 maximum rows per product, 40% less). Fewer variants may match. Retained all 296 original reservation rows. Recorded the user-reported INR 20 for the first 200 attempts and kept INR 96 in full reservations for the rest. INR 84 of reservation capacity remains, actual cumulative billing unknown. 72 Python tests and Node checks passed. Mock store calls passed the real ledger preflight. No paid search performed. Next reconcile later attempts against the provider dashboard.

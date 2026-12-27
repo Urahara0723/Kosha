@@ -17,7 +17,6 @@ def build(out):
         '<link rel="stylesheet" href="/market.css"><script src="/demo.js"></script></head>')
     html = html.replace('In live mode, type', 'This demo runs locally with sample data. In the Python app, type')
     html = html.replace('href="/', 'href="./').replace('src="/', 'src="./')
-    html = html.replace('<div id="delta">', '<div id="demoChart" aria-label="Single-store sample totals"></div><div id="delta">')
     html = html.replace("Tell us what you need. We’ll compare prices across three stores.",
                         "Choose an example or build a grocery list to compare sample prices.")
     html = html.replace('Live searches compare product prices automatically for New Delhi 110065. Checkout fees are excluded.', 'The Python app adds live search and voice input.')

@@ -7,3 +7,8 @@ Run `python -m kosha.web --preview --open` for offline examples. Start-Kosha.cmd
 - web/app.js handles the planner and web/demo.js runs sample comparisons.
 - kosha/streaming.py and voice.py handle speech. shopping.py, live.py, prism.py and ranking.py handle plans and offers.
 - See [work queue](TODO.md) and [iteration log](docs/iterations.md). Checkpoint 2 was submitted with the earlier recording.
+Ask Kosha runs in the live shopping dialog. kosha/ask.py handles confirmed-plan proposals and advisory Gemma reviews. Use mocked services for offline checks.
+Ask uses kosha/languages.py for 23 chat input choices and 11 Bulbul reply languages. Native chat audio uses /ask/<code> on the voice relay.
+Mindcase reservation ceiling INR 200. Preserve prior reservations and reserve INR 1 per store attempt. Actual charges vary.
+Use one server. Local normalized price cache lasts ten minutes across restarts. Existing products on edits are cache-only. Last ledger reading INR 296 reserved.
+Checkpoint supersedes gross reservation sum. Use accounted(db). Three results per store, INR 200 ceiling. Do not remove checkpoint or original reservations.

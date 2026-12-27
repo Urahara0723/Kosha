@@ -61,3 +61,28 @@ class VoiceCleanup(unittest.TestCase):
         display = {}
         self.assertEqual(refine([original], display), original)
         self.assertEqual(display, {})
+
+    def test_voice_releases_before_browser_followup(self):
+        import json
+        from threading import BoundedSemaphore
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock
+        from kosha.streaming import start
+        gate = BoundedSemaphore(1)
+        client = MagicMock(request=SimpleNamespace(path="/ask/auto"))
+        events = []
+
+        def receive(raw):
+            if json.loads(raw).get("done"):
+                events.append(gate.acquire(False))
+
+        client.send.side_effect = receive
+        with patch("websockets.sync.server.serve") as serve, \
+             patch("websockets.sync.client.connect"), patch("kosha.streaming.Thread"), \
+             patch("kosha.streaming.key", return_value="test"), \
+             patch("kosha.streaming.relay", return_value={"done": True, "text": "Remove olive oil"}):
+            start(8765, gate)
+            serve.call_args.args[0](client)
+        self.assertEqual(events, [True])
+        self.assertFalse(gate.acquire(False))  # Follow-up still owns its slot.
+        gate.release()

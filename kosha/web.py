@@ -5,6 +5,7 @@ from .ranking import rank
 from .live import offers_for, amount, matches_name, alternative_packs
 from .voice import TYPES, transcribe, speak
 from .shopping import shopping_plan
+from .languages import LANGUAGES, SPOKEN
 import webbrowser
 from urllib.request import build_opener, ProxyHandler
 from .intent import NoRedirect
@@ -14,7 +15,7 @@ from threading import BoundedSemaphore, Thread
 from .intent import ROOT, DEMO, CATALOG, extract, quote
 
 PORTS = (8765, 8767, 8768)
-BUILD = str(max(path.stat().st_mtime_ns for path in (ROOT / "kosha").glob("*.py")))
+BUILD = str(max(path.stat().st_mtime_ns for path in [*(ROOT / "kosha").glob("*.py"), *(ROOT / "web").glob("*.js"), *(ROOT / "web").glob("*.css"), ROOT / "web/index.html"]))
 
 
 def existing(port, preview):
@@ -76,6 +77,7 @@ class App(BaseHTTPRequestHandler):
                 page = page.replace('href="/" class="brand"', 'href="/market" class="brand"')
                 page = page.replace('src="/basket.webp"', 'src="/market.webp"')
             page = page.replace("/*KOSHA_SERVER*/false", "true")
+            page = page.replace("/*ASK_LANGS*/{}", json.dumps(dict(names=LANGUAGES, spoken=sorted(SPOKEN))))
             sample = dict(quote(DEMO), live=False, tokens=None)
             page = page.replace("/*SAMPLE*/null", json.dumps(sample))
             catalogue = {k: v[:2] for k, v in CATALOG.items()}
@@ -92,7 +94,7 @@ class App(BaseHTTPRequestHandler):
             n = 0
         voice = self.path == "/voice"
         mime = self.headers.get_content_type()
-        if not 0 < n <= (1_000_000 if voice else 12000 if self.path == "/speak" else 4096):
+        if not 0 < n <= (1_000_000 if voice else 24000 if self.path == "/ask" else 12000 if self.path == "/speak" else 4096):
             return self.reply(400, {"error": "Check your request length."})
         # Consume the bounded body before rejecting a request to avoid TCP resets on Windows.
         raw = self.rfile.read(n)
@@ -100,17 +102,20 @@ class App(BaseHTTPRequestHandler):
         host = self.headers.get("Host")
         if (host not in hosts or self.headers.get("Origin") != "http://" + host
                 or (mime not in TYPES if voice else self.headers.get("Content-Type") != "application/json")
-                or self.path not in ("/sample", "/plan", "/basket", "/voice", "/products", "/speak")):
+                or self.path not in ("/ask", "/sample", "/plan", "/basket", "/voice", "/products", "/speak")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
-        if self.path in ("/voice", "/plan", "/products", "/speak") and getattr(self.server, "preview", False):
+        if self.path in ("/ask", "/voice", "/plan", "/products", "/speak") and getattr(self.server, "preview", False):
             return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
         gate = product_slots if self.path == "/products" else busy
-        if not gate.acquire(False):
+        if not gate.acquire(timeout=.3 if self.path in ("/ask", "/speak") else 0):
             return self.reply(429, {"error": "A request is already running."})
         try:
             if voice:
                 return self.reply(200, {"transcript": transcribe(raw, mime)})
             body = json.loads(raw)
+            if self.path == "/ask":
+                from .ask import ask
+                return self.reply(200, ask(body))
             if self.path == "/speak":
                 if not isinstance(body, dict):
                     raise ValueError("Invalid speech request.")
@@ -121,7 +126,7 @@ class App(BaseHTTPRequestHandler):
                 qty = body.get("quantity")
                 if qty is not None and (not isinstance(qty, str) or len(qty)>60 or not qty.strip()):
                     raise ValueError("Use g, kg, ml, L, pieces or packs to compare this item.")
-                result = search(body.get("query"), body.get("pin"))
+                result = search(body.get("query"), body.get("pin"), cache_only=body.get("cacheOnly") is True)
                 terms = result.get("terms", body["query"])
                 stores = {store: dict(info, rows=[dict(row, matches=matches_name(terms, row["name"]))
                           for row in info.get("rows", [])]) for store, info in result["stores"].items()}

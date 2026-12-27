@@ -79,3 +79,18 @@ class LivePriceTests(unittest.TestCase):
     def test_compatible_piece_offer(self):
         result={'stores':{'blinkit':{'rows':[dict(name='Onions',pack='2 pcs',price=1200,available=True)]}}}
         self.assertEqual(offers_for('Onion','1',result)[0]['price'],1200)
+
+    def test_five_chocolates(self):
+        def row(title, pack, price):
+            return dict(name=title, pack=pack, price=price, available=True)
+        rows = [row('Sapphire Hazelfill Chocolate Gift Pack', '68 g', 10800),
+                row('Chocolate Gift Pack of 5', '68 g', 10800),
+                row('Chocolate Box', '5 pcs', 10800),
+                row('Chocolate Bar', '20 g', 2500),
+                row('Chocolate Pack of 6', '120 g', 9990),
+                row('Chocolate Bars', '5 x 20 g', 11000)]
+        result = {'stores': {'zepto': {'rows': rows}}}
+        for semantic in (True, False):
+            offers = offers_for('chocolate', '5 pieces', result, semantic=semantic)
+            self.assertEqual([(o['count'],o['totalPieces'],o['price']) for o in offers],
+                             [(1,5,11000),(5,5,12500)])

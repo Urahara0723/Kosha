@@ -27,3 +27,4 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 
 - [x] Verify the public [15-second story](https://urahara0723.github.io/Kosha/Kosha-Story.mp4) and submit Checkpoint 2.
 - [ ] Reuse the recordings until the product flow changes. Keep live model use and simulated prices clearly distinguished.
+- [ ] Compare Ask Kosha reviews with labelled shopping cases and measure actual usage.

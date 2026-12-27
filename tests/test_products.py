@@ -19,7 +19,7 @@ class ProductTests(unittest.TestCase):
             if params is None:
                 return dict(billing_model='per_record', price_from=False,
                             price_per_record=Decimal('0.0002'), parameters={'maxResults':{'limit':'results'}})
-            self.assertEqual(params['maxResults'],5)
+            self.assertEqual(params['maxResults'],3)
             return dict(status='completed',data=[])
         with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
                 patch.object(products,'CACHE',{}), patch.object(products,'api_key',return_value='test'), \
@@ -33,4 +33,61 @@ class ProductTests(unittest.TestCase):
             self.assertEqual(mock.call_count,6)
             db=sqlite3.connect(products.DB)
             self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0],300)
+            db.close()
+
+    def test_exhausted_ledger_preserves_cache_and_skips_network(self):
+        import time
+        with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
+                patch.object(products,'CACHE',{}), patch.object(products,'call') as network:
+            products.reserve(products.DB, products.LIMIT_PAISE)
+            products.CACHE[('rice','110065')] = (time.monotonic(), {'stores':{}})
+            self.assertTrue(products.search('Rice','110065')['cached'])
+            self.assertTrue(products.search('Olive Oil','110065')['budgetBlocked'])
+            self.assertNotIn(('olive oil','110065'),products.CACHE)
+            network.assert_not_called()
+
+    def test_restarts_and_edit_cache_miss_are_free(self):
+        import time
+        with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
+                patch.object(products,'CACHE',{}), patch.object(products,'call') as network:
+            products.DB.touch()
+            stores = {'zepto': {'rows': [{'name': 'Olive Oil', 'price': 1000}]}}
+            products.disk_cache(('olive oil', '110065'), {'stores': stores})
+            self.assertEqual(products.search('Olive Oil','110065')['stores'], stores)
+            products.CACHE.clear()
+            with patch.object(products.time, 'time', return_value=time.time()+601):
+                with self.assertRaisesRegex(ValueError, 'No recent prices'):
+                    products.search('Olive Oil','110065',cache_only=True)
+            network.assert_not_called()
+
+    def test_lowered_ceiling_preserves_existing_reservations(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
+                patch.object(products,'CACHE',{}), patch.object(products,'call') as network:
+            self.assertEqual(products.LIMIT_PAISE, 20000)
+            with patch('kosha.mindcase_budget.LIMIT_PAISE', 200000):
+                products.reserve(products.DB, 29600)
+            self.assertTrue(products.search('Milk','110065')['budgetBlocked'])
+            network.assert_not_called()
+            with self.assertRaises(PermissionError):
+                products.reserve(products.DB, 100)
+            db = sqlite3.connect(products.DB)
+            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0], 29600)
+            db.close()
+
+    def test_checkpoint_counts_later_attempts_and_preserves_originals(self):
+        from kosha.mindcase_budget import accounted
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'test.db'
+            db=sqlite3.connect(path)
+            db.execute('CREATE TABLE reservations(paise INTEGER)')
+            db.executemany('INSERT INTO reservations VALUES (?)', [(100,)]*296)
+            db.execute('CREATE TABLE billing_checkpoint(id INTEGER PRIMARY KEY,through_id INTEGER,reported_paise INTEGER)')
+            db.execute('INSERT INTO billing_checkpoint VALUES (1,200,2000)')
+            db.commit()
+            self.assertEqual(accounted(db),11600)
+            self.assertEqual(products.reserve(path,8400),0)
+            with self.assertRaises(PermissionError):
+                products.reserve(path,1)
+            self.assertEqual(accounted(db),20000)
+            self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],297)
             db.close()

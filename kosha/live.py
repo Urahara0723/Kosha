@@ -77,6 +77,8 @@ def offers_for(query, quantity, result, reasons=None, semantic=False):
     named = stocked = returned = False
     wanted = amount(quantity)
     offers = []
+    chocolate = bool(re.search(r"\b(chocolates?|dairy milk|kitkat|snickers)\b", query, re.I))
+    gift = r"\b(gifts?|assorted|hampers?|boxes|box|collections?|truffles?|bites|minis)\b"
     if not wanted:
         return offers
     for store, data in result["stores"].items():
@@ -92,9 +94,17 @@ def offers_for(query, quantity, result, reasons=None, semantic=False):
             pack = amount(row["pack"])
             if wanted[0] == "pack":
                 count = int(wanted[1])
-            elif wanted[0] == "count" and (not pack or pack[0] != "count"):
+            elif wanted[0] == "count":
+                if chocolate and not re.search(gift, query, re.I) and re.search(gift, name, re.I):
+                    continue
                 pieces = pieces_in_listing(name, row["pack"])
+                if pack and pack[0] == "count":
+                    if chocolate and not pieces and not re.fullmatch(r"\d+\s*[x\u00d7]\s*\d+\s*pcs?", row["pack"], re.I):
+                        continue
+                    pieces = int(pack[1])
                 if not pieces:
+                    continue
+                if chocolate and int(wanted[1]) % pieces:
                     continue
                 count = (int(wanted[1]) + pieces - 1) // pieces
             elif pack and wanted[0] == pack[0]:
@@ -106,6 +116,8 @@ def offers_for(query, quantity, result, reasons=None, semantic=False):
                                    price=row["price"]*count, rating=row.get("rating"),
                                    reviews=row.get("reviews"), minutes=row.get("minutes"),
                                    lexical=matches_name(query,name)))
+                if wanted[0] == "count":
+                    offers[-1].update(piecesPerPack=pieces, totalPieces=pieces*count)
     if not offers and reasons is not None:
         reasons["reason"] = ("No compatible pack size. Check the listings." if stocked else
                              "Stock unavailable or unconfirmed for matching listings." if named else

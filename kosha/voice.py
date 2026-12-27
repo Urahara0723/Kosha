@@ -33,9 +33,12 @@ def transcribe(audio, mime):
         raise ValueError("Try a shorter, clearer recording or type your list.")
     return text.strip()
 
+from .languages import SPOKEN
+
+
 def speak(text, language):
-    if not isinstance(text, str) or not 1 <= len(text.strip()) <= 2450 or language not in ("en-IN", "hi-IN"):
-        raise ValueError("Choose a short English or Hindi list.")
+    if not isinstance(text, str) or not 1 <= len(text.strip()) <= 2450 or not isinstance(language, str) or language not in SPOKEN:
+        raise ValueError("Choose a shorter reply or a supported read-aloud language.")
     body = json.dumps(dict(model="bulbul:v3", speaker="shubh", text=text,
                            language_code=language, output_audio_codec="wav")).encode()
     req = request.Request("https://api.sarvam.ai/text-to-speech", data=body,

@@ -101,11 +101,16 @@ def reconcile_eggs(text, intent):
     raise ValueError("Please confirm the number of six-egg packs.")
 
 
-def chat_json(text, prompt, timeout=20):
+def chat_json(text, prompt, timeout=20, *, model=MODEL, limit=None):
     payload = dict(model=MODEL, reasoning_effort="none", max_tokens=1600 if prompt.startswith(PROMPT) else 450,
                    response_format={"type": "json_object"},
                    messages=[{"role": "system", "content": prompt},
                              {"role": "user", "content": text}])
+    payload["model"] = model
+    if limit:
+        payload["max_tokens"] = limit
+    if model == "gemma4":
+        payload.pop("reasoning_effort")
     req = request.Request("https://api.sarvam.ai/v2/chat/completions",
                           data=json.dumps(payload).encode(),
                           headers={"api-subscription-key": key(), "Content-Type": "application/json"})
@@ -179,5 +184,10 @@ def quote(intent):
     baseline = sum(o["price"] for o in greedy) + sum(FEES[s] for s in {o["store"] for o in greedy})
     for selected, line in zip(result["basket"], lines):
         selected.update(count=line["count"], unit=line["unit"], locked=bool(line["brand"]))
-    return dict(**result, budget=budget*100, people=people, baseline=baseline,
+    totals = []
+    for store, fee in FEES.items():
+        picks = [next((o["price"] for o in line["offers"] if o["store"] == store and
+                       (not line["brand"] or line["brand"] == o["brand"])), None) for line in lines]
+        totals.append(dict(store=store, total=None if None in picks else sum(picks) + fee))
+    return dict(**result, totals=totals, budget=budget*100, people=people, baseline=baseline,
                 fees={s: FEES[s] for s in FEES if any(x["store"] == s for x in result["basket"])})
