@@ -9,6 +9,7 @@
 <link rel="preload" href="./fonts/instrumentsans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css">
 <script>const currentKosha=/*KOSHA_SERVER*/false;</script>
+<script>const askLanguages=/*ASK_LANGS*/{};</script>
 <script>const demoPrices={"products": {"milk": ["Milk", "1 L", ["Amul", 60], ["Amul", 68], ["Mother Dairy", 56]], "bread": ["Bread", "400 g", ["Britannia", 65], ["Britannia", 60], null], "eggs": ["Eggs", "6 pcs", ["Fresh", 54], ["Fresh", 48], ["Fresh", 49]], "paneer": ["Paneer", "200 g", ["Amul", 98], ["Mother Dairy", 92], ["Amul", 90]], "chips": ["Chips", "50 g", ["Lay's", 20], ["Lay's", 18], ["Lay's", 19]], "cola": ["Cola", "1 L", ["Coke", 65], ["Pepsi", 55], ["Coke", 62]], "atta": ["Atta", "1 kg", ["Aashirvaad", 62], ["Aashirvaad", 58], ["Fortune", 55]], "rice": ["Rice", "1 kg", ["India Gate", 110], ["Daawat", 99], ["India Gate", 105]]}, "fees": {"Blinkit": 2000, "Zepto": 2000, "Instamart": 2500}}, preview=true, sampleData=/*SAMPLE*/null, catalogue={"milk": ["Milk", "1 L"], "bread": ["Bread", "400 g"], "eggs": ["Eggs", "6 pcs"], "paneer": ["Paneer", "200 g"], "chips": ["Chips", "50 g"], "cola": ["Cola", "1 L"], "atta": ["Atta", "1 kg"], "rice": ["Rice", "1 kg"]};</script>
 <script defer src="./app.js"></script>
 <link rel="stylesheet" href="./market.css"><script src="./demo.js"></script></head>
@@ -33,6 +34,11 @@
 <main>
 <section id="welcome" hidden>
 <small>Explore with sample prices</small>
+<form id="locationForm" hidden>
+<label for="deliveryPin">Delivery PIN</label>
+<input id="deliveryPin" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required value="110065">
+<button type="submit">Apply</button></form>
+<div id="pinStatus" role="status"></div>
 <h1><span><span>Fill</span> <span>your</span> <span>basket.</span></span> <em><span>Keep</span> <span>the</span> <span>change.</span></em></h1>
 <p>Choose an example or build a grocery list to compare sample prices.</p>
 <div id="composer">
@@ -68,13 +74,22 @@
 <section id="result" hidden aria-live="polite" tabindex="-1">
 <div class="pair"><span class="kicker" id="source"></span><button id="closeResult" aria-label="Close basket"><svg><use href="#x"/></svg></button></div>
 <h2>Your basket</h2><div id="budget"></div>
-<div id="lines"></div><div class="pair total"><span id="sum"></span><span id="balance"></span></div>
-<div id="demoChart" aria-label="Single-store sample totals"></div><div id="delta"></div><small>Simulated prices and fees · No order placed</small>
+<section id="sampleAsk" aria-label="Ask Kosha">
+<h3>Ask Kosha</h3>
+<div id="sampleQuestions">
+<button type="button" data-topic="stores">Compare stores</button>
+<button type="button" data-topic="fees">Delivery fees</button>
+<button type="button" data-topic="savings">My savings</button>
+</div>
+<div id="sampleAnswer" role="status">Sample basket · Choose a question.</div>
+</section>
+<div id="demoChart" class="race"></div><div id="lines"></div><div class="pair total"><span id="sum"></span><span id="balance"></span></div>
+<div id="delta"></div><small>Simulated prices and fees · No order placed</small>
 </section>
 </section>
 <section class="stores" aria-label="Stores with sample prices">
 <span class="caption">Simulated prices</span>
-<div class="marks"><b>blink<span>it</span></b><b>zepto</b><b>instamart</b></div>
+<div class="marks"><b class="storeBadge blinkit">blink<span>it</span></b><b class="storeBadge zepto">zepto</b><b class="storeBadge instamart">instamart</b></div>
 <button data-open="guide" class="about">About the prices <span>ⓘ</span></button>
 </section>
 </main>
@@ -84,17 +99,20 @@
 <button id="editRequest">Edit request</button>
 </dialog>
 <dialog id="shopping" aria-labelledby="shoppingTitle">
-<div class="pair"><span class="kicker">Kosha &middot; New Delhi 110065</span><button data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
+<div id="basketView">
+<div class="pair"><span class="kicker">Kosha &middot; PIN <span id="basketPin"></span></span><button autofocus data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
 <h2 id="shoppingTitle"></h2>
 <p id="shoppingMeta"></p>
+<div id="pricePause" role="status" hidden><strong>Live prices paused</strong> &middot; Kosha has reached its &#8377;250 Mindcase reservation limit. Cached prices can still appear. You can edit your list or try Breakfast for sample prices.</div>
+
 <div id="preferenceResult"></div><p id="preferenceNote" role="status"></p>
-<div class="planGrid">
+<div id="serviceNote" role="status" hidden></div><div id="storeRace" class="race"></div><div class="planGrid">
 <aside class="insights">
 <div class="budgetBlock">
 <div id="budgetRing"><b id="ringValue"></b></div>
 <div><small id="totalLabel"></small><strong id="basketAmount"></strong><span id="budgetState"></span></div>
 </div>
-<details id="comparePanel"><summary>Compare stores</summary><div class="chartSwitch"><button id="byStore">By store</button><button id="byItem">By item</button></div>
+<details id="comparePanel"><summary>Basket options</summary><div class="chartSwitch"><button id="byStore">By store</button><button id="byItem">By item</button></div>
 <div id="costChart"></div>
 <small id="chartHint"></small></details>
 <div><button type="button" class="primary" id="calculate">Calculate live basket</button>
@@ -107,11 +125,29 @@
 <p id="shoppingNotes"></p>
 </section>
 </div>
+
 <div class="planFooter">
 
 <div><div class="pair actions"><button id="listen">Listen to list</button></div>
 <small id="speechStatus" role="status"></small></div>
 </div>
+</div>
+<div id="askDock">
+<span id="askTip">Want to swap an item or spend less? <b>Ask Kosha</b></span>
+<button type="button" id="openAsk" aria-label="Ask Kosha" aria-expanded="false" aria-controls="ask" title="Ask Kosha">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 11.5a8.6 8.6 0 0 1-8.9 8.4 10 10 0 0 1-3.9-.8L3 21l1.6-4.8A8.2 8.2 0 0 1 3 11.5a8.9 8.9 0 0 1 17.8 0Z"/><path d="M8 10v3m4-6v9m4-6v3"/></svg>
+</button></div>
+<section id="ask" hidden aria-label="Ask Kosha">
+<div class="pair askHeading"><h3>Ask Kosha</h3><button type="button" id="hideAsk" aria-label="Close Ask Kosha"><svg><use href="#x"/></svg></button></div>
+<div class="pair"><select id="askLanguage" aria-label="Reply language"><option value="auto">Auto · Match me</option></select><button id="askUndo" hidden>Undo edit</button></div>
+<div class="talkRow"><button type="button" id="talkKosha" aria-pressed="false"><span aria-hidden="true"></span><b>Talk to Kosha</b></button><small id="talkState" role="status">Voice &amp; text · Uses Sarvam credits</small></div>
+<div id="askLog" role="log" aria-live="polite"></div>
+<form id="askForm"><input dir="auto" id="askInput" aria-label="Ask about your basket" maxlength="400" placeholder="Ask about your list"><button>Send</button></form>
+<div id="askConfirm" hidden><strong>Update this basket?</strong><div id="askPreview"></div><button type="button" id="applyAsk">Apply changes</button> <button type="button" id="keepAsk">Keep current basket</button></div>
+<div id="askChoices"></div>
+<button type="button" id="playReply" hidden>Listen to reply</button> <small id="askStatus"></small>
+<details><summary>Session checks</summary><div id="askMetrics"></div></details>
+</section>
 </dialog>
 
 

@@ -56,7 +56,6 @@ textarea::placeholder{color:#627284}
 .stores{border-top:1px solid var(--rule);padding:26px 0 34px;gap:24px}
 .caption{color:#52677e;font-size:11px;letter-spacing:1.6px}
 .marks{gap:clamp(30px,5vw,85px);font:bold 29px/1 Arial,sans-serif;letter-spacing:-2px}
-.marks b:first-child{color:#222620}.marks span{color:#428d2b}.marks b:nth-child(2){color:#6924ae}.marks b:last-child{color:#df5416;font-style:italic;font-size:.9em}
 .about{font-weight:500;font-size:14px;color:var(--muted)}
 .about span{font-size:18px}
 #result,dialog{background:white;border:1px solid var(--rule);border-radius:24px;padding:30px;box-shadow:0 18px 58px #17365810}
@@ -178,3 +177,202 @@ input,.stepper{border:1px solid var(--rule);padding:6px;border-radius:10px;width
 #shopping #speechStatus{font-size:12px}
 @media(max-width:700px){#shopping .planGrid{grid-template-columns:minmax(0,1fr)}}
 .alternativeNote{padding:9px 11px;background:#fff5df;color:#784809;border-radius:10px;margin:4px 0 7px;font-size:13px;line-height:1.45}
+
+.race:not(:empty){margin:16px 0 22px;background:#fff;border:1px solid #dbe5f0;border-radius:18px;overflow:hidden;color:#192d46;font-variant-numeric:tabular-nums}
+.raceTitle{padding:15px 16px;background:linear-gradient(110deg,#075cc5,#1486e9);color:#fff;font:650 clamp(17px,2vw,21px)/1.25 var(--body);letter-spacing:-.025em}
+.race .leads{background:#e7f8ee;color:#096747}
+.raceNote{padding:10px 14px;color:#54667c;font-size:12px;line-height:1.45}
+#storeRace button{background:#edf5ff;color:#095ebc;border:none;border-radius:9px;padding:7px 10px;font:inherit;cursor:pointer}
+#storeRace button:hover,#storeRace button[aria-pressed=true]{background:#0968ca;color:white}
+@media(max-width:520px){
+ #storeRace button{padding:7px 5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .race .reveal{animation:storeIn .32s ease-out backwards}
+ .race .reveal:nth-child(2){animation-delay:.08s}
+ .race .reveal:nth-child(3){animation-delay:.16s}
+}
+@keyframes storeIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes winPop{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.09)}100%{opacity:1;transform:scale(1)}}
+
+#ask{border:1px solid #cee2fa;background:linear-gradient(145deg,#f0f7ff,#fbfdff);border-radius:20px;padding:18px;margin:20px 0;color:#173352}
+#ask h3{margin:0;font-size:21px}
+#askLog{max-height:265px;overflow:auto;scrollbar-width:thin}
+#askLog>div{white-space:pre-line;overflow-wrap:anywhere;width:fit-content;max-width:92%;margin:10px 0;padding:12px 15px;background:white;border:1px solid #deebfa;border-radius:5px 17px 17px;font:500 15px/1.5 var(--body)}
+#askLog .user{margin-left:auto;background:#116ccf;color:white;border-radius:17px 5px 17px 17px}
+#askChoices,#askForm{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap}
+#ask button{border:1px solid #c8dcf6;border-radius:22px;color:#16589d;background:white;padding:9px 13px;font:600 14px var(--body);cursor:pointer}
+#ask button:hover{background:#e3f0ff}
+#askForm{flex-wrap:nowrap;background:white;border:1px solid #bad6f3;border-radius:16px;padding:6px}
+#askForm input{min-width:0;flex:1;background:white;color:#173352;border:none;padding:6px;font:500 16px var(--body)}
+#askForm button{background:#096ccc;color:white;border-radius:12px;padding-inline:20px}
+#askForm button:hover{background:#1458a4}
+#ask small,#ask details{font:500 13px/1.5 var(--body);color:#526880}
+#ask details{margin-top:8px}
+#ask summary{cursor:pointer}
+@media(max-width:550px){#ask{padding:12px}#ask button{font-size:13px;padding:8px 10px}}
+#shopping #ask,#sampleAsk{margin:12px 0 16px;padding:13px 16px;border-radius:16px;background:#f1f7ff;border:1px solid #d5e6fb}
+#shopping #ask h3,#sampleAsk h3{margin:0;color:#125fb5;font:700 17px var(--body);letter-spacing:-.02em}
+#askForm,#askChoices,#sampleQuestions{margin:8px 0}
+#sampleQuestions,#askChoices{display:flex;gap:6px;flex-wrap:wrap}
+#sampleQuestions button,#askChoices button{border:1px solid #c8dcf6;border-radius:20px;color:#16589d;background:white;padding:7px 10px;font:600 13px var(--body);cursor:pointer}
+#sampleQuestions button:hover,#askChoices button:hover{background:#dfedff}
+#sampleAnswer{font:500 13px/1.45 var(--body);color:#415975}
+#ask details:not([open]){display:inline-block;margin:0 0 0 8px}
+#askLog:empty{display:none}
+#askLog{max-height:min(24vh,200px)}
+@media(max-width:600px){
+ #shopping #ask,#sampleAsk{padding:11px}
+ #askChoices{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ #askChoices button{flex:none}
+ #sampleQuestions button{padding:7px;font-size:12px}
+ #ask details:not([open]){margin:0;display:block}
+}
+#ask>.pair{flex-wrap:wrap;gap:6px}
+#askLanguage{width:auto;max-width:55%;border:1px solid #c4d9ee;background:white;color:#155ba5;font:600 14px var(--body);padding:6px;border-radius:10px}
+#ask #askMic{display:grid;place-items:center;padding:7px;width:38px;height:38px;align-self:center;background:#eaf4ff;color:#1266bf}
+#askMic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
+#ask #askMic[aria-pressed=true]{background:#be3547;color:white}
+#askVoiceStatus{font-size:13px;color:#16589d}
+#ask #playReply{margin-bottom:6px}
+#askLog>div{text-align:start}
+#pricePause{background:#fff6df;color:#704812;border-radius:12px;padding:12px 15px;margin:10px 0;font:500 14px/1.45 var(--body)}
+#ask .talkRow{display:flex;align-items:center;gap:10px;margin:10px 0}
+#ask #talkKosha{display:flex;align-items:center;gap:9px;background:#0966cc;color:white;padding:10px 15px;white-space:nowrap;border:none;box-shadow:0 3px 9px #195daa20}
+#talkKosha span{width:3px;height:16px;border-radius:4px;background:currentColor;box-shadow:-5px 0 0 -0.4px,5px 0 0 -0.4px}
+#ask #talkKosha[aria-pressed=true]{background:#163457}
+#ask #talkKosha:disabled{opacity:.6}
+#ask #askConfirm{padding:12px;border-radius:12px;background:white;border:1px solid #bdd7f7;font-size:14px}
+#askPreview{margin:6px 0 10px;overflow-wrap:anywhere}
+#ask #applyAsk{background:#1465c5;color:white}
+#ask #askConfirm[hidden],#ask #playReply[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){#talkKosha[aria-pressed=true] span{animation:talkPulse .7s alternate infinite ease-in-out}}
+@keyframes talkPulse{to{transform:scaleY(.42)}}
+#locationForm:not([hidden]){display:inline-flex;align-items:center;gap:9px;padding:5px 6px 5px 16px;border:1px solid #cbdff5;background:#fff;border-radius:28px;color:#173352;font:600 14px var(--body)}
+#locationForm input{width:82px;box-sizing:border-box;letter-spacing:.06em;color:#125fb5;padding:4px;border:0;border-left:1px solid #cbdff5;background:white;font:600 16px var(--body)}
+#locationForm button{border:0;color:white;background:#0966cc;font:600 14px var(--body);padding:8px 14px;border-radius:22px;cursor:pointer}
+#pinStatus:not(:empty){margin:6px auto;color:#173352;font:500 14px var(--body)}
+#serviceNote{background:#fff6df;border-radius:12px;padding:12px 15px;color:#704812;font:500 14px/1.4 var(--body)}
+#storeRace .storeDetails{margin-top:4px;font:500 13px/1.4 var(--body);white-space:normal;overflow-wrap:anywhere;max-width:320px}
+.storeDetails summary,.substitutes summary{color:#155eac;cursor:pointer}
+.storeDetails div,.substitutes div{margin:6px 0}
+.storeDetails .exact{color:#076745}
+.storeDetails .alternative,.substitutes{color:#834e0c}
+.storeDetails .unavailable{color:#953331}
+#shopping .substitutes{padding:9px 11px;border-radius:10px;background:#fff6e5;font-size:14px;line-height:1.5}
+#shopping .substitutes button{border:1px solid #b8d6f9;background:white;color:#105aaf;padding:6px 9px;border-radius:9px;font-weight:600;cursor:pointer}
+@media(max-width:550px){#storeRace .storeDetails{max-width:120px;font-size:12px}}
+
+/* Keep prices in view while the optional assistant is docked. */
+#shopping[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:min(1160px,96vw);max-width:96vw;max-height:95dvh;padding:0;overflow:hidden}
+#basketView{min-width:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,2.6vw,36px);padding-bottom:12px;scrollbar-width:thin}
+#askDock{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:8px 24px 16px}
+#askTip{font:500 14px/1.4 var(--body);color:#536783}
+#askTip b{color:#205fb7;white-space:nowrap}
+#openAsk{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;color:white;background:linear-gradient(140deg,#4286eb,#1955b4);box-shadow:0 4px 14px #144eac38}
+#openAsk:hover{background:#194da5}
+#openAsk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#shopping.chatOpen{width:min(1460px,96vw);grid-template-columns:minmax(0,1fr) clamp(350px,31vw,430px);grid-template-rows:minmax(0,1fr)}
+#shopping.chatOpen #askDock{display:none}
+#shopping #ask{margin:0;border:0;border-left:1px solid #d7e6f9;border-radius:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:0 20px 22px;scrollbar-width:thin}
+#ask .askHeading{position:sticky;top:0;z-index:2;background:#f1f7ff;padding:16px 0 12px}
+#shopping #ask h3{font-size:21px;color:#193451}
+#ask #hideAsk{display:grid;place-items:center;width:36px;height:36px;padding:0}
+#hideAsk svg{width:16px;height:16px}
+#ask #askForm input{text-align:left;width:0}
+#ask #askForm button:last-child{padding-inline:12px}
+#ask .talkRow{flex-wrap:wrap}
+#ask #askLog{max-height:32dvh}
+#ask #askChoices button{padding:7px 10px;font-size:13px}
+@media(max-width:1160px){#shopping.chatOpen .planGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){
+ #shopping.chatOpen{width:min(510px,96vw);grid-template-columns:minmax(0,1fr)}
+ #shopping.chatOpen #basketView{display:none}
+ #shopping #ask{padding-inline:14px}
+ #askDock{padding:10px 16px 14px}
+ #askTip{font-size:13px}
+}
+
+#shopping #basketPin{width:auto;height:auto;background:none}
+#shopping .kicker{gap:6px}
+#ask #askChoices{flex-wrap:wrap;overflow:visible}
+#askDock{border-top:1px solid #e5ecf5}
+/* Share the store wordmarks between the sample and live comparisons. */
+.marks{gap:clamp(6px,1.4vw,20px)}
+.storeBadge{display:inline-flex;align-items:center;justify-content:center;width:132px;height:48px;
+ border-radius:13px;font:800 28px/1 var(--body);letter-spacing:-1.7px;vertical-align:middle;
+ box-shadow:inset 0 0 0 1px #14283f0a,0 3px 6px #11253e0c}
+.storeBadge.blinkit{background:#ffdc23;color:#141514}
+.storeBadge.blinkit span{color:#146b2f}
+.storeBadge.zepto{background:linear-gradient(120deg,#6206b9,#8618df);color:white;letter-spacing:-1px;padding-bottom:4px}
+.storeBadge.instamart{background:#ec5012;color:white;font-size:22px;letter-spacing:-1.2px;font-style:italic}
+#storeRace .storeDetails{margin-top:7px}
+@media(max-width:760px){
+ .storeBadge{width:clamp(82px,28vw,115px);height:40px;border-radius:10px;font-size:22px;letter-spacing:-1px}
+ .storeBadge.instamart{font-size:clamp(15px,4.5vw,19px);letter-spacing:-.8px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .marks .storeBadge{width:108px;font-size:22px}
+ .marks .instamart{font-size:18px}
+}
+
+.deepSearch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font:500 13px/1.45 var(--body);color:#51667e}
+.deepSearch button{padding:6px 10px;border-radius:10px;background:#ebf4ff;color:#1359a7;font-size:13px}
+.deepSearch button:hover{background:#dcecff}
+.race{container-type:inline-size;text-align:left}
+.race .raceTitle{padding:19px 22px;background:linear-gradient(115deg,#174dae,#2878d8)}
+.raceWhy{font:500 15px/1.45 var(--body);letter-spacing:0;color:#f2f8ff;margin-top:5px}
+.storeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:#f7faff;align-items:stretch}
+.shopCard{display:flex;flex-direction:column;min-width:0;gap:12px;padding:18px;border-radius:16px;background:#fff;border:1px solid #dfe7f1;box-shadow:0 2px 5px #15437306;overflow-wrap:anywhere}
+.shopCard.leads{background:linear-gradient(#effcf5,#fff);border-color:#69c69a;color:#173650;box-shadow:0 3px 13px #0b955d10}
+.shopTop,.shopPrice,.shopMeter,.shopMetrics>div,.mixBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.shopStatus,.shopPrice span,.shopMeter,.shopMetrics,.shopArea,.shopMissing{font:500 13px/1.4 var(--body);color:#53687e}
+.shopStatus{font-weight:650}
+.leads .shopStatus{border-radius:20px;color:#05643f;background:#d3f6e4;padding:5px 10px}
+.leads .shopStatus:before{content:"\2605";margin-right:4px}
+.shopPrice strong{font:700 32px/1.15 var(--display);letter-spacing:-1px}
+.shopPrice{align-items:baseline}
+.shopMeter b,.shopMetrics b{color:#193551;font-weight:650}
+.matchRail{height:6px;border-radius:8px;overflow:hidden;background:#e7eef7;margin-top:-6px}
+.matchRail div{height:100%;background:#6298df;border-radius:inherit;transform-origin:left}
+.leads .matchRail div{background:#16a46f}
+.shopMetrics{display:grid;gap:6px;padding-top:10px;border-top:1px solid #dfebf1}
+.shopMissing{color:#854d0a;background:#fff6e6;border-radius:9px;padding:9px}
+#storeRace .storeDetails{max-width:none;margin:0}
+#storeRace .shopCard .basketChoice,#storeRace .mixBar .basketChoice{font-size:14px;font-weight:650;padding:11px 14px;justify-content:center}
+#storeRace .shopCard .basketChoice{width:100%;margin-top:auto}
+#storeRace .leads .basketChoice{background:#087952;color:white}
+#storeRace .leads .basketChoice:hover{background:#086143}
+.mixBar{margin:0 16px;padding:16px 18px;border-radius:14px;background:#ebf4ff;color:#234977;font:500 14px/1.55 var(--body);gap:12px}
+.mixBar strong{font:700 20px/1.4 var(--display);color:#124fa4}
+.mixBar>div{min-width:0;overflow-wrap:anywhere}
+.race .raceNote{padding:14px 20px;font-size:13px}
+#storeRace .raceNote details,#demoChart .raceNote details{margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+ .reveal .matchRail div{animation:fillScore .52s .12s ease-out backwards}
+ .shopCard.leads.reveal .shopStatus{animation:winPop .42s .25s ease-out backwards}
+}
+@keyframes fillScore{from{transform:scaleX(0)}}
+@container (max-width:920px){
+ .storeGrid{padding:10px;gap:8px}
+ .shopCard{padding:12px;gap:10px}
+ .shopTop .storeBadge{width:102px;font-size:22px;height:40px}
+ .shopTop .instamart{font-size:18px}
+ .shopPrice strong{font-size:27px}
+ .shopStatus{font-size:12px}
+}
+@container (max-width:720px){
+ .storeGrid{grid-template-columns:1fr}
+ .race .raceTitle{padding:15px}
+ .raceWhy{font-size:14px}
+ .mixBar{margin:0 10px;padding:14px}
+ .shopCard{gap:8px;padding:14px}
+ .shopCard .matchRail{margin-top:-3px}
+ .shopMetrics{gap:3px;padding-top:6px}
+ .shopPrice strong{font-size:26px}
+ .race .raceNote{padding:14px}
+}
+
+#storeRace .mixBar .basketChoice[aria-pressed=false]{background:white;border:1px solid #b8d4f6}
+#storeRace .mixBar .basketChoice[aria-pressed=false]:hover{background:#155db2;color:white}
+@container (max-width:720px){.storeGrid .shopCard.leads{order:-1}}

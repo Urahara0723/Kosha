@@ -27,23 +27,3 @@ function demoQuote({budget,items}){
   const left=budget*100-best.total;
   return {...best,totals,baseline,budget:budget*100,remaining:Math.max(0,left),shortfall:Math.max(0,-left),live:false};
 }
-
-function drawComparison(d){
-  const graph=document.getElementById('demoChart');
-  graph.replaceChildren();
-  const max=Math.max(1,...d.totals.map(o=>o.total||0));
-  for(const {store,total} of d.totals){
-    const line=document.createElement('div'),label=document.createElement('span');
-    const rail=document.createElement('div'),fill=document.createElement('div');
-    const value=document.createElement('strong');
-    label.textContent=store;
-    value.textContent=total===null?'Unavailable':money(total);
-    rail.className='rail';
-    fill.style.cssText='height:100%;background:'+(total===d.total?'#008463':'#147bdb')+';width:'+100*(total||0)/max+'%';
-    rail.append(fill);
-    rail.style.gridColumn='auto';
-    line.style.cssText='display:grid;align-items:center;gap:10px;grid-template-columns:78px 1fr auto;font-size:14px;margin:9px 0';
-    line.append(label,rail,value);
-    graph.append(line);
-  }
-}
