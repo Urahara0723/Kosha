@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kosha · Grocery planner</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="./fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/instrumentsans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=d4c764e6aeca">
 <script>const currentKosha=/*KOSHA_SERVER*/false;</script>
-<script>const askLanguages=/*ASK_LANGS*/{};</script>
+<script>const askLanguages={"names":{},"spoken":[]};</script>
 <script>const demoPrices={"products": {"milk": ["Milk", "1 L", ["Amul", 60], ["Amul", 68], ["Mother Dairy", 56]], "bread": ["Bread", "400 g", ["Britannia", 65], ["Britannia", 60], null], "eggs": ["Eggs", "6 pcs", ["Fresh", 54], ["Fresh", 48], ["Fresh", 49]], "paneer": ["Paneer", "200 g", ["Amul", 98], ["Mother Dairy", 92], ["Amul", 90]], "chips": ["Chips", "50 g", ["Lay's", 20], ["Lay's", 18], ["Lay's", 19]], "cola": ["Cola", "1 L", ["Coke", 65], ["Pepsi", 55], ["Coke", 62]], "atta": ["Atta", "1 kg", ["Aashirvaad", 62], ["Aashirvaad", 58], ["Fortune", 55]], "rice": ["Rice", "1 kg", ["India Gate", 110], ["Daawat", 99], ["India Gate", 105]]}, "fees": {"Blinkit": 2000, "Zepto": 2000, "Instamart": 2500}}, preview=true, sampleData=/*SAMPLE*/null, catalogue={"milk": ["Milk", "1 L"], "bread": ["Bread", "400 g"], "eggs": ["Eggs", "6 pcs"], "paneer": ["Paneer", "200 g"], "chips": ["Chips", "50 g"], "cola": ["Cola", "1 L"], "atta": ["Atta", "1 kg"], "rice": ["Rice", "1 kg"]};</script>
-<script defer src="./app.js"></script>
-<link rel="stylesheet" href="./market.css"><script src="./demo.js"></script></head>
+<script defer src="./app.js?v=89f5ebb42882"></script>
+<link rel="stylesheet" href="./market.css?v=7b6926b950b9"><script src="./demo.js?v=23aacdb727df"></script></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l1.5 13a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1L5 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></symbol>
@@ -40,7 +40,7 @@
 <button type="submit">Apply</button></form>
 <div id="pinStatus" role="status"></div>
 <h1><span><span>Fill</span> <span>your</span> <span>basket.</span></span> <em><span>Keep</span> <span>the</span> <span>change.</span></em></h1>
-<p>Choose an example or build a grocery list to compare sample prices.</p>
+<p>Pick a list, compare stores and try Ask Kosha.</p>
 <div id="composer">
 <div class="deck" role="group" aria-label="Example grocery lists">
 <button data-list="0"><svg viewBox="0 0 24 24"><path d="M4 19V10C0 6 4 3 8 3h8c4 0 8 3 4 7v9q0 2-2 2H6q-2 0-2-2Z M8 8h.1M12 7h.1M16 9h.1"/></svg>Breakfast</button>
@@ -105,7 +105,7 @@
 </dialog>
 <dialog id="shopping" aria-labelledby="shoppingTitle">
 <div id="basketView">
-<div class="pair"><span class="kicker">Kosha &middot; PIN <span id="basketPin"></span></span><button autofocus data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
+<div class="pair"><span class="kicker"><span id="basketPin"></span></span><button autofocus data-close aria-label="Close shopping plan"><svg><use href="#x"/></svg></button></div>
 <h2 id="shoppingTitle"></h2>
 <p id="shoppingMeta"></p>
 <div id="pricePause" role="status" hidden><strong>Live prices paused</strong> &middot; <span id="pauseReason">This server is out of date. Run Start-Kosha.cmd and use the new tab.</span></div>
@@ -121,7 +121,7 @@
 <div id="costChart"></div>
 <small id="chartHint"></small></details>
 <div><button type="button" class="primary" id="calculate">Calculate live basket</button>
-<small id="liveInfo"></small></div>
+<button type="button" class="primary" id="demoFees">Compare delivery fees</button><small id="liveInfo"></small></div>
 </aside>
 <section class="planList">
 <div class="pair"><h3>Your basket</h3><button id="copyList">Copy list</button></div>
@@ -172,7 +172,7 @@
 <dialog id="guide"><div class="pair"><div class="kicker">Kosha</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
 <h2>How it works</h2>
 <h3>1. Start with your list</h3><p>Try a free example or use Add items to build your own list.</p>
-<h3>2. Say it your way</h3><p>This demo runs locally with sample data. In the Python app, type in English, Hindi or Hinglish. Sarvam 105B reads the budget, packs and brands. Check the quantities before relying on the total.</p>
+<h3>2. Explore your basket</h3><p>Change preferences, compare matched items and use Ask Kosha for alternatives. Voice, photo scanning and live prices require the Python app.</p>
 <h3>3. Compare the whole basket</h3><p>The Python app adds live search and voice input. Examples and offline previews use sample data. Kosha never places orders.</p>
 <button class="primary" data-close>Got it</button></dialog>
 <dialog id="pantry"><div class="pair"><div class="kicker">Build a list</div><button data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>

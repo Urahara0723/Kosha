@@ -285,10 +285,10 @@ function liveBasket(plan,rows,signal,session){
         const cacheOnly=!expandStore&&automatic&&session.searched.has(term);
         session.searched.add(term);
         if(!cached)session.searches++;
-        const res=cached?null:await fetch('/products',{method:'POST',headers:{'Content-Type':'application/json'},
+        const res=browserDemo||cached?null:await fetch('/products',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({...item,query:item.name,pin:session.pin,rank:true,request,cacheOnly,expandStore,retryMissing,
             preferences:plan.constraints,budget:size===1?plan.budget:null}),signal});
-        const data=cached?structuredClone(hit.data):await res.json();
+        const data=browserDemo?demoOffers(item):cached?structuredClone(hit.data):await res.json();
         if(signal.aborted)return;
         if(res&&!res.ok)throw Error(data.error);
         if(automatic&&!cached&&!cacheOnly&&!expandStore&&!data.cached&&!data.budgetBlocked&&data.retryStores?.length){
@@ -531,8 +531,20 @@ function showShopping(plan,session={cache:new Map(),history:[],undo:[],searches:
   const list=plan.items.map(i=>i.name+', '+i.quantity).join('. ');
   const text='Your shopping list. '+list+'.';
   const controller=new AbortController();
-  setupBasketTools(list,controller.signal);
+  if(!browserDemo)setupBasketTools(list,controller.signal);
+  else{
+    $('basketPin').textContent='Sample prices and ratings';
+    $('basketTools').hidden=true;
+    $('askLanguage').hidden=true;
+    $('talkKosha').parentElement.hidden=true;
+    $('askMetrics').parentElement.hidden=true;
+    listen.parentElement.parentElement.hidden=true;
+    const fees=$('demoFees');
+    fees.hidden=!plan.items.length;
+    fees.onclick=()=>render(demoQuote(plan));
+  }
   liveBasket(plan,rows,controller.signal,session);
+  if(browserDemo)$('liveInfo').textContent='Sample prices and ratings. Subtotals exclude delivery.';
   let audio;
   const reset=()=>{listen.textContent='Listen in English'};
   reset();
@@ -842,7 +854,7 @@ async function run(){
   setBusy(true);
   if(attached)homeImage.lock(true);
   try{
-    if(browserDemo)return render(demoQuote(payload));
+    if(browserDemo)return showShopping(demoPlan(payload));
     if(attached){
       $('plan').textContent='Reading...';
       payload.photo=await homeImage.encode();
@@ -1035,6 +1047,7 @@ if(market){
     readPreference=preferenceControl($('preferenceHome'),{auto:true,mode:'auto'});
 
   }
+  if(browserDemo)readPreference=preferenceControl($('preferenceHome'),{auto:true,mode:'auto'});
   $('chat').append($('plan'));
   $('composer').append($('error'));
   $('receipt').append($('result'));
@@ -1048,6 +1061,7 @@ if(market){
   $('tryList').onclick=()=>choose(3);
   const badge=$('welcome').querySelector('small');
   badge.textContent='Interactive demo';
+  if(browserDemo)badge.textContent='Interactive demo / Sample prices';
   if(!preview){
     badge.style.display='none';
     $('locationForm').hidden=false;
@@ -1600,7 +1614,7 @@ function mountAsk(state){
   const language=$('askLanguage'),play=$('playReply');
   const picker=document.createElement('input');
   picker.type='file';picker.accept='image/jpeg,image/png';
-  const askImage=photoComposer($('askForm'),input,picker,$('askAttach'),signal);
+  const askImage=browserDemo?{has:()=>false,lock:()=>{}}:photoComposer($('askForm'),input,picker,$('askAttach'),signal);
   const names=askLanguages.names||{};
   const talk=$('talkKosha'),mic=$('askMic'),indicator=$('talkState'),confirm=$('askConfirm');
   let pending=null,turnTimer,replyVersion=0;
@@ -1683,6 +1697,7 @@ function mountAsk(state){
   language.onchange=()=>{if(s.talking)endTalk('Language changed. Tap to resume.');s.language=language.value;stopReply();hint()};
   function hint(){
     const code=language.value;
+    if(browserDemo){status.textContent='Offline demo. Try "add eggs", "remove bread" or "undo".';return}
     status.textContent=code==='auto'?'Reply in the language I use. AI and speech use Sarvam credits.':
       names[code]+(askLanguages.spoken.includes(code)?' · Text, microphone and read-aloud':' · Text and microphone only');
   }
@@ -1690,7 +1705,7 @@ function mountAsk(state){
     if(display)say(text);
     const version=++replyVersion;
     if(s.talking&&!askLanguages.spoken.includes(code))return endTalk('Text only for this language.');
-    if(!askLanguages.spoken.includes(code)||text.length>2450)return;
+    if(browserDemo||!askLanguages.spoken.includes(code)||text.length>2450)return;
     play.hidden=false;
     play.disabled=false;
     const title='Listen in '+names[code];
@@ -1921,7 +1936,7 @@ function mountAsk(state){
   $('applyAsk').onclick=()=>decide(true);
   $('keepAsk').onclick=()=>{decide(false);if(s.talking){stopReply();spokenResponse('I kept your current list.','en-IN',false)}};
   function propose(next,direct=false,question=""){
-    const lookups=new Set(next.items.map(i=>i.name.trim().toLowerCase())
+    const lookups=browserDemo?0:new Set(next.items.map(i=>i.name.trim().toLowerCase())
       .filter(name=>!s.searched.has(name))).size;
     if(describe(next)===describe(plan)){
       pending=null;confirm.hidden=true;
@@ -2162,6 +2177,7 @@ function mountAsk(state){
       }
       const swap=resolveSwap(command,base.items);
       if(swap){
+        if(browserDemo)return alternatives();
         if(swap.message){say(swap.message);return}
         const {old,item}=swap;
         const items=base.items.map(i=>i===old?item:i);
@@ -2180,6 +2196,11 @@ function mountAsk(state){
       const addition=resolveAddition(command,base);
       if(addition){
         if(addition.message){say(addition.message);return}
+        if(browserDemo){
+          const items=addition.plan.items.map(i=>i.id?i:demoAddition(i));
+          if(items.some(i=>!i))return say('Use whole sample packs of milk, bread, eggs, paneer, chips, cola, atta or rice.');
+          addition.plan.items=items;
+        }
         return propose(addition.plan,!pending);
       }
       if(!plan.items.length){say('Your list is empty. Try "add milk" or undo.');return}
@@ -2193,6 +2214,7 @@ function mountAsk(state){
       else return await askModel();
       async function askModel(){
         const review=!attached&&/^(review|check|validate|audit)( my)? basket[.?]?$/i.test(q);
+        if(browserDemo)return say(review?reviewSummary():'Try a suggested question, change the budget, or add or remove a sample product. Free-form AI runs in the local app.');
         const {goal,items,budget:limit,people,owned,constraints}=plan;
         const picks=items.map((_,i)=>{
           const o=selected.get(i);
