@@ -192,3 +192,59 @@ Single-name matching previously passed compound removals to the conversational m
 ## 030 — Restore live comparisons within INR 200
 
 All three pricing metadata endpoints confirmed USD 0.0002 per record. Reduced the limit from five to three listings per store (15 to 9 maximum rows per product, 40% less). Fewer variants may match. Retained all 296 original reservation rows. Recorded the user-reported INR 20 for the first 200 attempts and kept INR 96 in full reservations for the rest. INR 84 of reservation capacity remains, actual cumulative billing unknown. 72 Python tests and Node checks passed. Mock store calls passed the real ledger preflight. No paid search performed. Next reconcile later attempts against the provider dashboard.
+
+## 031 — Location-aware comparisons
+
+Replaced fixed Delhi 110065 with a saved delivery PIN. Compare each platform against its expanded Mindcase coverage directory. Prefer exact coverage, then nearest mapped PIN centre within 10 km. Label estimated locations and skip distant platforms. No additional paid fallback attempts. Checked live metadata for Delhi, Patna, Bengaluru and Roorkee. 75 Python tests, Node checks and desktop/mobile Chrome tests passed with mocked product responses. Directory contains 18,909 postal coordinates. Real delivery coverage and product availability remain unverified. No paid searches. Last accounted INR 116 of INR 200, actual cumulative charges unknown. Next verify a user-selected location in a normal shopping session.
+
+## 032 - Explain partial store matches
+
+A partial store total hid which items were missing. Added per-store exact, alternative and unavailable details. Generic cold drinks, chips and chocolate requests can match common product titles locally. Review substitutes before adding them. They never qualify for store wins. All 78 Python tests and Node checks passed. Mocked desktop and mobile checks confirmed a manual INR 48 substitute kept the INR 50 exact winner. No new paid calls. Last accounted INR 116 of INR 200, actual billing unknown. Next verify current availability in Roorkee during a normal search.
+
+## 033 - Apply conversational edits to the shared basket
+
+A repeated word and filler bypassed local removal. The model could claim success without returning a revised plan. Normalize spoken commands, resolve direct edits against the shared list, rebuild store comparisons, then acknowledge the change. Guard against text-only edit claims and keep confirmation for new searches. Support emptying, undoing and refilling a list.
+
+79 Python tests and Node checks passed. Simulated desktop and mobile Chrome sessions replayed the Parmesan transcript through the voice callback, resumed listening, removed the row across stores and handled the repeated request. Two initial product requests, zero extra for removal and one after approving chips. Real audio, live model responses and billing unverified. No paid calls. Last accounted INR 116 of INR 200, actual cumulative charges unknown. Next check a spoken edit with the real microphone.
+
+## 034 - Short names, confirmed swaps and generic cold drinks
+
+A unique cold drink previously required a full name and the mixed remove/add command failed. Resolve unique category references directly, confirm uncertain references and check the proposed replacement before committing. Keep quantities and exclude the old variant from the store rows. Keep unbranded soft drink requests generic and list recognized brands in the offer menu hint.
+
+81 Python tests and Node checks passed. Simulated desktop and mobile Chrome replays removed the drink without a search. One new product request after confirmation replaced Marie on desktop and preserved it when no mobile result was returned. Offline tests matched Coke, Pepsi and Sprite. Live stock and microphone transcription remain unverified. No new API spend. Last accounted INR 116 of INR 200, actual cumulative billing unknown. Next verify the offer menu during a normal live search.
+
+## 035 - Basket first, Ask Kosha in the corner
+
+Increased the results width cap from 820 to 1160 CSS pixels and moved the inline chat into a right panel with a bottom-right launcher. The hint disappears after first use per basket. Compact screens switch views. Closing chat retains history and cancels speech. Corrected the PIN alignment and wrapped shortcuts.
+
+Mocked Chrome checks at 1440 and 390 px passed without horizontal overflow, including Escape, reopening, edits and simulated microphone cancellation. Node checks passed. One suite run reported an error, then all 81 Python tests passed twice. No paid calls. Last accounted INR 116 of INR 200, actual cumulative billing unknown. Next check physical phone keyboard and microphone behaviour.
+
+## 036 - Store badges
+
+Replaced the small dots and plain store labels with branded wordmark badges using the existing text and fonts. The shared comparison uses 132 by 48 px badges on large screens and 40 px high badges on phones. Mocked Chrome checks showed all three marks without horizontal overflow at 1440 and 390 px. Node checks passed. These are styled labels, not official artwork. No paid calls. Last accounted INR 116 of INR 200, actual billing unknown. Next verify with live inventory during normal use.
+
+## 037 - Increase the Mindcase ceiling by INR 50
+
+Raised the project reservation ceiling from INR 200 to INR 250 at user request. Updated the pause message, documentation and boundary checks. Read-only verification found 380 existing rows, INR 200 accounted and INR 50 available. All 81 Python tests passed including refusal above the new cap. No paid requests. Actual billing unknown. Next reconcile against the provider statement.
+
+## 038 - Targeted extended search
+
+The initial three Blinkit listings missed the requested plain Country Delight protein milk. Added a user-triggered ten-result search per unmatched store, alternate terms, flavour checks, deduplication and a ten-minute cache. Preserve other stores when applying a deeper result. Cap the additional reservation at INR 1 per selected store, with no automatic paid retries.
+
+Offline replay kept the Zepto milk match. Simulated extension found Blinkit with one additional lookup and zero more after a cache reload. Desktop and mobile Chrome tests passed with mock listings, plus 83 Python tests and Node checks. No paid traffic during testing. Ledger shows INR 206 accounted, INR 44 available of INR 250, actual spend unknown. Next verify coverage in a normal live session. The provider may still omit a phone listing.
+
+## 039 - Store decision cards and Kosha Mix
+
+The comparison table left the price difference unexplained. Replaced it with responsive cards, animated scores relative to the best item scores, a local recommendation using the selected preference, and an actionable cheapest mix. Missing listings stay out of complete totals. Mix compares against the cheapest possible single-store combination before fees.
+
+Mocked Chrome at 390, 1024 and 1440 px verified Zepto at INR 471 for Balanced, Blinkit at INR 406 for Cheapest and a two-store mix at INR 365. No additional requests for switching choices. Sample export checked on desktop and mobile. All 83 Python tests and Node checks passed. No paid test calls. Ledger now shows INR 215 of 250 accounted, actual spend unknown. Next compare live checkout fees when available.
+
+## 040 - Balanced ranking based on whole-pack spending
+
+Previously each line had equal influence and missing ratings became 3.5. Compare whole-pack totals with ranking credits capped at 4% for unit savings scaled by quantity fit, 4% for review-adjusted ratings and 2% for preferred matches, based on each line minimum. Enforce the real budget. The simulated INR 406 vs 471 basket moved from Zepto to Blinkit, saving INR 65 before fees. INR 102 still beat INR 100 with strong review evidence. 84 Python tests, Node checks and simulated Chrome checks at three widths passed. No paid calls. Ledger INR 217 of 250 accounted, actual billing unknown. Thresholds are provisional. Next validate against shoppers choosing between real baskets.
+
+## 041 - Recalculate after price retries
+
+A cached miss could repeat and a manual selection could freeze automatic ranking for the whole list. Explicit missing-price retries now bypass cached misses for missing items. Both retry paths finish with the same recalculation. Preserve individual choices and recalculate the remaining basket, store scores, budget and Mix.
+
+Mocked desktop and mobile replay moved the winner from Zepto to Blinkit, selected total INR 110 to 80 and Mix INR 90 to 60. Only milk was retried. 84 Python tests and Node checks passed. No paid test calls. Ledger INR 217 of 250 accounted, actual billing unknown. Explicit retries may reserve INR 3 per missing product or INR 1 per extended store. Next verify with normal live use.

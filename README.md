@@ -21,11 +21,17 @@ These are simulated prices and fees. The public demo runs in your browser with e
 Try “I want pasta for two under ₹500. I already have garlic.”
 
 1. Type or speak. Saaras handles voice input. Sarvam 105B turns the request into a list with quantities and a budget. Kosha can ask a yes/no question for ambiguous products such as earbuds.
-2. Kosha searches the three stores through Mindcase for New Delhi 110065. It checks quantities, brands and pack sizes. Sarvam Prism helps assess uncertain matches.
+2. Kosha searches the three stores through Mindcase for your delivery PIN (default 110065). It checks quantities, brands and pack sizes. Sarvam Prism helps assess uncertain matches.
 3. Compare by store or item. Switch between **Balanced**, **Cheapest**, **Best Value** and **Best Quality** to rank existing offers without another store search. Review alternatives and missing prices before relying on a partial total.
 4. Copy the list or use Bulbul to hear it in English.
 
 Live totals exclude checkout fees. Listings are cached for ten minutes. Ratings can be missing and stock can change. Kosha never places orders.
+
+## Delivery PIN
+
+Enter a six-digit PIN above the live planner. The browser remembers the last selected PIN. Each platform uses the exact PIN when listed, otherwise the nearest mapped service PIN within 10 km. These distances are approximate, measured between postal centres. Nearby prices may appear in comparisons, so check delivery in the store app. Missing products do not trigger additional paid searches. Examples use simulated prices regardless of PIN.
+
+The local PIN index in `kosha/pins.csv` contains PIN, latitude and longitude. Coordinates are medians of [India Post GIS points from DataMeet, cleaned by Purushottam Mohanty](https://github.com/purushottammohanty/indiapost-gis), supplemented with [GeoNames India postal data](https://download.geonames.org/export/zip/IN.zip) for missing PINs. GeoNames data is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only approximate PIN coordinates are retained.
 
 ## Run locally
 
@@ -47,7 +53,9 @@ notepad .env
 
 On other platforms, activate a virtual environment, install the voice requirements and run `python -m kosha.web --open`. Use the printed URL if another app occupies the default port.
 
-**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹200 reservation ceiling. Reservations can exceed actual charges.
+**Balanced ranking.** Kosha compares actual whole-pack costs before checkout fees. For ranking only, each item can earn up to 4% of its cheapest price for unit savings, 4% for ratings backed by review counts and 2% for a preferred match. Excess quantity reduces the unit bonus when the requested amount is known. Missing evidence earns no bonus. Lower adjusted cost wins and the actual price determines budget eligibility. These are provisional product defaults. Expand How scores work for the formula.
+
+**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹250 reservation ceiling. An optional deeper search checks up to ten results at one unmatched store and reserves up to INR 1 extra. Results are cached for ten minutes. Reservations can exceed actual charges.
 
 ## Test and build
 

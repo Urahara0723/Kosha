@@ -51,7 +51,7 @@ class BudgetTests(unittest.TestCase):
     def test_limit(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "ledger.sqlite"
-            self.assertEqual(reserve(path, 19999), 1)
+            self.assertEqual(reserve(path, 24999), 1)
             self.assertEqual(reserve(path, 1), 0)
             with self.assertRaises(PermissionError):
                 reserve(path, 1)

@@ -15,13 +15,26 @@ class RecoveryTests(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
         self.origin = f"http://127.0.0.1:{self.server.server_port}"
 
-    def call(self, path, origin=None):
+    def call(self, path, origin=None, payload=None):
         conn = HTTPConnection(*self.server.server_address, timeout=3)
         self.addCleanup(conn.close)
-        conn.request("GET" if path == "/" else "POST", path, '{"text":"milk"}',
+        conn.request("GET" if path == "/" else "POST", path, json.dumps(payload or {'text':'milk'}),
                      {"Origin": origin or self.origin, "Content-Type": "application/json"})
         res = conn.getresponse()
         return res.status, res.read().decode()
+
+    @patch("kosha.web.search")
+    def test_swap_excludes_old_variant_before_ranking(self, search):
+        rows = [dict(name=n, price=2000, available=True, pack="100 g")
+                for n in ["Britannia MARIE Biscuit", "Good Day Biscuit"]]
+        search.return_value = dict(stores={"zepto": dict(rows=rows)})
+        status, body = self.call("/products", payload=dict(
+            query="Biscuit", quantity="1 pack", excludeVariant="Marie"))
+        self.assertEqual(status, 200)
+        self.assertEqual([o["name"] for o in json.loads(body)["offers"]], ["Good Day Biscuit"])
+        self.assertNotIn("MARIE", body)
+        self.assertEqual(len(rows), 2)
+        search.assert_called_once()
 
     @patch("kosha.web.extract", side_effect=RuntimeError("Cannot reach Sarvam."))
     def test_failure_does_not_block_sample(self, extract):
@@ -68,3 +81,48 @@ class RecoveryTests(unittest.TestCase):
         self.addCleanup(conn.close)
         conn.request("GET", "/.env")
         self.assertEqual(conn.getresponse().status, 404)
+
+    def test_targeted_milk_lookup(self):
+        from kosha import products
+        from decimal import Decimal
+        from pathlib import Path
+        import tempfile, sqlite3
+        query = "Country Delight High Protein Milk"
+        plain = "Country Delight High Protein Low Fat Cow Milk"
+        chocolate = "Country Delight 25 g High Protein Chocolate Milk"
+        def listing(name):
+            return dict(productName=name, price=45, inStock=True, packSize="450 ml")
+        def api(store, token, params=None):
+            if params is None:
+                return dict(billing_model="per_record", price_from=False,
+                            price_per_record=Decimal("0.0002"), parameters={"maxResults":{"limit":"results"},
+                            "pincode":{"options":[{"value":"110065","parent":"New Delhi"}]}})
+            calls.append((store, params["query"], params["maxResults"]))
+            if params["maxResults"] == 10:
+                return dict(status="completed",data=[listing(plain),listing(chocolate),listing(plain)])
+            return dict(status="completed",data=[listing(plain if store=="zepto" else chocolate)])
+        calls=[]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(products,"DB",Path(tmp)/"test.db"), \
+                patch.object(products,"_directories",{}),patch.object(products,"CACHE",{}), \
+                patch.object(products,"api_key",return_value="test"),patch.object(products,"call",side_effect=api), \
+                patch("kosha.ranking.decide",return_value=(set(range(10)),set(),"price")):
+            products.DB.touch()
+            body=dict(query=query,pin="110065",quantity="1 pack",rank=True)
+            def run():
+                status, raw = self.call("/products",payload=body)
+                self.assertEqual(status,200,raw)
+                return json.loads(raw)
+            first=run()
+            self.assertEqual(first["expandable"],["blinkit","instamart"])
+            self.assertEqual([o["store"] for o in first["offers"]],["zepto"])
+            self.assertEqual(first["alternatives"][0]["difference"],"Different milk variant")
+            body["expandStore"]="blinkit"
+            second=run()
+            self.assertEqual(calls[3:],[("blinkit","Country Delight Cow Milk",10)])
+            self.assertEqual(sorted(o["store"] for o in second["offers"]),["blinkit","zepto"])
+            products.CACHE.clear()
+            self.assertEqual(run()["expandable"],["instamart"])
+            self.assertEqual(len(calls),4)
+            db=sqlite3.connect(products.DB)
+            self.assertEqual(products.accounted(db),400)
+            db.close()

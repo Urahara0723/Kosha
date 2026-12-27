@@ -10,6 +10,7 @@ from decimal import Decimal
 from urllib.request import Request, build_opener
 
 from .intent import ROOT, NoRedirect
+from .locations import validate_pin, coverage, resolve
 from .mindcase_budget import reserve, LIMIT_PAISE, accounted
 from contextlib import closing
 
@@ -19,6 +20,7 @@ CACHE = {}
 _STORE_POOL = ThreadPoolExecutor(max_workers=6)
 _LOCKS = [Lock() for _ in range(128)]
 LIMIT = 3
+DEEP_LIMIT = 10
 STORE_RESERVE = 100
 
 
@@ -36,6 +38,8 @@ def api_key():
 def call(store, token, params=None):
     url = "https://api.mindcase.co/v1/data/" + store + "/products"
     body = None
+    if params is None:
+        url += "?expand=options"
     if params:
         url += "/run?wait=true"
         body = json.dumps({"params": params}).encode()
@@ -69,7 +73,7 @@ def listings(rows):
 
 def product_terms(query):
     """Remove request framing only from the lookup copy, preserving the product."""
-    original = " ".join(query.split())
+    original = re.sub(r"\bcountry dellight\b", "Country Delight", " ".join(query.split()), flags=re.I)
     value = original.rstrip(".!?\u0964")
     value = re.sub(r"^(?:(?:um+|uh+|please|mujhe|bhai|i want|i need|show me|find me|can you find|\u092e\u0941\u091d\u0947)[, ]+)+", "", value, flags=re.I)
     value = re.sub(r"(?:[, ]+(?:please|chahiye|dikhao|ka price|ki price|\u091a\u093e\u0939\u093f\u090f))+$", "", value, flags=re.I)
@@ -97,25 +101,42 @@ def disk_cache(cache_key, result=None):
         return None
 
 
-def search(query, pin, *, cache_only=False):
-    if not isinstance(query, str) or not 2 <= len(query.strip()) <= 90 or pin != "110065":
-        raise ValueError("Enter one product and use New Delhi 110065.")
+_directories = {}
+_directory_locks = {store: Lock() for store in STORES}
+
+
+def directory(store, token):
+    with _directory_locks[store]:
+        prior = _directories.get(store)
+        if prior and time.monotonic()-prior[0] < 600:
+            return prior[1:]
+        rate = call(store, token)
+        params = rate["parameters"]
+        cities = coverage(params)
+        _directories[store] = time.monotonic(), rate, cities
+        return rate, cities
+
+
+def search(query, pin, *, cache_only=False, refresh=False):
+    if not isinstance(query, str) or not 2 <= len(query.strip()) <= 90:
+        raise ValueError("Enter one product.")
+    validate_pin(pin)
     query = product_terms(query)
     if re.search(r"[\u0900-\u0dff]", query):
         raise ValueError("Enter an English product name. No store search was made.")
     cache_key = query.casefold(), pin
     with _LOCKS[hash(cache_key) % len(_LOCKS)]:
-        return _lookup(query, pin, cache_key, cache_only)
+        return _lookup(query, pin, cache_key, cache_only, refresh=refresh and not cache_only)
 
 
-def _lookup(query, pin, cache_key, cache_only):
-    if cache_key in CACHE:
+def _lookup(query, pin, cache_key, cache_only, stores=STORES, limit=LIMIT, refresh=False):
+    if not refresh and cache_key in CACHE:
         at, result = CACHE[cache_key]
         if time.monotonic() - at < 600:
             return dict(result, cached=True)
     if not DB.is_file():
         raise ValueError("Budget ledger unavailable. Search disabled.")
-    prior = disk_cache(cache_key)
+    prior = None if refresh else disk_cache(cache_key)
     if prior:
         age, stores = prior
         result = dict(terms=query, stores=stores, cached=True)
@@ -130,7 +151,7 @@ def _lookup(query, pin, cache_key, cache_only):
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reservations'").fetchone():
                 reserved = accounted(db)
                 if reserved + STORE_RESERVE > LIMIT_PAISE:
-                    return dict(terms=query, stores={store: {"error": "Budget limit reached"} for store in STORES},
+                    return dict(terms=query, stores={store: {"error": "Budget limit reached"} for store in stores},
                                 cached=False, budgetBlocked=True)
     except sqlite3.Error:
         raise ValueError("Budget ledger unavailable. Search disabled.") from None
@@ -138,22 +159,25 @@ def _lookup(query, pin, cache_key, cache_only):
 
     def fetch(store):
         try:
-            rate = call(store, token)
+            rate, cities = directory(store, token)
             if (rate.get("billing_model") != "per_record" or rate.get("price_from") is not False
                     or rate.get("price_per_record") != Decimal("0.0002")
                     or rate["parameters"]["maxResults"]["limit"] != "results"):
                 return {"error": "Pricing changed. Search paused."}
-            # Three rows at USD 0.0002 = USD 0.0006. Reserve a full rupee even on failure.
+            area = resolve(pin, cities)
+            if not area:
+                return {"unserved": True, "rows": []}
+            # At most ten rows at USD 0.0002 = USD 0.002. Reserve a full rupee even on failure.
             reserve(DB.as_uri() + "?mode=rw", STORE_RESERVE)
-            d = call(store, token, dict(query=query, city="New Delhi", pincode=pin, maxResults=LIMIT))
-            if d.get("status") != "completed" or len(d["data"]) > LIMIT:
+            d = call(store, token, dict(query=query, city=area["city"], pincode=area["pin"], maxResults=limit))
+            if d.get("status") != "completed" or len(d["data"]) > limit:
                 return {"error": "Store unavailable"}
-            return {"rows": listings(d["data"]), "usd": str(d.get("usd_charged","unknown"))}
+            return {"location": area, "rows": listings(d["data"]), "usd": str(d.get("usd_charged","unknown"))}
         except PermissionError:
             return {"error": "Budget limit reached"}
         except (ValueError, OSError, KeyError, AttributeError, TypeError, sqlite3.Error):
             return {"error": "No verified response"}
-    result = dict(terms=query, stores=dict(zip(STORES, _STORE_POOL.map(fetch, STORES))), cached=False)
+    result = dict(terms=query, stores=dict(zip(stores, _STORE_POOL.map(fetch, stores))), cached=False)
     if any(info.get("error") == "Budget limit reached" for info in result["stores"].values()):
         result["budgetBlocked"] = True
     if any("rows" in info for info in result["stores"].values()):
@@ -161,3 +185,35 @@ def _lookup(query, pin, cache_key, cache_only):
         if not result.get("budgetBlocked"):
             disk_cache(cache_key, result)
     return result
+
+
+def expanded_terms(query):
+    # Only broaden retrieval. Ranking still checks the original product and brand.
+    q = query.casefold()
+    if "country delight" in q and "protein" in q and "milk" in q and not re.search(
+            r"\b(chocolate|coffee|flavou?red|strawberry|vanilla)\b", q):
+        return "Country Delight Cow Milk"
+    return {"cold drink": "Soft drink", "soft drink": "Cold drink",
+            "chips": "Potato chips", "biscuit": "Biscuits", "chocolate": "Chocolate bar"}.get(q, query)
+
+
+def expand_store(query, pin, store, *, cached_only=False):
+    if store not in STORES:
+        raise ValueError("Choose a supported store.")
+    validate_pin(pin)
+    terms = expanded_terms(query)
+    key = ("deep", terms.casefold(), pin, store, DEEP_LIMIT)
+    with _LOCKS[hash(key) % len(_LOCKS)]:
+        if cached_only:
+            prior = disk_cache(key)
+            return dict(stores=prior[1], cached=True) if prior else None
+        return _lookup(terms, pin, key, False, (store,), DEEP_LIMIT)
+
+
+def merge_rows(new, old):
+    seen = set()
+    for row in new + old:
+        key = (row["name"].casefold(), row["pack"])
+        if key not in seen:
+            seen.add(key)
+            yield row

@@ -8,6 +8,10 @@ from kosha import products
 
 
 class ProductTests(unittest.TestCase):
+    def setUp(self):
+        products._directories.clear()
+        self.addCleanup(products._directories.clear)
+
     def test_stock(self):
         rows = [dict(productName='A', price=Decimal('19.5'), inStock=True, stockCount=0),
                 dict(productName='B', price=22, inStock=True), dict(productName='C', price=None)]
@@ -18,7 +22,7 @@ class ProductTests(unittest.TestCase):
         def fake(store, token, params=None):
             if params is None:
                 return dict(billing_model='per_record', price_from=False,
-                            price_per_record=Decimal('0.0002'), parameters={'maxResults':{'limit':'results'}})
+                            price_per_record=Decimal('0.0002'), parameters={'maxResults':{'limit':'results'},'pincode':{'options':[{'value':'110065','parent':'New Delhi'}]}})
             self.assertEqual(params['maxResults'],3)
             return dict(status='completed',data=[])
         with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
@@ -31,8 +35,12 @@ class ProductTests(unittest.TestCase):
             products.search('Rice','110065')
             self.assertTrue(products.search('rice','110065')['cached'])
             self.assertEqual(mock.call_count,6)
+            self.assertTrue(products.search('rice','110065',cache_only=True,refresh=True)['cached'])
+            self.assertEqual(mock.call_count,6)
+            self.assertFalse(products.search('rice','110065',refresh=True)['cached'])
+            self.assertEqual(mock.call_count,9)
             db=sqlite3.connect(products.DB)
-            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0],300)
+            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0],600)
             db.close()
 
     def test_exhausted_ledger_preserves_cache_and_skips_network(self):
@@ -63,7 +71,7 @@ class ProductTests(unittest.TestCase):
     def test_lowered_ceiling_preserves_existing_reservations(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
                 patch.object(products,'CACHE',{}), patch.object(products,'call') as network:
-            self.assertEqual(products.LIMIT_PAISE, 20000)
+            self.assertEqual(products.LIMIT_PAISE, 25000)
             with patch('kosha.mindcase_budget.LIMIT_PAISE', 200000):
                 products.reserve(products.DB, 29600)
             self.assertTrue(products.search('Milk','110065')['budgetBlocked'])
@@ -85,9 +93,16 @@ class ProductTests(unittest.TestCase):
             db.execute('INSERT INTO billing_checkpoint VALUES (1,200,2000)')
             db.commit()
             self.assertEqual(accounted(db),11600)
-            self.assertEqual(products.reserve(path,8400),0)
+            self.assertEqual(products.reserve(path,8400),5000)
+            self.assertEqual(products.reserve(path,5000),0)
             with self.assertRaises(PermissionError):
                 products.reserve(path,1)
-            self.assertEqual(accounted(db),20000)
-            self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],297)
+            self.assertEqual(accounted(db),25000)
+            self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],298)
             db.close()
+
+    def test_expanded_terms(self):
+        q=products.product_terms("country dellight high protein milk")
+        self.assertEqual(products.expanded_terms(q),"Country Delight Cow Milk")
+        self.assertEqual(products.expanded_terms(q+" chocolate"),q+" chocolate")
+        self.assertEqual(products.expanded_terms("Amul Gold Milk"),"Amul Gold Milk")

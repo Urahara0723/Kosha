@@ -2,7 +2,7 @@
 import sqlite3
 from contextlib import closing
 
-LIMIT_PAISE = 20_000
+LIMIT_PAISE = 25_000
 
 
 def accounted(db):

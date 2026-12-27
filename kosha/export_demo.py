@@ -19,7 +19,7 @@ def build(out):
     html = html.replace('href="/', 'href="./').replace('src="/', 'src="./')
     html = html.replace("Tell us what you need. We’ll compare prices across three stores.",
                         "Choose an example or build a grocery list to compare sample prices.")
-    html = html.replace('Live searches compare product prices automatically for New Delhi 110065. Checkout fees are excluded.', 'The Python app adds live search and voice input.')
+    html = html.replace('Live searches compare product prices for your PIN. Missing coverage uses the nearest listed PIN within 10 km. Nearby prices do not guarantee delivery. Checkout fees are excluded.', 'The Python app adds live search and voice input.')
     for name in ('style.css', 'market.css'):
         css = (src / name).read_text(encoding='utf8').replace("url('/", "url('./")
         (out / name).write_text(css, encoding='utf8')

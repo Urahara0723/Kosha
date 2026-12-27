@@ -29,7 +29,7 @@ function winners(mode,budget=0,groups=fixture){
 }
 assert.deepEqual(winners('price'),['blinkit']);
 assert.deepEqual(winners('value'),['zepto']);
-assert.deepEqual(winners('balanced'),['zepto']);
+assert.deepEqual(winners('balanced'),['blinkit']);
 assert.deepEqual(winners('quality'),['instamart']);
 assert.deepEqual(winners('quality',7500),['blinkit']);
 assert.deepEqual(winners('quality',4900),[]);
@@ -48,3 +48,61 @@ assert.match(resolveRemoval("Don't remove salt",curry).message,/unchanged/);
 assert.deepEqual(resolveRemoval('Can you remove olive oil from the list?', [{name:'Olive Oil'}]).names,['Olive Oil']);
 assert.equal(resolveRemoval('What if I remove oil?',curry),null);
 console.log('Multi-item removal checks passed');
+
+const pasta={items:[{name:'Parmesan Cheese'},{name:'Bread'}],owned:['Chips']};
+const parmesan=resolveRemoval('So can you please remove the parmesan parmesan cheese.',pasta.items);
+assert.deepEqual(parmesan.names,['Parmesan Cheese']);
+assert.match(resolveRemoval('uh, I wanted to like uh remove it from every else like Zepto, Instamart and Blinkit altogether. Because I have it.',pasta.items.slice(1),parmesan.names).message,/already removed/);
+assert.match(resolveRemoval('Remove Parmesan from Blinkit',pasta.items).message,/shared/);
+assert.match(resolveRemoval('Remove cheese',[...pasta.items,{name:'Cheddar Cheese'}]).message,/Which/);
+const expanded=resolveAddition(cleanCommand('So can you please add two packs of chips and milk to my basket?'),pasta).plan;
+assert.deepEqual(expanded.items.slice(2),[{name:'Chips',quantity:'2 packs'},{name:'Milk',quantity:'1 pack'}]);
+assert.deepEqual(expanded.owned,[]);
+assert.equal(pasta.items.length,2);
+assert.match(resolveAddition('add milk and bread',pasta).message,/already/);
+assert.equal(resolveAddition('add earbuds',pasta),null);
+assert.equal(resolveAddition('what if I add milk',pasta),null);
+console.log('Conversational basket checks passed');
+
+const snacks=['Coca-Cola cold drink','Marie biscuit','Rose flowers'].map(name=>({name,quantity:'2 packs'}));
+const direct=resolveRemoval('Please remove the cold drink from the list.',snacks);
+assert.deepEqual(direct.names,['Coca-Cola cold drink']);
+assert.equal(direct.confirm,false);
+assert.equal(resolveRemoval('Remove cold drink',[{name:'Soft drink'}]).confirm,false);
+assert.equal(resolveRemoval('Remove Maddy biscuit',snacks).confirm,true);
+assert.equal(confirmsItem('Yes, Coca-Cola Gold drink.',snacks,snacks.slice(1)),true);
+assert.equal(confirmsItem('Yes, but keep the drink',snacks,snacks.slice(1)),false);
+const change=resolveSwap(cleanCommand('I want you to remove Maddy biscuit and add some another biscuit.'),snacks);
+assert.deepEqual(change.item,{name:'Biscuit',quantity:'2 packs',excludeVariant:'Marie'});
+assert.match(resolveSwap('replace Maddy biscuit with another biscuit',[...snacks,{name:'Oreo biscuit'}]).message,/Which/);
+console.log('Category and replacement checks passed');
+
+const compare=chooseBasket(fixture,{mode:'balanced',brand:'',health:''},0,'',true);
+assert.equal(Math.max(...compare.map(x=>x.match)),100);
+assert.ok(compare.every(x=>x.match>0&&x.match<=100));
+assert.equal(compare[0].cheapest,5000);
+const partial=chooseBasket([{offers:[rows[0].offers[0]]},rows[1]],{mode:'price',brand:'',health:''},0,'',true);
+assert.equal(partial[0].match,null);
+assert.equal(partial[0].cheapest,Infinity);
+assert.equal(partial[0].picks.length,1);
+assert.equal(partial[1].cheapest,7500);
+assert.deepEqual(comparePicks([{rating:4.8,unit:'100 g',unitPrice:10}],[{rating:4,unit:'100 ml',unitPrice:20}],'balanced'),['higher ratings on 1 item']);
+assert.deepEqual(comparePicks([{rating:4.8}],[{}],'quality'),[]);
+console.log('Dashboard checks passed');
+
+const duel=(a,b)=>[{offers:[{store:'blinkit',price:10000,...a},{store:'zepto',price:10200,...b}]}];
+const strong=duel({rating:3.6,reviews:500},{rating:4.9,reviews:500});
+assert.deepEqual(winners('balanced',0,strong),['zepto']);
+assert.deepEqual(winners('balanced',10100,strong),['blinkit']);
+assert.deepEqual(winners('balanced',0,duel({rating:3.6,reviews:500},{rating:5,reviews:1})),['blinkit']);
+assert.deepEqual(winners('balanced',0,duel({},{rating:5,reviews:500})),['blinkit']);
+const pack={unit:'100 ml',unitPrice:100};
+assert.deepEqual(winners('balanced',0,duel(pack,{unit:'100 ml',unitPrice:65,requestedShare:.25})),['blinkit']);
+assert.deepEqual(winners('balanced',0,duel(pack,{unit:'100 ml',unitPrice:65,requestedShare:.72})),['zepto']);
+assert.deepEqual(winners('balanced',0,duel(pack,{unit:'100 g',unitPrice:65})),['blinkit']);
+assert.deepEqual(winners('balanced',0,duel({},{preferred:true})),['blinkit']);
+assert.deepEqual(winners('balanced',0,duel({price:40600,rating:2,reviews:500,...pack},
+  {price:47100,rating:5,reviews:500,preferred:true,unit:'100 ml',unitPrice:30})),['blinkit']);
+const spend=[...duel({price:30000},{price:34000}),...duel({price:1100},{price:500})];
+assert.deepEqual(winners('balanced',0,spend),['blinkit']);
+console.log('Balanced cost, review confidence, budget and pack checks passed');

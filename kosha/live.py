@@ -118,6 +118,9 @@ def offers_for(query, quantity, result, reasons=None, semantic=False):
                                    lexical=matches_name(query,name)))
                 if wanted[0] == "count":
                     offers[-1].update(piecesPerPack=pieces, totalPieces=pieces*count)
+                    offers[-1]["requestedShare"] = float(wanted[1] / (pieces * count))
+                elif wanted[0] in ("mass", "volume"):
+                    offers[-1]["requestedShare"] = float(wanted[1] / (pack[1] * count))
     if not offers and reasons is not None:
         reasons["reason"] = ("No compatible pack size. Check the listings." if stocked else
                              "Stock unavailable or unconfirmed for matching listings." if named else

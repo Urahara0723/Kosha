@@ -1,8 +1,8 @@
 """Run the private local demo with python -m kosha.web."""
 import json
-from .products import search
-from .ranking import rank
-from .live import offers_for, amount, matches_name, alternative_packs
+from .products import search, expand_store, STORES, merge_rows
+from .ranking import rank, store_matches
+from .live import offers_for, amount, matches_name
 from .voice import TYPES, transcribe, speak
 from .shopping import shopping_plan
 from .languages import LANGUAGES, SPOKEN
@@ -102,10 +102,18 @@ class App(BaseHTTPRequestHandler):
         host = self.headers.get("Host")
         if (host not in hosts or self.headers.get("Origin") != "http://" + host
                 or (mime not in TYPES if voice else self.headers.get("Content-Type") != "application/json")
-                or self.path not in ("/ask", "/sample", "/plan", "/basket", "/voice", "/products", "/speak")):
+                or self.path not in ("/location", "/sample", "/ask", "/plan", "/basket", "/voice", "/products", "/speak")):
             return self.reply(403, {"error": "Open Kosha from the local server."})
         if self.path in ("/ask", "/voice", "/plan", "/products", "/speak") and getattr(self.server, "preview", False):
             return self.reply(503, {"error": "Preview only. Run Start-Kosha.cmd to enable live requests."})
+        if self.path == "/location":
+            from .locations import validate_pin
+            try:
+                payload = json.loads(raw)
+                validate_pin(payload.get("pin") if isinstance(payload, dict) else None)
+            except ValueError:
+                return self.reply(400, {"error": "PIN not found. Check the six digits."})
+            return self.reply(200, {"pin": payload["pin"]})
         gate = product_slots if self.path == "/products" else busy
         if not gate.acquire(timeout=.3 if self.path in ("/ask", "/speak") else 0):
             return self.reply(429, {"error": "A request is already running."})
@@ -126,17 +134,61 @@ class App(BaseHTTPRequestHandler):
                 qty = body.get("quantity")
                 if qty is not None and (not isinstance(qty, str) or len(qty)>60 or not qty.strip()):
                     raise ValueError("Use g, kg, ml, L, pieces or packs to compare this item.")
-                result = search(body.get("query"), body.get("pin"), cache_only=body.get("cacheOnly") is True)
+                exclude = body.get("excludeVariant")
+                if exclude is not None and (not isinstance(exclude, str) or not 1 <= len(exclude) <= 90):
+                    raise ValueError("Check the replacement item.")
+                deep = body.get("expandStore")
+                if deep is not None and (deep not in STORES or not qty or not amount(qty)
+                                         or body.get("cacheOnly") or not body.get("rank")):
+                    raise ValueError("Choose a store and a valid quantity.")
+                refresh = body.get("retryMissing") is True and deep is None and not body.get("cacheOnly")
+                result = search(body.get("query"), body.get("pin"), refresh=refresh,
+                                cache_only=deep is not None or body.get("cacheOnly") is True)
                 terms = result.get("terms", body["query"])
-                stores = {store: dict(info, rows=[dict(row, matches=matches_name(terms, row["name"]))
-                          for row in info.get("rows", [])]) for store, info in result["stores"].items()}
+                def filtered(rows):
+                    return [dict(row, matches=matches_name(terms, row["name"])) for row in rows
+                            if not exclude or exclude.casefold() not in row["name"].casefold()]
+                stores, expanded = {}, []
+                for store, info in result["stores"].items():
+                    rows = info.get("rows", [])
+                    if body.get("rank") and info.get("location") and store in STORES:
+                        prior = expand_store(terms, body["pin"], store, cached_only=True)
+                        previous = prior["stores"][store] if prior else None
+                        if previous and previous.get("location") == info["location"]:
+                            rows = merge_rows(rows, previous["rows"]) if refresh else merge_rows(previous["rows"], rows)
+                            expanded.append(store)
+                    stores[store] = dict(info, rows=filtered(rows))
                 result = dict(result, stores=stores)
                 if qty is not None:
                     result["offers"] = rank(terms, qty, result, body) if body.get("rank") else offers_for(terms, qty, result, result)
-                    if not result["offers"]:
-                        result["alternatives"] = alternative_packs(terms, result, body.get("brand"))
-                        if not amount(qty):
-                            result["reason"] = "Cannot verify the requested quantity against store pack sizes."
+                    eligible = [k for k,v in stores.items() if k in STORES and k not in expanded and not v.get("error")
+                                and not v.get("unserved") and not any(o["store"] == k for o in result["offers"])]
+                    if deep in eligible:
+                        extra = expand_store(terms, body["pin"], deep)
+                        info = extra["stores"][deep]
+                        if info.get("error") or info.get("unserved"):
+                            raise ValueError(info.get("error") or "Store outside coverage.")
+                        if info.get("location") != stores[deep].get("location"):
+                            raise ValueError("Store location changed. Refresh your search.")
+                        stores[deep] = dict(info, rows=filtered(merge_rows(info["rows"], stores[deep]["rows"])))
+                        result["cached"] = extra.get("cached", False)
+                        result.pop("reason", None)
+                        # Re-evaluate only the chosen store. A larger AI candidate set
+                        # should never remove another store's verified match.
+                        subset = {"stores": {deep: stores[deep]}}
+                        added = rank(terms, qty, subset, body)
+                        result["offers"] = sorted(result["offers"] + added, key=lambda o: o["price"])
+                        if not result["offers"]:
+                            result["reason"] = subset.get("reason", "Not found in search results. Stock unknown.")
+                        if added and "ranker" in subset:
+                            result["ranker"] = subset["ranker"]
+                        expanded.append(deep)
+                    result["expanded"] = expanded
+                    store_matches(terms, qty, result, body)
+                    if body.get("rank") and amount(qty) and not result.get("budgetBlocked"):
+                        result["expandable"] = [k for k in eligible if k != deep]
+                    if not amount(qty):
+                        result["reason"] = "Cannot verify the requested quantity against store pack sizes."
                 return self.reply(200, result)
             if self.path == "/basket":
                 return self.reply(200, dict(quote(body), live=False, tokens=None))
@@ -146,7 +198,7 @@ class App(BaseHTTPRequestHandler):
             live = self.path == "/plan"
             intent, tokens = extract(text) if live else (DEMO, None)
             if live and isinstance(intent, dict) and ("goal" in intent or intent.get("question")):
-                return self.reply(200, dict(shopping_plan(intent), tokens=tokens))
+                return self.reply(200, dict(shopping_plan(intent, source=text), tokens=tokens))
             self.reply(200, dict(quote(intent), live=live, tokens=tokens))
         except ValueError as exc:
             self.reply(400, {"error": str(exc)})

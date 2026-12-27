@@ -1,4 +1,5 @@
 """Validate an open shopping plan before showing it or computing a sample quote."""
+import re
 from .intent import quote, CATALOG
 
 
@@ -14,7 +15,16 @@ def labels(values):
     return [label(v) for v in values]
 
 
-def shopping_plan(intent):
+DRINK = r"\b(?:cold|soft)[ -]+drinks?\b"
+DRINK_BRAND = r"\b(?:coca[ -]?cola|coke|pepsi|sprite|fanta|limca|mirinda|7[ -]?up|thums up|mountain dew|campa|cola)\b"
+
+
+def generic_drink_request(text):
+    return bool(re.search(DRINK, text, re.I) and not re.search(
+        DRINK_BRAND + r"|\b(?:diet|sugar|zero|regular|caffeine|light|free|orange|lemon|flavou?r|brand|avoid|except|without)\b", text, re.I))
+
+
+def shopping_plan(intent, source=""):
     if not isinstance(intent, dict):
         raise ValueError("Please describe your shopping request again.")
     if intent.get("question"):
@@ -40,6 +50,15 @@ def shopping_plan(intent):
         if not isinstance(item, dict):
             raise ValueError("Incomplete product. Please retry.")
         name = label(item.get("name"))
+        # A model-suggested brand must not narrow a generic shopping request.
+        if (not constraints and generic_drink_request(source)
+                and (re.search(DRINK_BRAND, name, re.I) or (item.get("brand") and re.search(DRINK, name, re.I)))
+                and not re.search(r"\b(?:cake|chips|candy|chocolate|biscuit|juice)\b", name, re.I)
+                and not any(re.search(r"\b"+re.escape(word)+r"\b", source, re.I)
+                            for word in re.findall(r"[a-z]{3,}", name.lower())
+                            if word not in {"cold", "soft", "drink", "drinks"})):
+            name = "Soft drink"
+            item = dict(item, brand=None)
         if name.casefold() in excluded:
             continue
         if name.casefold() in seen:
@@ -48,6 +67,8 @@ def shopping_plan(intent):
         row = dict(name=name, quantity=label(item.get("quantity"), 60))
         if item.get("brand"):
             row["brand"] = label(item["brand"])
+        if item.get("excludeVariant"):
+            row["excludeVariant"] = label(item["excludeVariant"])
         rows.append(row)
     if not rows:
         return {"question": "What else would you like to buy?"}

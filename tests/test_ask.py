@@ -84,3 +84,13 @@ class AskTests(unittest.TestCase):
         chat.return_value = (dict(items=[dict(name="Bread", quantity="1 pack")]), 12)
         reply = ask(dict(action="edit", plan=PLAN, message="replace milk with bread"))
         self.assertEqual(reply["shopping"]["budget"], 100)
+
+    @patch("kosha.ask.chat_json")
+    def test_no_prose_receipts(self, chat):
+        for message, answer in [("Please put milk in", "Added milk."),
+                                ("Remove milk please", "Done!"),
+                                ("Can you add bread?", "Absolutely.")]:
+            chat.return_value = (dict(answer=answer), 12)
+            reply = ask(dict(action="edit", plan=PLAN, message=message))
+            self.assertNotIn("answer", reply)
+            self.assertIn("Nothing changed", reply["question"])

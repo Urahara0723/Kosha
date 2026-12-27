@@ -62,7 +62,7 @@ milk 1 L, bread 400 g, eggs 6, paneer 200 g, chips 50 g, cola 1 L, atta 1 kg,
 rice 1 kg. For everything else leave id and packs null and retain actual quantity.
 Use quantities like 250 g, 1 kg, 500 ml, 2 L, 6 pieces or 1 pack. Avoid
 cups and spoons. For recipe estimates use grams for fresh vegetables, onion and garlic. Preserve explicit user counts and always include a unit. Use a pack if the exact ingredient weight is unknown.
-Keep brand null unless requested. Never force products into those eight IDs."""
+For generic cold drinks use "Soft drink" with no brand. Keep brand null unless requested. Never force products into those eight IDs."""
 
 
 def key():
