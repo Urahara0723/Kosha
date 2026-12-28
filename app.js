@@ -540,7 +540,7 @@ function showShopping(plan,session={cache:new Map(),history:[],undo:[],searches:
     $('askMetrics').parentElement.hidden=true;
     listen.parentElement.parentElement.hidden=true;
     const fees=$('demoFees');
-    fees.hidden=!plan.items.length;
+    fees.hidden=!plan.items.length||!plan.budget;
     fees.onclick=()=>render(demoQuote(plan));
   }
   liveBasket(plan,rows,controller.signal,session);
@@ -787,6 +787,7 @@ async function marketRequest(){
     return {text:text.slice(0,stated.start)+field+text.slice(stated.end)};
   }
   if(selected?.manual)return {...selected,budget:budget||null};
+  if(!budget&&browserDemo&&selected)return {...selected,budget:null};
   if(!budget)throw Error('Enter your budget in rupees.');
   if(selected)return {...selected,budget};
   const ids=text.toLowerCase().split(/,|\band\b/).map(name=>name.trim());
@@ -834,7 +835,9 @@ async function run(){
     if(!preview&&$('deliveryPin').value!==deliveryPin&&!(await applyLocation()))return;
     try{
       busy=true;
-      if(attached&&!$('query').value.trim()){
+      if(attached&&browserDemo){
+        payload={budget:Number($('limit').value)||messageBudget($('query').value)?.amount||null};
+      }else if(attached&&!$('query').value.trim()){
         payload={text:'Compare the groceries in the attached list.'+($('limit').value?' Budget INR '+$('limit').value+'.':'')};
       }else payload=await marketRequest();
       if(!payload){$('query').focus();return}
@@ -854,7 +857,20 @@ async function run(){
   setBusy(true);
   if(attached)homeImage.lock(true);
   try{
-    if(browserDemo)return showShopping(demoPlan(payload));
+    if(browserDemo){
+      if(attached){
+        $('plan').textContent='Reading...';
+        const result=await demoPhoto(homeImage.file(),$('query').value);
+        const plan=demoPlan({items:result.items,budget:payload.budget});
+        plan.constraints=[result.note];
+        homeImage.clear();
+        selected={items:result.items,budget:payload.budget};
+        $('limit').value=payload.budget||'';
+        mode();
+        return showShopping(plan);
+      }
+      return showShopping(demoPlan(payload));
+    }
     if(attached){
       $('plan').textContent='Reading...';
       payload.photo=await homeImage.encode();
@@ -1040,8 +1056,8 @@ if(market){
   document.querySelector('.hero').hidden=true;
   // Reuse the planner controls so both layouts share one basket and request flow.
   $('chat').insertBefore($('query'),$('limit').parentElement);
+  if(!preview||browserDemo)setupListTools();
   if(!preview){
-    setupListTools();
     installVoice();
     installVoice(true);
     readPreference=preferenceControl($('preferenceHome'),{auto:true,mode:'auto'});
@@ -1614,7 +1630,7 @@ function mountAsk(state){
   const language=$('askLanguage'),play=$('playReply');
   const picker=document.createElement('input');
   picker.type='file';picker.accept='image/jpeg,image/png';
-  const askImage=browserDemo?{has:()=>false,lock:()=>{}}:photoComposer($('askForm'),input,picker,$('askAttach'),signal);
+  const askImage=photoComposer($('askForm'),input,picker,$('askAttach'),signal);
   const names=askLanguages.names||{};
   const talk=$('talkKosha'),mic=$('askMic'),indicator=$('talkState'),confirm=$('askConfirm');
   let pending=null,turnTimer,replyVersion=0;
@@ -2214,6 +2230,15 @@ function mountAsk(state){
       else return await askModel();
       async function askModel(){
         const review=!attached&&/^(review|check|validate|audit)( my)? basket[.?]?$/i.test(q);
+        if(browserDemo&&attached){
+          state.busy(true);status.textContent='Reading the list on this device...';
+          const result=await demoPhoto(askImage.file(),message);
+          if(signal.aborted)return;
+          state.busy(false);choices.replaceChildren();askImage.clear();
+          const extra=result.items.filter(i=>!plan.items.some(old=>old.id===i.id)).map(demoItem);
+          if(!extra.length)return say('Those sample items are already in your basket. '+result.note);
+          return propose({...plan,items:[...plan.items,...extra]},false,result.note+' Add '+extra.map(i=>i.name+' '+i.quantity).join(', ')+'?');
+        }
         if(browserDemo)return say(review?reviewSummary():'Try a suggested question, change the budget, or add or remove a sample product. Free-form AI runs in the local app.');
         const {goal,items,budget:limit,people,owned,constraints}=plan;
         const picks=items.map((_,i)=>{
@@ -2439,8 +2464,8 @@ function photoComposer(form,input,picker,trigger,signal,menu){
     }
     if(home&&selected){input.value='';input.dispatchEvent(new Event('input'))}
     file=f;url=URL.createObjectURL(f);thumb.src=url;thumb.hidden=false;
-    note.textContent=(home?'Compare this list':'Photo attached')+' \u00b7 Sends to Sarvam on submit';
-    input.placeholder=home?'Add instructions, e.g. skip eggs':'Add items or ask a question';
+    note.textContent=browserDemo?'On-device scan. Printed English lists only. Sample items and pack sizes.':(home?'Compare this list':'Photo attached')+' \u00b7 Sends to Sarvam on submit';
+    input.placeholder=browserDemo?'Optional: skip eggs':home?'Add instructions, e.g. skip eggs':'Add items or ask a question';
     input.focus();
   }
   trigger.hidden=false;
@@ -2455,7 +2480,7 @@ function photoComposer(form,input,picker,trigger,signal,menu){
   form.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()},opts);
   form.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();attach([...e.dataTransfer.files])}},opts);
   signal?.addEventListener('abort',()=>{clear();card.remove()},{once:true});
-  return {clear,has:()=>!!file,lock(on){locked=on;remove.disabled=trigger.disabled=on},
+  return {clear,file:()=>file,has:()=>!!file,lock(on){locked=on;remove.disabled=trigger.disabled=on},
     encode:()=>new Promise((resolve,reject)=>{
       const reader=new FileReader(),mime=file.type;
       reader.onload=()=>resolve({mime,data:reader.result.split(',')[1]});

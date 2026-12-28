@@ -64,3 +64,55 @@ function demoAddition(item){
   const packs=/^packs?$/.test(requested)?+quantity[1]:requested===unit?+quantity[1]/Number(size):NaN;
   return Number.isInteger(packs)&&packs>=1&&packs<=100?demoItem({id,packs}):null;
 }
+
+async function demoPhoto(file,caption){
+  const budget=messageBudget(caption);
+  const instruction=(budget?caption.slice(0,budget.start)+caption.slice(budget.end):caption).trim();
+  const skip=instruction.match(/^(?:skip|exclude|without|remove)\s+(\w+)[.!]?$/i);
+  if(instruction&&(!skip||!Object.hasOwn(catalogue,skip[1].toLowerCase())))
+    throw Error('For the sample scan, send the photo alone or type "skip eggs".');
+  const base=new URL('./ocr/',document.baseURI).href;
+  let worker;
+  let text;
+  try{
+    if(!window.Tesseract)await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=base+'tesseract.min.js';script.onload=resolve;script.onerror=reject;
+      document.head.append(script);
+    });
+    worker=await Tesseract.createWorker('eng',1,{
+      workerPath:base+'worker.min.js',workerBlobURL:false,corePath:base+'tesseract-core-lstm.wasm.js',
+      langPath:base.slice(0,-1),cachePath:'kosha-english-v1'
+    });
+    text=(await worker.recognize(file)).data.text;
+  }catch{
+    throw Error('Could not read this photo locally. Try a clearer image or use Grocery list.');
+  }finally{if(worker)await worker.terminate()}
+  const items=[],missed=[];
+  for(const raw of text.split(/\n/)){
+    const line=raw.toLowerCase().replace(/^[\s*-]+/,'').trim();
+    if(!line)continue;
+    const id=Object.keys(catalogue).find(k=>new RegExp('\\b'+k+'\\b').test(line));
+    if(!id){missed.push(line);continue}
+    if(id===skip?.[1].toLowerCase())continue;
+    const [name,size,...brands]=demoPrices.products[id];
+    const brand=brands.find(b=>b&&line.includes(b[0].toLowerCase()))?.[0]||null;
+    const rest=line.replace(brand?.toLowerCase()||'','').replace(id,'').replace(/[:\-]/g,' ').trim();
+    const [n,u]=size.toLowerCase().split(' ');
+    const m=rest.match(/^(\d+(?:\.\d+)?)\s*(packs?|packets?|g|kg|l|litres?|ml|pcs?|pieces?|loaf|loaves)?$/);
+    let packs=1;
+    if(rest){
+      if(!m){missed.push(line);continue}
+      const unit=(m[2]||'').replace(/^litres?$/,'l').replace(/^(pc|pieces?)$/,'pcs');
+      if(unit===u||(!unit&&id==='eggs'))packs=+m[1]/Number(n);
+      else if(!unit||/^pack/.test(unit)||(id==='bread'&&/^loa/.test(unit)))packs=+m[1];
+      else if(unit==='ml'&&u==='l'||unit==='g'&&u==='kg')packs=+m[1]/1000/Number(n);
+      else if(unit==='kg'&&u==='g')packs=+m[1]*1000/Number(n);
+      else packs=0;
+    }
+    if(!Number.isInteger(packs)||packs<1||packs>100||items.some(i=>i.id===id)){missed.push(line);continue}
+    items.push({id,packs,brand});
+  }
+  if(!items.length)throw Error('No supported whole packs found. Try printed English lines like Milk 1 L, Bread 400 g or Eggs 6.');
+  return {items,note:'Photo sample. Check the detected items and quantities.'+(missed.length?' Skipped '+missed.length+' unrecognised or unsupported lines.':'')};
+}

@@ -1,0 +1,5 @@
+Browser-only sample text recognition, distributed with Kosha.
+Tesseract.js 6.0.1 (https://github.com/naptha/tesseract.js) Apache-2.0, see LICENSE.md and bundled notices.
+Tesseract.js-core 6.1.2 (https://github.com/naptha/tesseract.js-core), see LICENSE.
+English LSTM data, 4.0.0_best_int from @tesseract.js-data/eng 1.0.0 (https://github.com/naptha/tessdata).
+Tesseract English model https://github.com/tesseract-ocr/tessdata_fast, Apache-2.0.
