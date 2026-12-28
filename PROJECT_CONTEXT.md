@@ -1,6 +1,6 @@
 # Kosha
 
-Public sample target [GitHub Pages](https://urahara0723.github.io/Kosha/). Build with `python -m kosha.export_demo`. Public demo uses shared store cards, four preferences and local Ask actions. Compare delivery fees shows Breakfast at INR 145 including simulated fees. The split baseline costs INR 160.
+Public sample target [GitHub Pages](https://urahara0723.github.io/Kosha/). Build with `python -m kosha.export_demo`. Pages reads printed English sample lists on-device via + or paste. Public demo uses shared store cards, four preferences and local Ask actions. Compare delivery fees shows Breakfast at INR 145 including simulated fees. The split baseline costs INR 160.
 
 Run `python -m kosha.web --preview --open` for offline examples. Start-Kosha.cmd opens the local market app. Voice and free-form plans require Sarvam. Live Mindcase prices for the selected PIN exclude checkout fees. Preserve the shared ledger and follow AGENTS.md.
 

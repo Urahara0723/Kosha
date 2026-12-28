@@ -12,6 +12,8 @@ Choose **Breakfast**, then **Find prices**. Explore the store cards and Ask Kosh
 
 The comparison uses simulated prices and ratings. The delivery comparison optimises the full list again with sample fees. The public demo runs in your browser with eight sample products and needs no keys. The videos show the earlier hackathon checkpoint.
 
+On GitHub Pages, choose **+ → Add a photo**, paste or drop one JPG or PNG up to 4 MB, then select **Find prices**. Try a printed English list with one item per line, such as Milk 2 L, Bread 400 g and Eggs 6. Try “skip eggs” or add new items through Ask Kosha. Tesseract.js downloads its recognition files from the demo site on first use. Recognition runs on-device. The photo is never uploaded. Only supported whole sample packs are compared. Handwriting, other languages and free-form image instructions need the local Sarvam app.
+
 ![Breakfast basket and store totals](docs/Basket-Desktop.png)
 
 [Mobile planner](docs/Market-Mobile.png) · [Mobile comparison](docs/Basket-Mobile.png) · [Local app on desktop](docs/Kosha-Desktop.png) · [Local app on mobile](docs/Kosha-Mobile.png)

@@ -307,3 +307,9 @@ Simulated Muzaffarpur replay used ten initial store queries and two targeted ret
 Published HTML, JS and CSS matched branch 8c5a0c2, but that export still opened the old receipt. Feed sample offers into the real store comparison and local Ask Kosha actions. Keep the fee optimiser accessible separately. Block network connections through the static page policy and version CSS/JS URLs to avoid stale assets.
 
 Desktop and mobile local export checks opened three store cards, four preferences, the INR 145 fee comparison, replacements, adding eggs and reviewing the updated basket. Zero browser API requests. No paid calls. Last ledger INR 262 of 300, actual spend unknown. Voice, uploads, AI and live store data remain local. Next verify after publishing.
+
+## 052 - Restore photos in the public demo
+
+The deployed 870436c files matched GitHub but the preview flag skipped the attachment menu. Restored the home and Ask controls. Load bundled English OCR on demand and recognise supported sample packs locally. Static CSP still blocks page connections. The Python app retains the full Sarvam flow.
+
+Chrome desktop and mobile replay opened the menu, read a printed three-item image, skipped eggs, then added them from chat. No remote image transfers or paid calls. 101 Python tests and Node checks passed. Last Mindcase ledger INR 262 of 300, actual charges unknown. Sample OCR is limited to printed English and eight products. Next verify the published menu after push.
