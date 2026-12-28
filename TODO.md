@@ -32,3 +32,6 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 - [ ] Reuse the recordings until the product flow changes. Keep live model use and simulated prices clearly distinguished.
 - [ ] Compare Ask Kosha reviews with labelled shopping cases and measure actual usage.
 - [x] Report the active server ceiling instead of a hardcoded pause amount.
+
+## CI verification
+Check the next hosted Offline checks run for 101 passing tests after the dependency fix.

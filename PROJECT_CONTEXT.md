@@ -18,3 +18,5 @@ Ask Kosha uses current offers for replacements, savings and explanations. Exclus
 
 The + menu offers Add a photo and Grocery list. Paste or drop one grocery image into home or Ask Kosha. Home compares on submit, Ask proposes edits. Local photo scans, automatic microphone dictation and translation require updated requirements-voice.txt. Hosted agents need separate configuration. Studio is an opt-in CLI. See README.
 Check /kosha-health ceilingPaise and build to distinguish stale local servers from ledger exhaustion.
+
+Offline CI installs requirements-voice.txt and checks voice and SDK imports before running unittest.

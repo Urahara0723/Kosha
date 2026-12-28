@@ -313,3 +313,6 @@ Desktop and mobile local export checks opened three store cards, four preference
 The deployed 870436c files matched GitHub but the preview flag skipped the attachment menu. Restored the home and Ask controls. Load bundled English OCR on demand and recognise supported sample packs locally. Static CSP still blocks page connections. The Python app retains the full Sarvam flow.
 
 Chrome desktop and mobile replay opened the menu, read a printed three-item image, skipped eggs, then added them from chat. No remote image transfers or paid calls. 101 Python tests and Node checks passed. Last Mindcase ledger INR 262 of 300, actual charges unknown. Sample OCR is limited to printed English and eight products. Next verify the published menu after push.
+
+## 053 - Restore offline CI
+The runner started tests without dependencies. Reproducing that setup gave one missing websockets error and three SDK skips in 101 tests. Install requirements-voice.txt, check imports and update checkout and setup-python for the runtime warning. All 101 passed locally in a fresh environment and in a tracked-file export. No paid calls. Next verify the hosted Ubuntu run after pushing.
