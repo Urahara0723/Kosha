@@ -7,14 +7,40 @@
 <link rel="icon" href="data:,">
 <link rel="preload" href="./fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/instrumentsans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=d4c764e6aeca">
+<link rel="stylesheet" href="./style.css?v=fa7afff619ad">
 <script>const currentKosha=/*KOSHA_SERVER*/false;</script>
 <script>const askLanguages={"names":{},"spoken":[]};</script>
 <script>const demoPrices={"products": {"milk": ["Milk", "1 L", ["Amul", 60], ["Amul", 68], ["Mother Dairy", 56]], "bread": ["Bread", "400 g", ["Britannia", 65], ["Britannia", 60], null], "eggs": ["Eggs", "6 pcs", ["Fresh", 54], ["Fresh", 48], ["Fresh", 49]], "paneer": ["Paneer", "200 g", ["Amul", 98], ["Mother Dairy", 92], ["Amul", 90]], "chips": ["Chips", "50 g", ["Lay's", 20], ["Lay's", 18], ["Lay's", 19]], "cola": ["Cola", "1 L", ["Coke", 65], ["Pepsi", 55], ["Coke", 62]], "atta": ["Atta", "1 kg", ["Aashirvaad", 62], ["Aashirvaad", 58], ["Fortune", 55]], "rice": ["Rice", "1 kg", ["India Gate", 110], ["Daawat", 99], ["India Gate", 105]]}, "fees": {"Blinkit": 2000, "Zepto": 2000, "Instamart": 2500}}, preview=true, sampleData=/*SAMPLE*/null, catalogue={"milk": ["Milk", "1 L"], "bread": ["Bread", "400 g"], "eggs": ["Eggs", "6 pcs"], "paneer": ["Paneer", "200 g"], "chips": ["Chips", "50 g"], "cola": ["Cola", "1 L"], "atta": ["Atta", "1 kg"], "rice": ["Rice", "1 kg"]};</script>
-<script defer src="./app.js?v=684cb3c58fde"></script>
+<script defer src="./app.js?v=926be452a13e"></script>
 <link rel="stylesheet" href="./market.css?v=7b6926b950b9"><script src="./demo.js?v=bc72145d3c4f"></script></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="koshaHelper" viewBox="0 0 36 36">
+<g shape-rendering="crispEdges" stroke="none" fill="#10153c">
+<!-- Raised flipper and rounded body -->
+<path d="M9 10h18v3h2v8h2v-2h3v5h-2v2h-4v5h-2v2H10v-2H8V20H7v-7h2z"/>
+<path fill="#29305b" d="M29 22h3v2h-3zM9 14h3v6H9z"/>
+<path fill="#fff" d="M11 15h2v-2h4v1h2v2h2v-2h2v-1h3v2h1v6h-2v2h-1v2h2v5h-2v2H14v-2h-2v-6h2v-1h-3z"/>
+<path fill="#ddeafe" d="M14 24h7v1h-5v4h-2z"/>
+<path d="M14 17h1v-1h3v1h1v3h-5zM22 17h2v-1h2v2h-2v1h2v1h-4z"/>
+<path fill="white" d="M15 17h2v1h-2z"/>
+<path d="M18 21h6v2h-1v1h-4v-1h-1zM9 32h7v4H8v-3h1zM21 32h6v1h2v3h-8z"/>
+<path fill="#ff9715" d="M19 20h4v1h1v1h-6v-1h1zM9 34h2v-1h4v2H9zM22 33h4v1h2v1h-6z"/>
+<path fill="#ff5751" d="M20 23h2v1h-2z"/>
+<!-- Backwards cap -->
+<path d="M2 10h4V8h3V5h2V3h3V1h9v2h3v2h2v7H15v1H9v2H2z"/>
+<path fill="#0865ef" d="M3 11h4V9h3V6h2V4h3V2h7v2h3v2h2v4H14v2H8v1H3z"/>
+<path fill="#499eff" d="M12 6h2V4h4v1h-3v2h-3z"/>
+<path d="M17 10V7h2V6h6v4z"/><path fill="white" d="M19 8h5v2h-5z"/>
+<!-- Tote and carrot -->
+<path d="M2 25h4v-4h7v4h2v11H1v-7h1z"/>
+<path fill="#45b857" d="M1 19h2v2h1v-3h2v4H2z"/>
+<path fill="#ff9217" d="M2 22h4v4H4z"/>
+<path fill="#0865ef" d="M3 26h4v-4h5v4h2v9H2v-5h1z"/>
+<path d="M8 23h3v3H8z"/><path fill="#ffd341" d="M9 24h2v2H9z"/>
+<path fill="white" d="M4 28h2v1h6v1h-1v2H6v-2H5v-1H4zM6 33h1v1H6zM10 33h1v1h-1z"/>
+<path fill="#136cff" d="M30 14h2v3h-2zM33 16h2v2h-2z"/>
+</g></symbol>
 <symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l1.5 13a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1L5 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -80,7 +106,7 @@
 <div class="pair"><span class="kicker" id="source"></span><button id="closeResult" aria-label="Close basket"><svg><use href="#x"/></svg></button></div>
 <h2>Your basket</h2><div id="budget"></div>
 <section id="sampleAsk" aria-label="Ask Kosha">
-<h3>Ask Kosha</h3>
+<h3><svg class="helper" aria-hidden="true"><use href="#koshaHelper"/></svg>Ask Kosha</h3>
 <div id="sampleQuestions">
 <button type="button" data-topic="stores">Compare stores</button>
 <button type="button" data-topic="fees">Delivery fees</button>
@@ -138,18 +164,17 @@
 </div>
 </div>
 <div id="askDock">
-<span id="askTip">Want to swap an item or spend less? <b>Ask Kosha</b></span>
+<span id="askTip">Need a cheaper swap? <b>Ask Kosha</b></span>
 <button type="button" id="openAsk" aria-label="Ask Kosha" aria-expanded="false" aria-controls="ask" title="Ask Kosha">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 11.5a8.6 8.6 0 0 1-8.9 8.4 10 10 0 0 1-3.9-.8L3 21l1.6-4.8A8.2 8.2 0 0 1 3 11.5a8.9 8.9 0 0 1 17.8 0Z"/><path d="M8 10v3m4-6v9m4-6v3"/></svg>
+<svg class="helper" aria-hidden="true"><use href="#koshaHelper"/></svg>
 </button></div>
 <section id="ask" hidden aria-label="Ask Kosha">
-<div class="pair askHeading"><h3>Ask Kosha</h3><button type="button" id="hideAsk" aria-label="Close Ask Kosha"><svg><use href="#x"/></svg></button></div>
-<div class="pair"><select id="askLanguage" aria-label="Reply language"><option value="auto">Auto · Match me</option></select><button id="askUndo" hidden>Undo edit</button></div>
-<div class="talkRow"><button type="button" id="talkKosha" aria-pressed="false"><span aria-hidden="true"></span><b>Talk to Kosha</b></button><small id="talkState" role="status">Voice &amp; text · Uses Sarvam credits</small></div>
-<div id="askLog" role="log" aria-live="polite"></div>
-<form id="askForm"><button id="askAttach" type="button" aria-label="Attach grocery photo" hidden>+</button><input dir="auto" id="askInput" aria-label="Ask about your basket" maxlength="400" placeholder="Ask about your list"><button>Send</button></form>
-<div id="askConfirm" hidden><strong>Update this basket?</strong><div id="askPreview"></div><button type="button" id="applyAsk">Apply changes</button> <button type="button" id="keepAsk">Keep current basket</button></div>
-<div id="askChoices"></div>
+<div class="pair askHeading"><h3><svg class="helper" aria-hidden="true"><use href="#koshaHelper"/></svg>Ask Kosha</h3><button type="button" id="askSettings" aria-label="Chat settings and tools" aria-expanded="false" aria-controls="askOptions">•••</button><button type="button" id="hideAsk" aria-label="Close Ask Kosha"><svg><use href="#x"/></svg></button></div>
+<div id="askOptions" hidden>
+<div class="pair"><select id="askLanguage" aria-label="Reply language"><option value="auto">Auto · Match me</option></select></div>
+<button id="agentLaunch" hidden type="button">Open voice guide</button>
+<small id="agentHint" hidden>General guidance only. Use the chat mic for basket edits.</small>
+<div id="agentHost"></div>
 <details class="koshaTools" id="basketTools">
 <summary>Translate &amp; plan</summary>
 <p>Uses Sarvam credits. Only list names and quantities are sent for translation and planning.</p>
@@ -158,12 +183,18 @@
 <button id="romanList" type="button">Roman script</button>
 <button id="weekPlan" type="button" hidden>Plan three meals</button>
 <div id="basketToolResult" role="status" dir="auto"></div>
-<button id="agentLaunch" hidden type="button">Open hosted voice guide</button>
-<small id="agentHint" hidden>Separate Sarvam session. No access to your current basket.</small>
-<div id="agentHost"></div>
 </details>
-<button type="button" id="playReply" hidden>Listen to reply</button> <small id="askStatus"></small>
 <details><summary>Session checks</summary><div id="askMetrics"></div></details>
+</div>
+<button id="askUndo" hidden>Undo edit</button>
+<small id="talkState" role="status"></small>
+<div id="askLog" role="log" aria-live="polite"></div>
+<form id="askForm"><button id="askAttach" type="button" aria-label="Attach grocery photo" hidden>+</button><input dir="auto" id="askInput" aria-label="Ask about your basket" maxlength="400" placeholder="Ask or edit your list"><button type="button" id="talkKosha" aria-label="Start voice chat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg></button><button>Send</button></form>
+<div id="askConfirm" hidden><strong>Update this basket?</strong><div id="askPreview"></div><button type="button" id="applyAsk">Apply changes</button> <button type="button" id="keepAsk">Keep current basket</button></div>
+<div id="askChoices"></div>
+
+<button type="button" id="playReply" hidden>Listen to reply</button> <small id="askStatus"></small>
+
 </section>
 </dialog>
 
