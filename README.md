@@ -6,32 +6,41 @@
 
 [![Kosha sample shopping planner](docs/Market-Desktop.png)](https://urahara0723.github.io/Kosha/)
 
-## Can you get breakfast for ₹150?
+## Try a ₹150 breakfast
 
-Choose **Breakfast**, then **Find prices**. Explore the store cards and Ask Kosha, then select **Compare delivery fees** to see the cheapest combination with simulated delivery. Buying milk and bread wherever each is cheapest costs ₹160 after two delivery fees. Kosha finds a ₹145 basket with ₹5 left. The chart shows how the stores compare.
+Choose **Breakfast** and **Find prices**, then ask **Why this store?** In the sample basket, Blinkit covers the list for ₹125 and Zepto costs ₹128 before fees. The cheapest individual picks total ₹120 across stores. Select **Compare delivery fees** to see why splitting an order can cost more at checkout.
 
-The comparison uses simulated prices and ratings. The delivery comparison optimises the full list again with sample fees. The public demo runs in your browser with eight sample products and needs no keys. The videos show the earlier hackathon checkpoint.
+![Store comparison for the sample breakfast](docs/Basket-Desktop.png)
 
-On GitHub Pages, choose **+ → Add a photo**, paste or drop one JPG or PNG up to 4 MB, then select **Find prices**. Try a printed English list with one item per line, such as Milk 2 L, Bread 400 g and Eggs 6. Try “skip eggs” or add new items through Ask Kosha. Tesseract.js downloads its recognition files from the demo site on first use. Recognition runs on-device. The photo is never uploaded. Only supported whole sample packs are compared. Handwriting, other languages and free-form image instructions need the local Sarvam app.
+| Build a list | Compare stores | Ask about the result |
+| --- | --- | --- |
+| ![Mobile shopping list](docs/Market-Mobile.png) | ![Mobile store comparison](docs/Basket-Mobile.png) | ![Ask Kosha explains the price difference](docs/Ask-Mobile.png) |
 
-![Breakfast basket and store totals](docs/Basket-Desktop.png)
+[Desktop chat](docs/Ask-Desktop.png) · [Local planner on desktop](docs/Kosha-Desktop.png) · [Local planner on mobile](docs/Kosha-Mobile.png)
 
-[Mobile planner](docs/Market-Mobile.png) · [Mobile comparison](docs/Basket-Mobile.png) · [Local app on desktop](docs/Kosha-Desktop.png) · [Local app on mobile](docs/Kosha-Mobile.png)
+The screenshots above show the public sample flow. The videos are from an earlier hackathon checkpoint.
 
-## What the Python app adds
+## What runs where
 
-Try “I want pasta for two under ₹500. I already have garlic.”
+| Feature | [GitHub Pages](https://urahara0723.github.io/Kosha/) | Local Python app |
+| --- | --- | --- |
+| Shopping | Eight sample products with simulated prices and ratings | Custom products, brands, pack sizes and delivery PIN |
+| Image input | Printed English lists, processed on-device with Tesseract.js | Sarvam Document AI reads lists and receipts |
+| Ask Kosha | Local commands and sample alternatives | Text, voice, photos, contextual edits and meal planning |
+| Charges | No paid API calls or keys | Configured services can use credits |
 
-1. Type or speak. Dictate cleans shopping requests automatically. Saaras handles Ask Kosha follow-ups. Sarvam 105B turns the request into a list with quantities and a budget. Kosha can ask a yes/no question for ambiguous products such as earbuds.
-2. Kosha searches the three stores through Mindcase for your delivery PIN (default 110065). It checks quantities, brands and pack sizes. Sarvam Prism helps assess uncertain matches.
-3. Compare by store or item. Switch between **Balanced**, **Cheapest**, **Best Value** and **Best Quality** to rank existing offers without another store search. Review alternatives and missing prices before relying on a partial total.
-4. Copy the list or use Bulbul to hear it in English.
+On the demo, use **+ → Add a photo**, paste or drop a JPG or PNG up to 4 MB. Try a printed list with Milk 2 L, Bread 400 g and Eggs 6 on separate lines. Only supported sample packs can be compared.
 
-Live totals exclude checkout fees. Listings are cached for ten minutes. Ratings can be missing and stock can change. Kosha never places orders.
+## How a basket becomes a recommendation
+
+1. **Understand the request.** Try “Pasta for two under ₹500. I already have garlic.” Kosha separates ingredients, quantities, exclusions and budget. An amount next to one product can be an item price rather than a basket limit.
+2. **Find comparable listings.** Mindcase supplies store results. Kosha checks product names, variants, units and multipacks. It flags uncertain sizes and distinguishes incomplete results from confirmed matches.
+3. **Rank the options.** Balanced, Cheapest, Best Value and Best Quality change how offers are ranked. Only complete single-store baskets within budget can win. Kosha Mix combines offers across stores. Separate orders can incur extra fees.
+4. **Revise the basket.** A selected replacement or new search updates comparisons. Review substitutions before buying. Live totals exclude checkout fees and Kosha never places orders.
 
 ## Delivery PIN
 
-Enter a six-digit PIN above the live planner. The browser remembers the last selected PIN. Each platform uses the exact PIN when listed, otherwise the nearest mapped service PIN within 10 km. These distances are approximate, measured between postal centres. Nearby prices may appear in comparisons, so check delivery in the store app. Missing products do not trigger additional paid searches. Examples use simulated prices regardless of PIN.
+Enter a six-digit PIN above the live planner. The browser remembers the last selected PIN. Each platform uses the exact PIN when listed, otherwise the nearest mapped service PIN within 10 km. These distances are approximate, measured between postal centres. Nearby prices may appear in comparisons, so check delivery in the store app. Limited automatic retries can use additional credits. Examples use simulated prices regardless of PIN.
 
 The local PIN index in `kosha/pins.csv` contains PIN, latitude and longitude. Coordinates are medians of [India Post GIS points from DataMeet, cleaned by Purushottam Mohanty](https://github.com/purushottammohanty/indiapost-gis), supplemented with [GeoNames India postal data](https://download.geonames.org/export/zip/IN.zip) for missing PINs. GeoNames data is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only approximate PIN coordinates are retained.
 
@@ -57,11 +66,20 @@ On other platforms, activate a virtual environment, install the voice requiremen
 
 **Balanced ranking.** Kosha compares actual whole-pack costs before checkout fees. For ranking only, each item can earn up to 4% of its cheapest price for unit savings, 4% for ratings backed by review counts and 2% for a preferred match. Excess quantity reduces the unit bonus when the requested amount is known. Missing evidence earns no bonus. Lower adjusted cost wins and the actual price determines budget eligibility. These are provisional product defaults. Expand How scores work for the formula.
 
-### Ask Kosha
+## Ask Kosha
 
-Open Ask Kosha beside a priced basket. Try "Keep the eggs but change the chocolate", then "option 2" or use Replace. Ask "Why is this one more expensive?" or "Undo". A budget what-if previews the effect. "Make it cheaper" shows available savings before you apply them. Store explanations compare complete store baskets separately from your current picks. Checkout fees are excluded.
+Open the penguin in the basket. Type or use the microphone. The **•••** menu holds language, translation, the optional hosted voice guide and session checks.
 
-"Avoid Cadbury" filters assistant alternatives and savings suggestions in this session. "Clear exclusions" restores them. The main comparison still shows the market. These shortcuts work in English. Other languages use the existing conversational model. Review basket combines the selected subtotal with a Token Factory check. AI and spoken replies may use credits.
+| Try saying | What Kosha does |
+| --- | --- |
+| “Find alternatives for oil.” Then “Remove it.” | Uses the recent item to propose a removal. If the reference is unclear, asks which item. |
+| “I have oil and coriander leaves, remove them.” Then “No, just oil.” | Revises the pending removal before you confirm. |
+| “Make it cheaper.” | Compares the current offers and shows savings you can apply. |
+| “Plan two breakfasts with my basket.” | Sends the task and basket context to the configured Managed Agent for suggestions. |
+| “Review basket.” | Checks picks and quantities with a separate model. |
+| “Undo.” | Restores a previous basket in the current session. |
+
+Simple commands run locally. For more complex edits, the model can propose changes to individual rows. Kosha validates those operations together, previews changes and keeps unrelated rows. An explicit full replan can still replace the list. Check ambiguous quantities, especially when switching between pieces and weight.
 
 With Playwright and Chrome installed, run python -m tests.ask_browser to replay simulated offers and review responses locally.
 
@@ -73,23 +91,30 @@ Kosha recognises regional produce names including aloo, pyaaz, tamatar, nimbu an
 
 In the local market, open Grocery list, type a product or brand, choose an amount and unit, then press Enter to add another row. Budget is optional. Use list replaces the search field. Find prices starts comparison. Up to 15 items and 400 characters. The offline demo uses sample packs only.
 
-### Sarvam shopping tools
+## What each integration does
 
-The local app uses Saaras for speech, 105B for planning, Prism for uncertain matches, Token Factory for basket review and Bulbul for spoken replies. Install the updated requirements above and restart with Start-Kosha.cmd --fresh. These optional actions can use Sarvam credits. GitHub Pages stays on sample data.
-
-| Where | What you can do |
+| Service | Role in Kosha |
 | --- | --- |
-| Shopping microphone | Dictate requests Roman script for all languages. If cleanup looks unreliable, the original transcript may appear. Speak, pause and review the cleaned text before searching. |
-| Photos | Paste, drop or attach one JPG or PNG up to 4 MB in search or Ask Kosha. Type an optional instruction and send. Hide personal information first. Document AI reads the image and 105B interprets the extracted text with your message. |
+| Sarvam 105B | Turns shopping requests and extracted text into plans, handles conversational questions and proposes edits. |
+| Sarvam Prism | Helps assess uncertain product matches. Pack calculations stay in code. |
+| Token Factory | Runs Gemma 4 for an independent basket review. |
+| Saaras and Dictate | Transcribe speech and clean up dictated requests. Review the text for misheard brands. |
+| Bulbul | Reads basket summaries and conversational replies aloud. |
+| Mayura / Sarvam Translate | Translates the list and supports Roman script for selected languages. |
+| Document AI | Reads text from a pasted, dropped or attached list or receipt. |
+| Cowork via Managed Agents | Suggests meals and missing ingredients from the current list. |
+| Voice Agents | Provides a separate spoken shopping guide. It cannot see or edit the current basket. Use the main chat microphone for edits. |
+| Content Studio | Optional command-line dubbing for demo recordings. |
+| Mindcase | Returns product listings for Blinkit, Zepto and Instamart. |
 
 On the home screen, sending a photo starts a price comparison and can use Mindcase credits. In Ask Kosha, a photo alone proposes adding groceries. Ask a question or specify changes such as "Add only the fruit". Confirm basket edits before new searches. Removing a thumbnail before sending makes no upload. Use a readable list or receipt. Unlabelled objects are outside this text-based workflow.
 
-| Ask Kosha > Translate & plan | Translate the English basket using Mayura or Sarvam Translate. Romanisation is available for selected languages. The original choices and prices stay intact. |
+### Optional agent setup
 
 **Hosted features** remain hidden until configured in your private .env file. These integrations need a live account check.
 
-- For Cowork, connect a compatible deployed Managed Agent using KOSHA_COWORK_AGENT_ID. Give it no external tools. Instruct it to suggest three meals using the supplied groceries, separate missing ingredients and never place orders. Only the meal planning button sends the list to this agent.
-- For Voice Agents, deploy a shopping guide that explains comparisons without claiming it can change the basket. Copy the public widget fields listed in .env.example and restrict the widget to your app origin. These fields are visible to the browser. Never enter a private key. The separate voice guide loads on demand. Use Talk to Kosha for basket edits.
+- In Ask Kosha, type or say "Cowork, compare stores" or "Cowork, make it cheaper" to use existing offers locally. Confirm savings before switching. For custom tasks, run `python -m kosha.setup_cowork` once to create and deploy a Sarvam Managed Agent and save its ID in .env, or set KOSHA_COWORK_AGENT_ID to an existing shopping agent without external tools. Restart Kosha. "Cowork, plan two breakfasts" and the meal button send basket data to Sarvam and can use credits. Each custom task starts a separate session and returns advice only.
+- For Voice Agents, deploy a shopping guide that explains comparisons without claiming it can change the basket. Set the three widget IDs and the separate private KOSHA_VOICE_SERVER_KEY in .env. Only the local backend uses the key to request a signed call URL. The public demo cannot issue sessions. The separate voice guide loads on demand. Use the main chat microphone for basket edits.
 
 **Content Studio** is a creator tool. Use your own single-speaker English recording and a preset voice. Replace PRESET_ID and JOB_ID below. The first command submits a paid job with cloning disabled. The second saves available exports under .local/studio. Check the dashboard before retrying an interrupted upload.
 
@@ -98,15 +123,33 @@ On the home screen, sending a photo starts a price comparison and can use Mindca
 .\.venv\Scripts\python.exe -m kosha.studio --collect JOB_ID
 ~~~
 
-**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹300 reservation ceiling. After the initial three listings per store, Kosha can retry up to two missed products per basket session, one supported store per product and up to ten listings per retry. This reserves up to INR 2 extra per session. Manual deeper searches reserve up to INR 1 each. Cached searches and unsupported locations are skipped for automatic retries. Partial subtotals exclude missing items and cannot win. Results are cached for ten minutes. Reservations can exceed actual charges.
+**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹450 reservation ceiling. After the initial three listings per store, Kosha can retry up to two missed products per basket session, one supported store per product and up to ten listings per retry. This reserves up to INR 2 extra per session. Manual deeper searches reserve up to INR 1 each. Cached searches and unsupported locations are skipped for automatic retries. Partial subtotals exclude missing items and cannot win. Results are cached for ten minutes. Reservations can exceed actual charges.
 
-## Test and build
+## Code map
+
+| Path | Responsibility |
+| --- | --- |
+| [web](web/) | Search, list builder, store comparison, voice controls and conversation state |
+| [kosha/web.py](kosha/web.py) | Local HTTP routes and session access controls |
+| [kosha/ask.py](kosha/ask.py) and [kosha/brands.py](kosha/brands.py) | Edit validation, brand preferences and exclusions |
+| [kosha/products.py](kosha/products.py) and [kosha/live.py](kosha/live.py) | Store queries, caching, product matching and quantity arithmetic |
+| [kosha/ranking.py](kosha/ranking.py) | Offer scoring and selection |
+| [kosha/sarvam_tools.py](kosha/sarvam_tools.py) | Document, translation and agent integrations |
+| [evaluation](evaluation/) and [tests](tests/) | Offline queries, fixtures and regression tests |
+| [Iteration notes](docs/iterations.md) | Changes, experiments and known limitations |
+
+## Reproduce the checks
+
+The latest offline run had 123 passing Python tests. All 150 development queries passed their assigned checks. The separate 200-query set passed 198 checks at the query level after tuning. These are component results on known fixtures. They do not measure end-to-end speech, availability or model accuracy. See the [evaluation guide](evaluation/README.md) for scope and failure analysis.
 
 From an activated environment with Node.js available, run
 
 ~~~sh
 python -m unittest discover -s tests -v
 node tests/preferences.cjs
+node tests/shopping_language.cjs
+python -m evaluation.run --open
+python -m evaluation.blind
 python -m kosha.export_demo
 ~~~
 

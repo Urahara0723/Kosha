@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kosha · Evaluation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fd;color:#132948;font:15px/1.55 system-ui}main{max-width:1120px;margin:auto;padding:34px 5%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:800;color:#225fb8;letter-spacing:.14em;font-size:13px}h1{font-size:clamp(30px,5vw,47px);line-height:1.1;letter-spacing:-.05em;margin:30px 0 12px}h2{font-size:19px;letter-spacing:-.03em;margin:0 0 15px}p,small{color:#51657e}p{margin:6px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:18px 0}
+article,section,details{border:1px solid #dae4f3;border-radius:18px;background:white;padding:20px}article:first-child{background:#205ac1;color:white}article b{display:block;font-size:34px;letter-spacing:-.05em}section .row{font-size:14px;margin:9px 0 3px}progress{width:100%;height:10px;accent-color:#2564d6}
+nav{justify-content:start;margin:15px 0}input,select,button{max-width:100%;border:1px solid #cad9ed;border-radius:10px;background:white;padding:10px;color:inherit;font:inherit}button,summary,select{cursor:pointer}button:hover{background:#eaf2ff}details{margin:9px 0;border-radius:12px;padding:14px 18px;overflow-wrap:anywhere}summary{font-weight:600}small{font-weight:500}em{color:#a33814;background:#fff0e7;border-radius:6px;font-size:13px;padding:3px 7px;font-style:normal}.ok{color:#087060;background:#e7f8ee}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f5f8fd;padding:12px}#summary{margin:30px 0 5px}#scope{font-size:13px}
+</style><main>
+<header>KOSHA / EVALUATION <span>OFFLINE REPORT</span></header>
+<h1>Shopping query checks</h1>
+<p>50 scenarios in English, Hindi and Hinglish. Each result covers only the checks listed inside it.</p>
+<div class="grid" id="stats"></div>
+<div class="grid"><section><h2>Checks passed</h2><div id="metrics"></div></section>
+<section><h2>Budget detection by language</h2><div id="languages"></div><p id="scope">Only requests with an explicit budget count here. Requests without a budget are checked for false detections separately.</p><h2>Where to start</h2><div id="focus"></div></section></div>
+<p>Local functions only. Pack checks use the expected English item and simulated listings, repeated across languages. They isolate the matcher from translation. A missed shortcut may still work through Sarvam. Price comparisons use fixed examples. Model scores require imported responses. Review the full criteria manually for constraints, dialogue and safety.</p>
+<h2 id="summary">Inspect queries</h2>
+<nav><select id="status" aria-label="Status"><option value="fail">Failed checks</option><option value="all">All queries</option><option value="pass">Checks passed</option><option value="missing">No model output</option></select>
+<select id="lang" aria-label="Language"><option value="">All languages</option></select>
+<select id="metric" aria-label="Check"><option value="">All checks</option></select>
+<input id="search" placeholder="Search query, ID or intent" aria-label="Search"><button id="reset">Reset</button></nav>
+<div id="count"></div><div id="cases"></div></main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+function add(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+const checks=data.flatMap(r=>r.checks),names=[...new Set(checks.map(c=>c.name))],langs=[...new Set(data.map(r=>r.language))];
+const fails=data.filter(r=>r.failed.length), models=data.filter(r=>r.prediction);
+for(const [title,value] of [['Queries tested',data.length],['Queries with a failure',fails.length],['Model outputs scored',models.length+' / '+data.length]])add(add(el('stats'),'article',title),'b',value);
+function bar(id,label,values){
+ const hits=values.filter(c=>c.ok).length, n=values.length;
+ const line=add(el(id),'div',label,'row');add(line,'b',hits+' / '+n);
+ const p=add(el(id),'progress','');p.max=n;p.value=hits;p.setAttribute('aria-label',label)
+}
+for(const n of names){bar('metrics',n,checks.filter(c=>c.name===n));el('metric').add(new Option(n,n))}
+for(const l of langs){bar('languages',l,data.filter(r=>r.language===l).flatMap(r=>r.checks.filter(c=>c.name==='Budget detector')));el('lang').add(new Option(l,l))}
+const ranked=names.map(n=>[n,checks.filter(c=>c.name===n&&!c.ok).length]).sort((a,b)=>b[1]-a[1]);
+for(const [n,k] of ranked.slice(0,3))if(k){
+ const b=add(el('focus'),'button',n+' · '+k+' misses');
+ b.onclick=()=>{reset();el('metric').value=n;render();el('summary').scrollIntoView()}
+}
+function render(){
+ const status=el('status').value,m=el('metric').value,l=el('lang').value,q=el('search').value.trim().toLowerCase();
+ const rows=data.filter(r=>{
+ const cc=r.checks.filter(c=>!m||m===c.name),bad=cc.some(c=>!c.ok);
+ return cc.length&&(!l||r.language===l)&&[r.query,r.id,r.expected_intent,r.context].join(' ').toLowerCase().includes(q)&&
+ (status==='all'||status==='missing'&&!r.prediction||status==='fail'&&bad||status==='pass'&&!bad)});
+ el('count').textContent=rows.length+' of '+data.length+' queries';el('cases').replaceChildren();
+ for(const r of rows){
+ const d=add(el('cases'),'details',''),s=add(d,'summary',r.query+' ');
+ add(s,'em',r.failed.join(', ')||'Checked fields passed',r.failed.length?'':'ok');
+ add(d,'small',r.id+' · '+r.language+' · Expected intent: '+r.expected_intent);
+ if(r.context)add(d,'p','Context: '+r.context);
+ add(d,'p','Review: '+r.pass_criteria);
+ const hints={'Budget detector':'Check currency words, Hindi numbers and amount position.','Pack count':'Check unit aliases, item names and how many packs cover this request.','Pack rejection':'Check whether combined weight hid a required pack count.','Edited basket':'Compare the existing line with the requested new total.','Removal targets':'Check category synonyms and trailing phrases.','Pending reply':'Check confirmation wording against the pending action.'};
+ for(const n of new Set(r.failed))if(hints[n])add(d,'p',hints[n]);
+ for(const c of r.checks)add(d,'div',(c.ok?'✓ ':'✗ ')+c.name+' · Expected '+JSON.stringify(c.expected)+' · Got '+JSON.stringify(c.actual));
+ add(d,'pre',JSON.stringify({local:r.observed,model:r.prediction||'Not run',targets:r.targets},null,2));
+ }
+}
+function reset(){for(const id of ['status','metric','lang'])el(id).selectedIndex=0;el('search').value='';render()}
+el('reset').onclick=reset;document.querySelector('nav').oninput=render;
+if(!fails.length){el('status').value='all';el('focus').textContent='No failed checks. Try new examples or review untested criteria.'}
+render();
+</script></html>

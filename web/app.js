@@ -116,6 +116,7 @@ function liveBasket(plan,rows,signal,session){
     const {cart,notice}=chooseBasket(groups,pref,plan.budget*100,request);
     $('preferenceNote').textContent=notice;
     cart.forEach(({o,reason})=>{o.recommended=true;o.reason=reason});
+    for(const [i,o] of selected)if(o.alternative)pinned.add(i);
     const free=groups.filter(c=>!pinned.has(c.i));
     const fixed=[...pinned].reduce((n,i)=>n+(selected.get(i)?.price||0),0);
     const remaining=plan.budget?Math.max(1,plan.budget*100-fixed):0;
@@ -135,7 +136,7 @@ function liveBasket(plan,rows,signal,session){
   $('copyList').onclick=async()=>{
     const text=plan.items.map((item,i)=>{
       const offer=selected.get(i);
-      return item.name+' - '+item.quantity+(offer?.alternative?' (alternative: '+offer.name+')':'')+(offer?' / '+offer.store+' / '+offer.count+' x '+offer.pack+' / '+money(offer.price):'');
+      return item.name+' - '+(offer?.alternative?offer.name+' (replacement)':item.quantity)+(offer?' / '+offer.store+' / '+offer.count+' x '+offer.pack+' / '+money(offer.price):'');
     }).join('\n');
     try{await navigator.clipboard.writeText(text);$('copyList').textContent='Copied'}
     catch{$('copyList').textContent='Copy unavailable'}
@@ -147,11 +148,11 @@ function liveBasket(plan,rows,signal,session){
       row.querySelector('.linePrice').textContent=selected.has(i)?money(selected.get(i).price):running?'...':'—';
     }
     const sum=[...selected.values()].reduce((n,o)=>n+o.price,0);
-    const diff=plan.budget*100-sum,full=selected.size===size && ![...selected.values()].some(o=>o.alternative);
+    const diff=plan.budget*100-sum,full=selected.size===size;
     const percent=Math.round(100*(plan.budget?sum/(plan.budget*100):selected.size/Math.max(size,1)));
     $('totalLabel').textContent=!selected.size?(plan.budget?'Budget':'Shopping list'):full?'Estimated total':'Subtotal';
     $('basketAmount').textContent=selected.size?money(sum):plan.budget?money(plan.budget*100):size+' items';
-    $('budgetState').textContent=!selected.size?(running?'Checking stores':'No packs selected'):!full?'Partial prices':!plan.budget?'Before checkout fees':money(Math.abs(diff))+(diff<0?' over budget':' left before fees');
+    $('budgetState').textContent=!selected.size?(running?'Checking stores':'No packs selected'):!full?'Partial prices':[...selected.values()].some(o=>o.alternative)&&!plan.budget?'Includes selected replacements':!plan.budget?'Before checkout fees':money(Math.abs(diff))+(diff<0?' over budget':' left before fees');
     $('budgetRing').style.setProperty('--fill',Math.min(percent,100)+'%');
     $('budgetRing').classList.toggle('excess',!!plan.budget&&diff<0);
     $('ringValue').textContent=plan.budget&&selected.size?percent+'%':selected.size+'/'+size;
@@ -180,15 +181,27 @@ function liveBasket(plan,rows,signal,session){
       summary.textContent='List ready · Prices paused';
       $('budgetState').textContent='Prices paused';
     }
+    // Keep the chosen listing in its store. Other stores can fulfill the
+    // original request or supply the same replacement size, never a new variant.
+    const groups=plan.items.map((_,i)=>{
+      const group=comparisons.get(i), swap=selected.get(i);
+      if(!swap?.alternative||!group)return group||{offers:[]};
+      const pack=o=>o.pack.toLowerCase().replace(/\s+/g,'');
+      const comparable=group.all.filter(o=>o.store!==swap.store && o.alternative &&
+        swap.difference==='Requested quantity not verified' && o.difference===swap.difference &&
+        o.count===swap.count && pack(o)===pack(swap));
+      const exact=group.offers.filter(o=>o.store!==swap.store&&!comparable.some(x=>x.store===o.store));
+      return {...group,offers:[swap,...comparable,...exact],swap};
+    });
     const entries=[];
     {
       for(const [store,label,color] of [['rank','Recommended','#128067'],['','Kosha Mix','#0877db']]){
         let price=0;
         const picks=[];
         for(let i=0;i<size;i++){
-          const data=comparisons.get(i);
-          const options=data?.alternative?[]:data?.offers;
-          const offer=options?.filter(o=>store==='rank'?o.recommended:!store||o.store===store)
+          const data=groups[i];
+          const options=data.offers;
+          const offer=options?.filter(o=>store==='rank'?(data.swap?data.swap===o:o.recommended):!store||o.store===store)
             .reduce((low,o)=>!low||o.price<low.price?o:low,null);
           if(offer){price+=offer.price;picks.push([data,offer])}
         }
@@ -196,27 +209,34 @@ function liveBasket(plan,rows,signal,session){
         entries.push({store,label,color,price,complete:picks.length===size,picks});
       }
       const pref=readResult();
-      const groups=plan.items.map((_,i)=>{
-        const group=comparisons.get(i);
-        return group&&!group.alternative?group:{offers:[]};
-      });
       const stores=chooseBasket(groups,pref,plan.budget*100,request,true);
       askState.stores=stores;
       const mix=entries.find(e=>e.store==='');
       const cheapestSingle=Math.min(...stores.map(e=>e.cheapest));
       const mixInfo=mix.complete?{
-        price:mix.price,cheapestSingle,stores:new Set(mix.picks.map(([,o])=>o.store)).size,
+        price:mix.price,cheapestSingle,swaps,stores:new Set(mix.picks.map(([,o])=>o.store)).size,
         active:mix.picks.every(([d,o])=>selected.get(d.i)===o),apply:()=>applyOffers(mix),
-        lines:mix.picks.map(([d,o])=>plan.items[d.i].name+' / '+o.store+' / '+money(o.price))
+        lines:mix.picks.map(([d,o])=>plan.items[d.i].name+' / '+o.count+' × '+o.pack+' / '+o.store+' / '+money(o.price))
       }:null;
       showRace($('storeRace'),stores.map(e=>({
         match:e.match,credits:e.credits,offers:e.picks.map(([,o])=>o),
-        breakdown:plan.items.map((item,i)=>({name:item.name,offer:e.picks.find(([d])=>d.i===i)?.[1],...matches.get(i)?.[e.store]})),
+        breakdown:plan.items.map((item,i)=>{
+          const offer=e.picks.find(([d])=>d.i===i)?.[1];
+          const status=offer?{}:matches.get(i)?.[e.store];
+          return {...status,name:item.name,offer,original:groups[i].swap&&offer&&!offer.alternative?item.quantity:null};
+        }),
         area:areas.get(e.store),store:e.label,total:e.complete?e.price:null,coverage:e.coverage+'/'+size,score:e.score,fallback:e.fallback,
         pieces:size===1?e.picks[0]?.[1].totalPieces:null,
         active:e.complete&&e.picks.every(([d,o])=>selected.get(d.i)===o),
         apply:()=>applyOffers(e)
       })),running,false,plan.budget*100,pref.mode,mixInfo);
+      if(swaps){
+        const info=document.createElement('div');
+        info.className='raceWhy';
+        info.textContent='Your picks: '+groups.flatMap((g,i)=>g.swap?
+          [plan.items[i].name+' ('+plan.items[i].quantity+') replaced by 1 × '+g.swap.pack+' from '+g.swap.store+'.']:[]).join(' ')+' Other stores show the same pack size or the original quantity.';
+        $('storeRace').querySelector('.raceTitle')?.append(info);
+      }
       if(tab==='item'){
         entries.length=0;
         plan.items.forEach((item,i)=>entries.push({label:item.name,price:selected.get(i)?.price||0,complete:selected.has(i),color:'#0877db'}));
@@ -227,7 +247,7 @@ function liveBasket(plan,rows,signal,session){
       followMix=e.store==='';
       for(const [d,o] of e.picks){
         if(!followMix&&e.store!=='rank')pinned.add(d.i);
-        d.pick.value=String(d.offers.indexOf(o));
+        d.pick.value=String(d.all.indexOf(o));
         selected.set(d.i,o);
       }
       total();
@@ -328,28 +348,32 @@ function liveBasket(plan,rows,signal,session){
         const extra=data.alternatives||[];
         const alternative=!exact.length&&extra.length>0;
         const all=[...exact,...extra];
-        if(alternative)data.offers=data.alternatives;
-        if(data.offers.length){
+        if(all.length){
           const pick=document.createElement('select');
           pick.setAttribute('aria-label',item.name+' offer');
           const note=document.createElement('div');
           note.className='rankNote';
-          all.forEach((o,j)=>pick.add(new Option((o.alternative?'Alternative - ':'')+money(o.price)+' / '+o.store+' / '+o.count+' x '+o.pack+' / '+o.name+
+          all.forEach((o,j)=>pick.add(new Option((o.alternative?(o.overLimit?o.difference+' · ':'Alternative - '):'')+money(o.price)+' / '+o.store+' / '+o.count+' x '+o.pack+' / '+o.name+
             (o.rating?' / '+o.rating+' stars':''),j)));
           if(alternative){
             const warning=document.createElement('div');
             warning.className='alternativeNote';
-            warning.textContent='Alternative packs · '+(data.reason||'No exact match.')+
+            warning.textContent=item.maxUnitPrice?'No verified match within ₹'+item.maxUnitPrice+' each. Review prices and packs before choosing.':'Alternative packs · '+(data.reason||'No exact match.')+
               ' Each price is for one pack. Check size and preferences before adding.';
+            const closest=extra.find(o=>o.verifiedPack&&o.overLimit);
+            if(closest&&item.quantity.match(/^1\s+bottle$/i)){
+              warning.textContent='Lowest verified bottle: '+money(closest.price)+' at '+closest.store+
+                ' ('+closest.difference+'). Choose it below to include it.';
+            }
             box.append(warning);
             pick.insertBefore(new Option('Choose an alternative pack',''),pick.firstChild);
             pick.value='';
           }
-          const best=data.offers.findIndex(o=>o.recommended);
+          const best=exact.findIndex(o=>o.recommended);
           if(size===1 && best>=0)pick.value=String(best);
           const explain=()=>{
             const o=selected.get(i);
-            note.textContent=!o?(alternative?'Not included yet':'Excluded from subtotal'):o.alternative?'Alternative: one '+o.pack+' pack included.':[
+            note.textContent=!o?(alternative?'Not included yet':'Excluded from subtotal'):o.alternative?'Using 1 × '+o.pack+' instead of '+item.quantity+'. '+(o.difference||''):[
               o.totalPieces?o.count+' × '+o.piecesPerPack+' pc = '+o.totalPieces+' pcs · '+money(o.price/o.totalPieces)+' each':'',
               o.recommended?[data.ranker,o.reason||data.ranking].filter(Boolean).join(' / '):'',
               o.unit?money(Math.round(o.unitPrice))+' per '+o.unit:'',
@@ -513,7 +537,7 @@ function showShopping(plan,session={cache:new Map(),history:[],undo:[],searches:
     line.className='pair line';
     name.textContent=item.name;
     amount.className='meta';
-    amount.textContent=item.quantity;
+    amount.textContent=item.quantity+(item.maxUnitPrice?' · up to ₹'+item.maxUnitPrice+' each':'');
     name.append(amount);
     const match=document.createElement('div');
     match.className='liveMatch';
@@ -536,7 +560,7 @@ function showShopping(plan,session={cache:new Map(),history:[],undo:[],searches:
     $('basketPin').textContent='Sample prices and ratings';
     $('basketTools').hidden=true;
     $('askLanguage').hidden=true;
-    $('talkKosha').parentElement.hidden=true;
+    $('talkKosha').hidden=true;$('askSettings').hidden=true;
     $('askMetrics').parentElement.hidden=true;
     listen.parentElement.parentElement.hidden=true;
     const fees=$('demoFees');
@@ -671,6 +695,10 @@ function showRace(root,rows,pending,sample,budget,mode="price",mix=null){
       const metrics=add(card,'div','shopMetrics');
       function metric(label,value){const line=add(metrics,'div','');add(line,'span','',label);add(line,'b','',value)}
       metric('Matched',row.coverage+' items');
+      for(const item of row.breakdown){
+        if(item.original)metric(item.name,item.original+' (original)');
+        else if(item.offer?.alternative)metric(item.name,item.offer.pack+' (replacement)');
+      }
       const rated=row.offers.filter(o=>o.rating>0),minutes=row.offers.map(o=>o.minutes);
       if(rated.length)metric('Avg. rating', (rated.reduce((n,o)=>n+o.rating,0)/rated.length).toFixed(1)+'/5 ('+rated.length+' rated)');
       if(ready&&minutes.length&&minutes.every(m=>m>0))metric('Est. delivery',Math.max(...minutes)+' min');
@@ -683,7 +711,7 @@ function showRace(root,rows,pending,sample,budget,mode="price",mix=null){
       }
       if(missing.length){
         const labels={empty:'No listings',irrelevant:'Different products',stock:'Stock unconfirmed',size:'Pack mismatch',
-          variant:'Variant unverified',error:'Search failed',coverage:'Outside coverage'};
+          price:'Above item limit',variant:'Variant unverified',error:'Search failed',coverage:'Outside coverage'};
         const groups=new Map();
         for(const x of missing){
           const label=labels[x.issue]||'Missing';
@@ -715,7 +743,7 @@ function showRace(root,rows,pending,sample,budget,mode="price",mix=null){
     add(body,'strong','','Kosha Mix \u00b7 '+money(mix.price));
     const diff=mix.cheapestSingle-mix.price;
     add(body,'div','',mix.stores+' store'+(mix.stores===1?'':'s')+' \u00b7 '+
-      (!Number.isFinite(diff)?'Cheapest complete combination':diff>0?'Save '+money(diff)+' vs the cheapest single-store combination':'Same price as the cheapest single-store combination')+
+      (mix.swaps?'Includes replacements. Check pack sizes.':!Number.isFinite(diff)?'Cheapest complete combination':diff>0?'Save '+money(diff)+' vs the cheapest single-store combination':'Same price as the cheapest single-store combination')+
       (budget&&mix.price>budget?' \u00b7 '+money(mix.price-budget)+' over budget':''));
     const more=details(body,'mix','View split');
     for(const line of mix.lines)add(more,'div','',line);
@@ -773,8 +801,12 @@ async function marketRequest(){
   const budget=Number($('limit').value);
   const text=$('query').value.trim();
   if(!selected && !preview){
-    if(!budget)return {text};
     const stated=messageBudget(text);
+    if(!budget){
+      // Preserve the user's wording, including strict limits and exclusions.
+      return {text:stated&&!/^[0-9,]+$/.test(text.slice(stated.start,stated.end))?
+        text+' (Budget amount in INR: '+stated.amount+'. Keep the original comparison.)':text};
+    }
     if(!stated)return {text:'Budget: \u20b9'+budget+'. '+text};
     if(stated.amount===budget)return {text};
     const spoken=money(stated.amount*100),field=money(budget*100);
@@ -784,7 +816,7 @@ async function marketRequest(){
       $('limit').value=stated.amount;
       return {text};
     }
-    return {text:text.slice(0,stated.start)+field+text.slice(stated.end)};
+    return {text:text.slice(0,stated.start)+String(budget)+text.slice(stated.end)};
   }
   if(selected?.manual)return {...selected,budget:budget||null};
   if(!budget&&browserDemo&&selected)return {...selected,budget:null};
@@ -811,6 +843,11 @@ function askProduct(question,choices){
 }
 
 async function resolveProduct(text){
+  if(/\bwater bottles?\b/i.test(text)&&!/\b(drinking|packaged|reusable|steel|insulated|mineral|sipper|flask|bisleri|kinley|fanta|sprite|pepsi|coke|cola|soft drinks?)\b/i.test(text)){
+    const choice=await askProduct('Do you mean packaged drinking water?', ['packaged drinking water','a reusable water bottle']);
+    if(!choice)return null;
+    text=text.replace(/\bwater bottles?\b/i,choice);
+  }
   const buds=/\bear[ -]?buds?\b/i;
   if(buds.test(text)&&! /\b(cotton|swabs?|hygiene|cleaning|wireless|bluetooth|audio|music|tws|wired|noise cancelling|headphones?|earphones?|charging|airpods?|jbl|boat|sony|samsung)\b/i.test(text)){
     const product=await askProduct('Do you mean earbuds for listening to audio?',
@@ -1107,7 +1144,7 @@ function installVoice(chatVoice=false){
   mic.id=chatVoice?'askMic':'mic';
   mic.setAttribute('aria-label','Speak your list');
   mic.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg>';
-  if(chatVoice)$('askInput').after(mic);
+  if(chatVoice){mic.hidden=true;$('askInput').after(mic)}
   else $('chat').append(mic);
   const status=document.createElement('div');
   status.id=chatVoice?'askVoiceStatus':'voiceStatus';
@@ -1379,13 +1416,64 @@ function installVoice(chatVoice=false){
 }
 
 function messageBudget(text){
-  const pattern=/(?:\u20b9|\b(?:rs\.?|inr|rupees?)\s*)\s*([0-9][0-9,]*(?:\.\d+)?)|\b([0-9][0-9,]*(?:\.\d+)?)\s*(?:rs\.?|inr|rupees?|rupaye|rupay|\u0930\u0941\u092a\u092f\u0947|\u0930\u0941\u092a\u090f|\u0930\u0941\u092a\u092f\u093e)(?![a-z])|\b(?:under|budget(?: of| is)?|up to|within)\s*:?\s*(\d[\d,]*)(?![\d,.]*\d|\s*(?:kg|g|ml|litres?|l|pieces?|packs?|people|minutes?)\b)/gi;
-  const matches=[...text.matchAll(pattern)];
-  if(matches.length!==1)return null;
-  const m=matches[0],amount=Number((m[1]||m[2]||m[3]).replaceAll(',',''));
-  if(!Number.isInteger(amount)||amount<1||amount>1000000)return null;
-  const prefix=m[3]?m[0].length-m[3].length:0;
-  return {amount,start:m.index+prefix,end:m.index+m[0].length};
+  // Parse numeric spans without changing offsets used by the conflict dialog.
+  const normalized=text.replace(/[०-९]/g,d=>String(d.charCodeAt(0)-2406)).toLowerCase();
+  const small=new Map();
+  for(const list of ['zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen',
+    'शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस',
+    'shunya ek do teen chaar paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnis']){
+    list.split(' ').forEach((w,i)=>small.set(w,i));
+  }
+  for(const list of ['twenty thirty forty fifty sixty seventy eighty ninety','बीस तीस चालीस पचास साठ सत्तर अस्सी नब्बे']){
+    list.split(' ').forEach((w,i)=>small.set(w,20+i*10));
+  }
+  for(const [word,value] of Object.entries({a:1,char:4,panch:5,'पांच':5,'छः':6,'डेढ़':1.5,'डेढ़':1.5,'ढाई':2.5,dedh:1.5,dhai:2.5}))small.set(word,value);
+  const tokens=[...normalized.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?|[\p{L}\p{M}]+|[^\s]/gu)];
+  const word=i=>tokens[i]?.[0]||'';
+  const number=i=>/^\d/.test(word(i))?Number(word(i).replaceAll(',','')):small.get(word(i));
+  const candidates=[];
+  const scale=w=>/^(hundred|sau|सौ)$/.test(w)?100:/^(thousand|hazar|hazaar|हजार|हज़ार|k)$/.test(w)?1000:0;
+  for(let i=0;i<tokens.length;i++){
+    const start=tokens[i].index, before=normalized.slice(0,start);
+    let j=i,delta=0;
+    if(/^(साढ़े|साढ़े|saadhe|sadhe|सवा|sawa|पौने|paune)$/.test(word(j))){
+      delta=/^(सवा|sawa)$/.test(word(j))?.25:/^(पौने|paune)$/.test(word(j))?-.25:.5;
+      j++;
+    }
+    let value=number(j);
+    if(value!=null)j++;
+    const multiplier=scale(word(j));
+    if(multiplier){
+      if(word(j)==='k'&&value==null)continue;
+      value=((value??1)+delta)*multiplier;
+      j++;
+      // English compound amounts, e.g. "three hundred and fifty".
+      if(word(j-1)==='hundred' && word(j)==='and' && small.has(word(j+1)) && word(j+1)!=='a'){
+        value+=number(j+1);j+=2;
+      }
+    }else if(value==null||delta||word(i)==='a'||word(i)==='do')continue;
+    const end=tokens[j-1].index+word(j-1).length,after=normalized.slice(end);
+    i=j-1;
+    if(/(?:\bpin(?:code)?|\bsector|\bblock|पिन|सेक्टर|spf)\s*[:#-]?\s*$/.test(before)||
+       /^\s*(?:ग्राम|लीटर|किलो|kg\b|ml\b|g\b|litres?|packs?|pieces?|minutes?|mins?\b|hours?|people|guests|log\b|लोग|बजे)/.test(after))continue;
+    const money=/^(?:\s*)(?:रुपये|रुपए|रु\.|rupees?\b|rs\b|rupaye|rupay\b|inr\b|bucks?\b)/.test(after)||
+      /(?:₹|(?:^|\s)(?:rs\.?|inr|rupees?))\s*$/.test(before);
+    const cue=/(?:बजट|मेरे पास|(?:^|\s)(?:budget(?: of| is)?|max(?:imum)?|under|within|up to|below|less than|more than|cap it at|limit(?: is)?|only have|अब|ab|instead)\b)\s*:?\s*$/.test(before)||
+      /^(?:\s+)(?:तक|से कम|से ज़्यादा|के अंदर|का बजट|ही खर्च|tak\b|se kam|se zyada|ke andar|ke neeche|ka budget|max\b|to spend|is my limit|bache\b)/.test(after);
+    const within=value>=20&&/^\s+(?:में|mein\b|me\b)/.test(after);
+    if(!money&&!cue&&!within)continue;
+    // A price immediately before a product in a list belongs to that item.
+    if(money&&!cue&&/(?:\band\b|\baur\b|और|,)/i.test(before)&&
+       /^\s*(?:rupees?|rs\.?|rupaye|रुपये)?\s*(?:(?:ki|ka|wali|वाली)\s+)?[a-z][a-z-]+\s+(?:bottles?|packs?|cans?|bars?)\b/i.test(after))continue;
+    if(!money&&/^\s*(?:gms?|kilograms?|liters?|bottles?|cans?|cups?|jars?|pcs|units?|days?|packets?|items?)\b/.test(after))continue;
+    if(/(?:\bwas|\blast time|पिछली बार|कल|kal)\s*(?:₹|rs\.?)?\s*$/.test(before)||
+       /^\s*(?:रुपये|rupaye|rupees?)?\s*(?:का था|ka tha|last week|yesterday|था|tha\b)/.test(after)||
+       /instead of\s*(?:₹|rs\.?)?\s*$/.test(before))continue;
+    if(/^\s*(?:रखूँ\s+|रखूं\s+)?(?:या|or|ya)\s+/.test(after))return null;
+    if(!Number.isInteger(value)||value<1||value>1000000)return null;
+    candidates.push({amount:value,start,end});
+  }
+  return candidates.length===1?candidates[0]:null;
 }
 
 // Old Python processes can serve today's assets but lack the current API.
@@ -1410,18 +1498,20 @@ if(!preview && !browserDemo && typeof currentKosha!=='undefined' && !currentKosh
 }
 
 function inferPreference(text){
+  // Explicit unit comparisons take precedence over price adjectives.
   const rules=[
     ['single',/single store|one (store|shop|platform)|ek hi (dukan|store|jagah)/i],
     ['speed',/fastest|quickest|jaldi|urgent|asap|soonest/i],
     ['saving',/maximum savings?|save the most|lowest total|including fees/i],
-    ['quality',/highest rated|top rated|quality|ratings?|reviews?|achhi quality/i],
-    ['price',/cheapest|lowest price|least expensive|budget[- ]first|sast[ai]|kam daam/i],
+    ['quality',/best[- ]rated|highest[- ]rated|top[- ]rated|quality|stars?\b|अंक दिए|समीक्षाएँ|समीक्षा|रेटिंग|गुणवत्ता|ratings?|reviews?|achhi quality/i],
+    ['value',/(?:किलो|ग्राम|लीटर) के हिसाब से|प्रति (?:किलो|ग्राम|लीटर)|हर (?:सौ ग्राम|बोतल|किलो|लीटर)|एक रुपये में|(?:price|cost) per\b|\bper (?:\d+\s*)?(?:kg|kilo|litre|liter|ml|gram|g|unit|piece|wash|diaper|bottle)\b|most (?:grams|litres|pieces).*for my money|ek piece.*(?:kam|sasta)/i],
+    ['price',/cheapest|chepest|\bcheap\b|low[- ](?:price|cost)|costs? the least|कम कीमत|कम से कम पैसे|सबसे कम मूल्य|lowest price|least expensive|budget[- ]first|\bsast[aei]\b|सस्त[ाेी]|सबसे कम दाम|kam daam/i],
     ['premium',/premium|luxury|high.end|price (doesn.t|does not) matter/i],
     ['gift',/gift|present for|girlfriend|boyfriend|hamper/i],
     ['bulk',/bulk|monthly|stock up|family pack|wholesale/i],
     ['health',/sugar.free|gluten.free|vegan|high.protein|low.sugar|no added sugar|organic/i],
     ['brand',/trusted brands?|preferred brands?/i],
-    ['value',/best|value|paise? vasool|paisa vasool|per (gram|unit|piece)/i]
+    ['value',/best|value|paise? vasool|paisa vasool|पैसा वसूल/i]
   ];
   return rules.find(([,re])=>re.test(text))?.[0]||'balanced';
 }
@@ -1621,7 +1711,7 @@ function storeLeaders(rows,mode,budget){
 }
 
 function offerKey(item,plan){
-  return JSON.stringify([item.name.toLowerCase(),item.quantity,item.brand||'',item.excludeVariant||'',plan.constraints]);
+  return JSON.stringify([item.name.toLowerCase(),item.quantity,item.maxUnitPrice||null,item.brand||'',item.excludeVariant||'',plan.constraints]);
 }
 
 function mountAsk(state){
@@ -1633,7 +1723,7 @@ function mountAsk(state){
   const askImage=photoComposer($('askForm'),input,picker,$('askAttach'),signal);
   const names=askLanguages.names||{};
   const talk=$('talkKosha'),mic=$('askMic'),indicator=$('talkState'),confirm=$('askConfirm');
-  let pending=null,turnTimer,replyVersion=0;
+  let pending=null,turnTimer,replyVersion=0,unmatchedBrand=null;
   const dialog=$('shopping'),launcher=$('openAsk');
   function panel(open,focus=true){
     s.chatOpen=open;
@@ -1645,7 +1735,8 @@ function mountAsk(state){
       log.scrollTop=log.scrollHeight;
       if(focus)(input.disabled?$('hideAsk'):input).focus({preventScroll:true});
     }else if(focus){
-      if($('agentHost').childElementCount)$('agentLaunch').click();
+      showOptions(false);
+      $('agentLaunch').closeGuide?.();
       endTalk('Conversation ended.');
       launcher.focus({preventScroll:true});
     }
@@ -1655,10 +1746,23 @@ function mountAsk(state){
   $('hideAsk').onclick=()=>panel(false);
   panel(!!s.chatOpen,false);
   confirm.hidden=true;
+  const settings=$('askSettings');
+  function showOptions(open){
+    if(!open&&$('agentLaunch').getAttribute('aria-expanded')==='true'){
+      $('agentLaunch').closeGuide?.();
+      indicator.textContent='';
+    }
+    $('askOptions').hidden=!open;
+    settings.setAttribute('aria-expanded',String(open));
+  }
+  showOptions(false);
+  settings.onclick=()=>showOptions($('askOptions').hidden);
+  talk.hidden=browserDemo||!mic;
   function talkUI(message){
     talk.setAttribute('aria-pressed',String(!!s.talking));
-    talk.querySelector('b').textContent=s.talking?'End conversation':'Talk to Kosha';
-    indicator.textContent=message||'Voice and text · Uses Sarvam credits';
+    talk.title=s.talking?'End conversation':'Start voice chat';
+    talk.setAttribute('aria-label',talk.title);
+    indicator.textContent=message||'';
   }
   function endTalk(message){
     s.talking=false;
@@ -1684,10 +1788,13 @@ function mountAsk(state){
       mic.click();
     },340);
   }
+  const stopForGuide=()=>endTalk('Voice guide selected. Use the chat mic for edits.');
+  $('agentLaunch').addEventListener('guideopen',stopForGuide,{signal});
   talk.onclick=()=>{
+    $('agentLaunch').closeGuide?.();
     if(s.talking)return endTalk('Conversation ended.');
     if(!mic||busy||input.disabled)return;
-    stopReply();s.talking=true;talkUI('Starting microphone…');listenNext();
+    showOptions(false);stopReply();s.talking=true;talkUI('Starting microphone…');listenNext();
   };
   talkUI();
   signal.addEventListener('abort',()=>{
@@ -1714,7 +1821,7 @@ function mountAsk(state){
   function hint(){
     const code=language.value;
     if(browserDemo){status.textContent='Offline demo. Try "add eggs", "remove bread" or "undo".';return}
-    status.textContent=code==='auto'?'Reply in the language I use. AI and speech use Sarvam credits.':
+    status.textContent=code==='auto'?'AI and voice use Sarvam credits.':
       names[code]+(askLanguages.spoken.includes(code)?' · Text, microphone and read-aloud':' · Text and microphone only');
   }
   function spokenResponse(text,code,display=true){
@@ -1746,11 +1853,11 @@ function mountAsk(state){
     };
     if(s.talking){talkUI('Speaking…');play.click();play.hidden=true}
   }
-  const prompts=['Make it cheaper','Why this store?','What if…','Find alternatives','Review basket'];
+  const prompts=['Make it cheaper','Find alternatives',askLanguages.cowork&&!browserDemo?'Plan meals':'Why this store?'];
   s.feedback??={before:[],after:[]};
   const sum=()=>[...selected.values()].reduce((a,o)=>a+o.price,0);
   const complete=()=>plan.items.length>0&&selected.size===plan.items.length&&![...selected.values()].some(o=>o.alternative);
-  const describe=p=>p.items.map(i=>[i.quantity,i.brand,i.name].filter(Boolean).join(' ')).join(', ')+
+  const describe=p=>p.items.map(i=>[i.quantity,i.brand&&!i.name.toLowerCase().includes(i.brand.toLowerCase())?i.brand:'',i.name].filter(Boolean).join(' ')).join(', ')+
     (p.budget?' · '+money(p.budget*100):' · No budget')+(p.people?' · '+p.people+' people':'')+
     (p.constraints.length?' · '+p.constraints.join(', '):'')+(p.owned.length?' · At home: '+p.owned.join(', '):'');
   function draw(){
@@ -1831,8 +1938,8 @@ function mountAsk(state){
     if(options.length&&keyOf()!==optionKey){options=[];choices.querySelectorAll('.dealCard').forEach(c=>c.remove())}
     const missing=plan.items.length-selected.size;
     const uncertain=[...selected.values()].filter(o=>o.alternative).length;
-    $('askMetrics').textContent=[missing+' missing',uncertain+' unverified packs',
-      !plan.budget?'No limit':sum()>plan.budget*100?'Over budget':complete()?'Within budget':'Partial total',
+    $('askMetrics').textContent=[missing+' missing',uncertain+' selected replacements',
+      !plan.budget?'No limit':sum()>plan.budget*100?'Over budget':!missing?'Within budget':'Partial total',
       s.searches+' product requests',s.calls+' Ask AI requests',s.tokens+' reported Ask tokens',
       s.elapsed==null?'':s.elapsed+' ms last AI response',s.review||'No AI review yet',
       'Actual billing unavailable'].filter(Boolean).join(' · ');
@@ -1870,7 +1977,7 @@ function mountAsk(state){
     options=[];
     for(const title of prompts){
       const prompt=title==='Make it cheaper'&&plan.budget&&sum()>plan.budget*100?'Bring it within my budget':title;
-      option(prompt,()=>send(prompt));
+      option(prompt,()=>send(prompt==='Plan meals'?'Plan three meals using my basket and list missing ingredients':prompt));
     }
     hint();
     metrics();
@@ -1894,7 +2001,7 @@ function mountAsk(state){
   };
   $('askUndo').hidden=!s.undo.length;
   $('askUndo').onclick=()=>{
-    s.lastRemoval=null;
+    s.focus=[];s.removalChoices=null;s.lastRemoval=null;
     const last=s.undo.pop();
     if(last){s.restore=last.picks;s.pref=last.pref;s.receipt='Restored your previous list and preference. I will use the same picks where still available.';say(s.receipt);showShopping(last.plan,s)}
   };
@@ -1907,38 +2014,72 @@ function mountAsk(state){
     if(!pending)return;
     const next=pending;
     pending=null;confirm.hidden=true;
-    if(!accept){say('Okay, I kept your list as it was.');reset();return}
+    if(!accept){unmatchedBrand=null;say('Okay, I kept your list as it was.');reset();return}
+    const action=next.brandAction;
+    delete next.brandAction;
+    let verified=null;
     // A proposed substitute must have a real compatible offer before replacing its source.
-    const swap=next.items.find(i=>i.excludeVariant&&!plan.items.some(old=>old.name===i.name&&old.excludeVariant===i.excludeVariant));
+    const swap=action?next.items[action.index]:next.items.find(i=>i.excludeVariant&&!plan.items.some(old=>old.name===i.name&&old.excludeVariant===i.excludeVariant));
     if(swap){
       const key=offerKey(swap,next),hit=s.cache.get(key);
-      if(!hit||Date.now()-hit.at>=600000){
+      if(action?.store||!hit?.data?.offers?.length||Date.now()-hit.at>=600000){
         state.busy(true);
-        const term=swap.name.toLowerCase(),cacheOnly=s.searched.has(term);
+        const term=swap.name.toLowerCase(),cacheOnly=!action?.store&&s.searched.has(term);
         s.searched.add(term);s.searches++;
         try{
           const res=await fetch('/products',{method:'POST',headers:{'Content-Type':'application/json'},signal,
             body:JSON.stringify({...swap,query:swap.name,pin:s.pin,rank:true,request:describe(next),cacheOnly,
+              priorQuery:action?plan.items[action.index].name:undefined,expandStore:action?.store,
               preferences:next.constraints,budget:next.items.length===1?next.budget:null})});
           const data=await res.json();
           if(signal.aborted)return;
-          if(!res.ok||!data.offers?.length)throw Error();
+          if(!res.ok)throw Error(data.error||'The search failed.');
+          if(!data.offers?.length || (action?.store&&!data.offers.some(o=>o.store===action.store))){
+            if(!action)throw Error();
+            state.busy(false);
+            if(data.budgetBlocked)return say('The price allowance is exhausted. I kept your basket unchanged.');
+            unmatchedBrand={next,action};
+            const where=action.store?' at '+action.store:' in the returned listings';
+            const message='I couldn’t verify '+swap.name+where+'. Your basket is unchanged. ';
+            if(action.brand){
+              const item={...swap,name:action.category};
+              delete item.brand;
+              const items=next.items.map((v,i)=>i===action.index?item:v);
+              return propose({...next,items,brandAction:{...action,brand:null,store:null}},false,
+                message+'Check other brands of '+action.category+', still excluding '+action.exclude+'?');
+            }
+            return say(message+'Try another size or brand.');
+          }
           s.cache.set(key,{at:Date.now(),data});
         }catch{
           if(!signal.aborted){
             state.busy(false);
-            say('I could not verify a different '+swap.name.toLowerCase()+'. I kept your original list.');
+            say(action?'I couldn’t check '+swap.name+'. Your basket is unchanged.':'I could not verify a different '+swap.name.toLowerCase()+'. I kept your original list.');
           }
           return;
         }
         state.busy(false);
       }
+      if(action){
+        const offers=s.cache.get(key).data.offers;
+        verified=offers.find(o=>o.store===action.store)||offers.find(o=>o.recommended)||offers[0];
+        if(!verified)return say('No verified replacement. Your list is unchanged.');
+      }
     }
     save();s.pref=readResult();
+    if(verified){
+      // Preserve manual picks, including exclusions, when only one line changes.
+      const keep=new Map(selected);
+      keep.set(action.index,verified);
+      s.restore=structuredClone([...keep]);
+    }
     const removed=plan.items.filter(i=>!next.items.some(n=>n.name===i.name));
     const added=next.items.filter(i=>!plan.items.some(n=>n.name===i.name));
+    s.focus=next.items.filter(i=>!plan.items.some(old=>old.name===i.name&&old.quantity===i.quantity)).map(i=>i.name);
+    s.removalChoices=null;
     s.lastRemoval=removed.length?removed.map(i=>i.name):null;
     const receipt=!next.items.length?'Removed '+s.lastRemoval.join(', ')+'. Your list is empty.':
+      verified?'Updated '+swap.name+'. Found '+verified.name+' at '+verified.store+' for '+money(verified.price)+'. '+action.exclude+' stays excluded.':
       swap?'Replaced '+swap.excludeVariant+' with a different '+swap.name.toLowerCase()+'.':
       added.length&&!removed.length?'Added '+added.map(i=>i.quantity+' '+i.name).join(', ')+'.':
       removed.length&&next.items.length+removed.length===plan.items.length?
@@ -1954,16 +2095,29 @@ function mountAsk(state){
   function propose(next,direct=false,question=""){
     const lookups=browserDemo?0:new Set(next.items.map(i=>i.name.trim().toLowerCase())
       .filter(name=>!s.searched.has(name))).size;
-    if(describe(next)===describe(plan)){
+    if(!next.brandAction&&describe(next)===describe(plan)){
       pending=null;confirm.hidden=true;
       say('That would leave your list unchanged. Which item and quantity should I change?');
       return;
     }
+    if(!next.brandAction||next.brandAction.brand&&!next.brandAction.store)unmatchedBrand=null;
     pending=next;
     if(direct&&!lookups)return decide(true);
     confirm.hidden=false;
-    $('askPreview').textContent=describe(next)+(lookups?' · Up to '+money(lookups*300+Math.max(0,2-(s.autoRetries?.size||0))*100)+' reserved including possible retries.':' · Cached prices only.');
-    say(question||'Your list is unchanged so far. '+describe(next)+'. Say yes or select Apply to update it.');
+    $('askPreview').textContent=describe(next)+(next.brandAction?
+      ' · Up to '+money(next.brandAction.store?100:300)+' reserved if a new lookup is needed.':lookups?' · Up to '+money(lookups*300+Math.max(0,2-(s.autoRetries?.size||0))*100)+' reserved including possible retries.':' · Cached prices only.');
+    const dropped=plan.items.filter(i=>!next.items.some(n=>n.name===i.name)).map(i=>i.name);
+    const changes=[];
+    if(dropped.length)changes.push('Remove '+dropped.join(', '));
+    for(const item of next.items){
+      const old=plan.items.find(x=>x.name===item.name);
+      if(!old)changes.push('Add '+item.quantity+' '+item.name);
+      else if(item.quantity!==old.quantity)changes.push(item.name+' '+old.quantity+' → '+item.quantity);
+    }
+    if(next.budget!==plan.budget)changes.push(next.budget?'Budget '+money(next.budget*100):'Clear budget');
+    if(changes.length)$('askPreview').textContent=changes.join(' · ')+'\n'+$('askPreview').textContent;
+    say(question||(changes.length?changes.join('. ')+'. Apply these changes?':'Apply this change? '+describe(next)+'.'));
+
   }
   state.resume=()=>{
     if(!s.receipt){if(s.talking)listenNext();return}
@@ -2001,7 +2155,7 @@ function mountAsk(state){
   function reviewSummary(){
     const lines=plan.items.map((item,i)=>item.name+' '+(selected.has(i)?money(selected.get(i).price):'unpriced'));
     const gap=plan.budget*100-sum(),deal=suggestions()[0];
-    return (complete()?'Your basket is ':'Your partial subtotal is ')+money(sum())+' before fees. '+
+    return (selected.size===plan.items.length?'Your basket is ':'Your partial subtotal is ')+money(sum())+' before fees. '+
       (plan.budget&&(complete()||gap<0)?money(Math.abs(gap))+(gap<0?' over budget. ':' left. '):'')+
       lines.slice(0,5).join(', ')+(lines.length>5?' and '+(lines.length-5)+' more':'')+'.'+
       (deal?.delta>0?'\nYou could save '+money(deal.delta)+' on '+plan.items[deal.i].name+' at '+storeName(deal.o)+'.':'');
@@ -2108,6 +2262,7 @@ function mountAsk(state){
     say(output.join('\n\n'));
   }
   async function send(message){
+    showOptions(false);
     const attached=askImage.has();
     const q=message.trim()||(attached?'Add the groceries from this photo to my basket.':'');
     if(!q||input.disabled)return;
@@ -2117,18 +2272,82 @@ function mountAsk(state){
     stopReply();input.value='';choices.replaceChildren();
     let voiceReply='',voiceCode='en-IN',failed=false;
     if(s.talking)talkUI('Thinking…');
-    const history=s.history.slice(-6).map(([role,text])=>[role,text.slice(-500)]);
+    const history=s.history.slice(-8).map(([role,text])=>[role,text.slice(-500)]);
     const snapshot=JSON.stringify([...selected.values()]);
+    const priorFocus=s.focus;s.focus=[];
     say((attached?'[Photo] ':'')+q,'user');
     const english=language.value==='auto'||language.value==='en-IN';
     try{
+      const cowork=q.match(/^\/?co[ -]?work\b[\s,:-]*(.*)$/is)||
+        (!attached&&!pending&&askLanguages.cowork&&/^(?:please )?(?:plan|suggest|recommend)\b.*\b(?:meals?|breakfasts?|lunch(?:es)?|dinners?|recipes?)\b/i.test(q)?[q,q]:null);
+      if(cowork){
+        if(attached||pending)return say('Finish your pending edit or remove the photo before running a task.');
+        const task=cowork[1].trim().replace(/[.!?]+$/,'');
+        if(!task||/^help$/i.test(task)){
+          say('Try “Cowork, compare stores” or “Cowork, make it cheaper”. These use current offers.'+
+            (askLanguages.cowork&&!browserDemo?' For meal planning, send a task like “Cowork, plan two breakfasts”. This shares your basket with Sarvam and uses credits.':''));
+          option('Compare stores',()=>send('Cowork, compare stores'));
+          option('Find savings',()=>send('Cowork, make it cheaper'));
+          if(askLanguages.cowork&&!browserDemo)option('Plan meals · Sarvam credits',()=>send('Cowork, plan three meals and list missing ingredients'));
+          return;
+        }
+        if(state.running())return say('Prices are still updating. Try again when they finish.');
+        if(/^compare stores$/i.test(task))return say(explainStore()+'\n'+reviewSummary());
+        if(/^(make it cheaper|find savings)$/i.test(task))return simulate(true);
+        if(/^(find|show) alternatives$/i.test(task))return alternatives();
+        if(browserDemo||!askLanguages.cowork)return say('Custom tasks require a deployed Sarvam agent in the local app. Try “Cowork, compare stores”.');
+        if(task.length>500)return say('Keep the task under 500 characters.');
+        const text=describe(plan)+'\n'+reviewSummary();
+        if(text.length>1000)return say('This list is too long for Cowork. Try a smaller basket.');
+        state.busy(true);status.textContent='Planning with Sarvam…';s.calls++;
+        const answer=await sarvamTool('/weekly',{text,task,language:askLanguages.names[language.value]||'Match the command'},signal);
+        if(!signal.aborted){
+          voiceCode=language.value==='auto'?voiceCode:language.value;
+          if(s.talking)voiceReply=answer;
+          say(answer);
+        }
+        return;
+      }
       if(attached)return await askModel();
+      const storeNames=[...new Set(q.toLowerCase().match(/\b(?:blinkit|zepto|instamart)\b/g)||[])];
+      const storeMention=storeNames.length===1?storeNames[0]:null;
+      if(!browserDemo&&storeMention&&/\b(saw|available|check|search|listed|showing|found|retry)\b/i.test(q)&&
+          !/\b(not(?! showing)|never|skip|avoid|don't|remove)\b/i.test(q)){
+        const store=storeMention;
+        const compact=x=>x.toLowerCase().replace(/right[ -]?bite/g,'ritebite').replace(/[^a-z0-9]/g,'');
+        const mentions=entry=>[entry.brand,entry.category].some(name=>name&&compact(name)&&compact(q).includes(compact(name)));
+        const targeted=unmatchedBrand?.action.brand&&mentions(unmatchedBrand.action)?unmatchedBrand:null;
+        if(targeted&&(!pending||pending.brandAction)){
+          return propose({...targeted.next,brandAction:{...targeted.action,store}},false,
+            'Recheck '+targeted.next.items[targeted.action.index].name+' at '+store+' only? Up to ₹1 reserved.');
+        }
+        if(!pending){
+          const candidates=plan.items.map((item,index)=>({index,brand:item.brand,
+            category:item.name,exclude:item.excludeVariant})).filter(mentions);
+          if(candidates.length===1){
+            const info=candidates[0], current=plan.items[info.index];
+            const known=comparisons.get(info.index)?.offers.find(o=>o.store===store);
+            if(known)return say('I found '+known.name+' at '+store+' for '+money(known.price)+' before fees. It’s in the offer menu.');
+            if(info.brand&&info.exclude){
+              info.category=current.name.replace(info.brand,'').trim()||current.name;
+              return propose({...plan,brandAction:{...info,store}},false,
+                'Recheck '+current.name+' at '+store+' only? Up to ₹1 reserved.');
+            }
+          }
+        }
+      }
+      if(pending?.brandAction&&!pending.brandAction.brand&&
+          /^(?:yes[,\s]+)?(?:i can try |try |show me )?(?:any |an?)?other (?:brand|plan|option)s?[.! ]*$/i.test(q))return await decide(true);
       if(pending&&confirmsItem(q,plan.items,pending.items))return await decide(true);
-      if(pending&&/^(yes|yes please|please do that|do that|apply( changes)?|ok(ay)?|confirm|go ahead|haan|han|हाँ|हां|जी हाँ|कर दो)[.!।, ]*$/i.test(q))return await decide(true);
-      if(pending&&/^(no|no thanks|cancel|keep current basket|nahi|नहीं)[.!।, ]*$/i.test(q))return decide(false);
+      if(pending&&/^(yes(?:[, ]+yes)+|haan(?:[, ]+haan)+|हाँ(?:[, ]+हाँ)+|yes[, ]+that one|हाँ[, ]+वही|haan (?:wahi|wo)(?: wala)?|yes|yes please|please do that|do that|apply( changes)?|ok(ay)?|confirm|go ahead|haan|han|हाँ|हां|जी हाँ|कर दो)[.!।, ]*$/i.test(q))return await decide(true);
+      if(pending&&/^(no(?:[, ]+no)+|no[, ]+keep it|नहीं[, ]+रहने दो|nahi (?:usko )?rehne do|no|no thanks|cancel|keep current basket|nahi|नहीं)[.!।, ]*$/i.test(q))return decide(false);
       const budget=q.match(/^(?:set |change |my |new |bring it )*(?:budget|limit|under|within)(?: to| is| of)?\s*(?:₹|rs\.?|inr)?\s*(\d{1,7})$/i);
-      const command=cleanCommand(q);
-      const base=pending||plan;
+      const turn=followUp(q,plan.items,priorFocus,s.removalChoices,pending);
+      s.removalChoices=null;
+      s.focus=turn.focus;
+      if(turn.question){s.removalChoices=turn.choices;return say(turn.question)}
+      const command=turn.command;
+      const base=turn.restart?plan:pending||plan;
       if(!pending&&english){
         if(/^(?:apply (?:the )?savings|use (?:the )?cheapest(?: basket)?)$/i.test(command)){
           if(applySavings)return applySavings.click();
@@ -2201,26 +2420,39 @@ function mountAsk(state){
           ' ('+item.quantity+') across all stores? Say yes to check prices or no to keep it.');
       }
       const removal=resolveRemoval(command,base.items,s.lastRemoval);
+      if(removal?.message&&!browserDemo&&!/accordingly$/i.test(command)&&/\b(?:and|aur|then)\s+(?:double|halve|change|make|set|increase|reduce|add|replace|swap)\b/i.test(command)&&
+          !/\b(?:never|not|don't|except)\b/i.test(command))return await askModel();
       if(removal){
-        if(removal.message){say(removal.message);return}
+        if(removal.message){
+          if(/^Which /i.test(removal.message)){
+            const named=base.items.filter(i=>removal.message.includes(i.name)).map(i=>i.name);
+            s.removalChoices=named.length?named:base.items.map(i=>i.name);
+          }
+          say(removal.message);return
+        }
         const items=base.items.filter(i=>!removal.names.includes(i.name));
         const owned=removal.owned?[...new Set([...base.owned,...removal.names])]:base.owned;
-        propose({...base,items,owned},!pending&&!removal.confirm,
-          removal.confirm?'Remove '+removal.names.join(', ')+' across all stores? Say yes or no.':'');
+        propose({...base,items,owned},!pending&&!removal.confirm&&!turn.inferred,
+          (removal.confirm||turn.inferred)?'Remove '+removal.names.join(', ')+' across all stores? Say yes or no.':'');
         return;
       }
       const addition=resolveAddition(command,base);
       if(addition){
         if(addition.message){say(addition.message);return}
         if(browserDemo){
+          if(addition.plan.items.some((i,j)=>i.id&&i.quantity!==base.items[j]?.quantity))return say('Use the list builder to change sample quantities.');
           const items=addition.plan.items.map(i=>i.id?i:demoAddition(i));
           if(items.some(i=>!i))return say('Use whole sample packs of milk, bread, eggs, paneer, chips, cola, atta or rice.');
           addition.plan.items=items;
         }
-        return propose(addition.plan,!pending);
+        return propose(addition.plan,!pending&&!turn.inferred);
       }
       if(!plan.items.length){say('Your list is empty. Try "add milk" or undo.');return}
       const local=!pending&&english;
+      const amountEdit=messageBudget(q);
+      if(!pending&&amountEdit&&/^(?:change my limit|set (?:my )?budget|budget|बजट)/i.test(q)&&
+         /^(?:[.!। ]*|[. ]*keep everything on the list[.! ]*| kar do,? items same rakhna| कर दो,? कोई चीज़ मत हटाना।?)$/i.test(q.slice(amountEdit.end)))
+        return propose({...plan,budget:amountEdit.amount},true);
       if(local&&budget&&+budget[1]>0&&+budget[1]<=1000000)propose({...plan,budget:+budget[1]},true);
       else if(local&&/^(why|explain).*(store|winner|blinkit|zepto|instamart)/i.test(q)){
         say(explainStore());
@@ -2241,6 +2473,11 @@ function mountAsk(state){
         }
         if(browserDemo)return say(review?reviewSummary():'Try a suggested question, change the budget, or add or remove a sample product. Free-form AI runs in the local app.');
         const {goal,items,budget:limit,people,owned,constraints}=plan;
+        const evidence=items.map((item,i)=>({item:item.name,
+          stores:['blinkit','zepto','instamart'].map(store=>{
+            const match=comparisons.get(i)?.offers.find(o=>o.store===store);
+            return match?[store,match.name.slice(0,90),match.pack,match.price]:[store,'no verified listing'];
+          })}));
         const picks=items.map((_,i)=>{
           const o=selected.get(i);
           if(!o)return null;
@@ -2254,7 +2491,7 @@ function mountAsk(state){
         const photo=attached?await askImage.encode():undefined;
         const res=await fetch(attached?'/photo-ask':'/ask',{method:'POST',headers:{'Content-Type':'application/json'},signal,
           body:JSON.stringify({photo,action:review?'review':'edit',plan:{goal,items,budget:limit,people,owned,constraints},language:language.value,pending,
-            comparison:'Avoid recommending '+(s.avoid.join(', ')||'no excluded brands')+'. '+readResult().mode+' · '+$('storeRace').innerText,message:q,history,picks})});
+            evidence,comparison:'Avoid recommending '+(s.avoid.join(', ')||'no excluded brands')+'. '+readResult().mode+' · '+$('storeRace').innerText,message:q,history,picks})});
         const data=await res.json();
         if(signal.aborted)return;
         s.elapsed=Math.round(performance.now()-start);
@@ -2268,12 +2505,24 @@ function mountAsk(state){
           say((english?reviewSummary()+'\n':'')+(data.issues.length?data.issues.join('\n'):'Gemma 4 flagged no additional concerns.'));
           if(english&&suggestions().length)option('See replacements',()=>{choices.replaceChildren();alternatives();option('Back',reset)});
         }else{
+          if(data.shopping&&!data.change){
+            const lost=plan.items.filter(i=>!data.shopping.items.some(n=>n.name===i.name));
+            if(lost.length>1&&
+               /\b(?:have|paas|already|remove|delete|drop)\b/i.test(q)&&
+               lost.some(i=>!q.toLowerCase().includes(i.name.toLowerCase()))){
+              return say('I couldn’t verify which items to remove. Your basket is unchanged. Which items do you already have?');
+            }
+          }
           if(data.decision&&pending)return await decide(data.decision==='apply');
           const reply=data.question||(data.shopping?null:data.answer);
           voiceCode=data.language||'en-IN';
           if(reply){say(reply);voiceReply=reply}
           if(data.shopping){
-            propose(data.shopping);
+            if(data.change){
+              const {brand,category,exclude}=data.change;
+              propose({...data.shopping,brandAction:data.change},false,
+                'Check '+brand+' '+category+' across all three stores, excluding '+exclude+'? I’ll keep the rest of your basket.');
+            }else propose(data.shopping);
             voiceReply=s.history.at(-1)[1];
             voiceCode='en-IN';
           }
@@ -2303,14 +2552,73 @@ function mountAsk(state){
 }
 
 
+// References expire on a topic change. Never use an assistant's list of suggestions as consent.
+function followUp(message,items,focus=[],choices,pending){
+  let command=cleanCommand(message);
+  const names=items.map(i=>i.name);
+  const norm=x=>' '+x.toLowerCase().replace(/[^\p{L}\p{M}\d]+/gu,' ').trim()+' ';
+  const mentioned=names.filter(n=>norm(command).includes(norm(n)));
+  const correction=command.match(/^(?:no[, ]+|actually[, ]+|i meant )(?:(?:please )?remove )?(?:just |only )?(.+)$/i);
+  if(pending&&correction&&mentioned.length&&
+      names.some(name=>!pending.items.some(i=>i.name===name))&&
+      !/\b(keep|add|instead of|except|not|don't)\b/i.test(command)){
+    const target=correction[1].replace(/ (?:only|instead)$/i,'');
+    if(target.split(/\s*(?:,|\band\b|\baur\b)\s*/i).every(t=>names.some(n=>norm(t)===norm(n))))
+      return {command:'remove '+target,focus:mentioned,restart:true,inferred:true};
+  }
+  if(choices?.length){
+    const valid=choices.filter(n=>names.includes(n));
+    const reply=command.replace(/^(?:the |just |only )/i,'').replace(/ (?:one|please)$/i,'');
+    const idx=['first','second','third','fourth'].indexOf(reply.toLowerCase());
+    const ordinal=valid.length<names.length&&idx>=0?valid[idx]:null;
+    const both=/^(both|dono|both of them)$/i.test(reply)&&valid.length===2;
+    const parts=reply.split(/\s*(?:,|\band\b|\baur\b)\s*/i);
+    if(ordinal||both||parts.every(p=>valid.some(n=>norm(n)===norm(p)))){
+      const targets=ordinal?[ordinal]:both?valid:parts;
+      return {command:'remove '+targets.join(' and '),focus:targets,inferred:true};
+    }
+  }
+  const ref=command.match(/^(?:(?:can|could|would) you )?(?:please )?(remove|drop|delete|double|halve|take out) (it|that|them|those|both|these|that one|those two)(?: from (?:the |my )?(?:basket|list|cart))?(?: and (?:make|adjust|update) it accordingly)?$/i);
+  if(ref){
+    const prior=(focus||[]).filter(n=>names.includes(n));
+    const single=/^(it|that|that one)$/i.test(ref[2]);
+    const remove=!/^(double|halve)$/i.test(ref[1]);
+    if((prior.length===1&&single)||remove&&!single&&prior.length>=2&&(!/both|two/i.test(ref[2])||prior.length===2))
+      return {command:ref[1]+' '+prior.join(' and '),focus:prior,inferred:true};
+    if(remove&&prior.length>1)return {question:'Which should I remove — '+prior.join(' or ')+'?',choices:prior,focus:[]};
+    if(!remove)return {question:'Which item should I '+ref[1]+'?',focus:[]};
+  }
+  return {command,focus:mentioned};
+}
+
 // Resolve the whole request against the current list before changing any row.
 function resolveRemoval(message,items,previous){
   const text=cleanCommand(message).toLowerCase()
+    .replace(/\s+and (?:make|adjust|update|change)(?: it| the basket| the list)? accordingly$/,'')
     .replace(/\s+from\s+(?=[^.!?]*(?:everywhere|every else|all stores|all (?:three|3)|blinkit.*zepto.*instamart|zepto.*instamart.*blinkit))[^.!?]+(?:\.\s*because i have it)?$/,'');
   if(/\bfrom (?:only )?(?:blinkit|zepto|instamart)\b/.test(text)&&/\b(remove|delete|drop)\b/.test(text))
     return {message:'The list is shared across stores. Say "remove [item] from all stores" to change it everywhere. Nothing changed.'};
+  if(/(?:^|\s)(?:मत|नहीं|nahi|mat|never|don't|not)\s+(?:हटा|निकाल|hata|nikal|remove|drop|delete)/i.test(text))
+    return {message:'Okay, I kept your list unchanged.'};
+  // "Rehne do" can mean keep it or leave it out. Never delete on that alone.
+  const uncertain=text.match(/^([^,]+?)\s+(?:rehne (?:do|de)|रहने दो)(?:\s|,|$)/i);
+  if(uncertain){
+    const matches=items.filter(i=>i.name.toLowerCase()===uncertain[1].trim());
+    if(matches.length===1)return {names:[matches[0].name],confirm:true};
+    return {message:'Which item should I keep or remove? Nothing changed.'};
+  }
   const negated=/\b(?:do not|don['’]?t|never|mat|not)\s+(?:remove|delete|drop|hatao|hata)\b/.test(text);
   if(negated)return {message:'Okay, I kept your list unchanged.'};
+  // Resolve ownership before the model can mistake an exclusion for a new list.
+  const owned=text.match(/^(?:(?:i|we)\s+)?(?:already\s+)?have\s+(.+?)\s*[,.;]?\s+(?:(?:so|and|now)\s+)?(?:(?:can|could|would|will) you\s+)?(?:please\s+)?(?:remove|delete|drop|take out)\s+(?:it|them|those|these|both|these items|those items)(?:\s+from (?:the |my )?(?:shopping list|list|basket|cart))?$/);
+  const home=text.match(/^(?:mere|hamare) paas (.+?) (?:hai|hain)[, ]+(?:toh? )?(?:inhe |unhe |dono )?(?:hata do|hatao|nikal do)$/);
+  if(owned||home){
+    const names=(owned||home)[1].replace(/\s+(?:already|at home|at my place)$/,'').trim();
+    if(/\b(?:no|not|except|without|only|or|but|add|keep|replace|remove|it|them|those|these|don't)\b/.test(names))
+      return {message:'Which items should I remove? Nothing changed.'};
+    const result=resolveRemoval('remove '+names,items,null);
+    return result?.names?{...result,owned:true,confirm:true}:result||{message:'Which items should I remove? Nothing changed.'};
+  }
   const prefix=/^(?:no[, ]+)?(?:(?:you say that |i said |i meant |actually )?i want (?:you )?to |(?:can|could|would|will) you |you |just )?(?:please )?(remove|delete|drop|take out|i already have)\s+(.+)$/i;
   const match=text.match(prefix);
   const suffix=text.match(/^(.+?)\s+(?:ko\s+)?(?:hata do|hatao|nikal do|remove kar do|\u0939\u091f\u093e \u0926\u094b)$/u);
@@ -2322,6 +2630,8 @@ function resolveRemoval(message,items,previous){
   const aliases={masala:'spices',masale:'spices',spice:'spices',namak:'salt',tel:'oil',
     '\u0928\u092e\u0915':'salt','\u0924\u0947\u0932':'oil','\u092e\u0938\u093e\u0932\u0947':'spices'};
   const normal=x=>x.toLowerCase().trim().replace(/^(?:the|my) /,'');
+  if(reference&&previous.some(name=>items.some(i=>normal(i.name)===normal(name))))
+    return {message:'Which items should I remove? Nothing changed.'};
   const parts=reference?previous.map(normal):target.split(/\s*(?:[,;&]|\band\b|\baur\b|\u0914\u0930)\s*/u).filter(Boolean).map(normal);
   const names=new Set();
   let confirm=false;
@@ -2350,7 +2660,35 @@ function resolveRemoval(message,items,previous){
 
 
 function cleanCommand(message){
-  return message.trim().replace(/[.?!\u0964]+$/u,'')
+  // Only translate complete grocery tokens. Unknown brands stay intact.
+  const grocery={चाय:'tea',chai:'tea',चावल:'rice',chawal:'rice',मक्खन:'butter',मकखन:'butter',
+    kilo:'kg',चीनी:'sugar',cheeni:'sugar',दूध:'milk',doodh:'milk',अंडे:'eggs',अंडा:'eggs',ande:'eggs',anda:'eggs',
+    नमक:'salt',नमकीन:'namkeen',आटा:'flour',पनीर:'paneer',केले:'bananas',ब्रेड:'bread',
+    लीटर:'litre',किलो:'kg',ग्राम:'g',पैकेट:'pack'};
+  return message.trim()
+    .replace(/[\p{L}\p{M}]+/gu,t=>Object.hasOwn(grocery,t.toLowerCase())?grocery[t.toLowerCase()]:t)
+    .replace(/[.?!।]+$/u,'')
+    .replace(/,?\s+(?:thanks|yaar|this time|पहले से है|as well)$/i,'')
+    .replace(/^(?:get rid of|skip) /i,'remove ')
+    .replace(/^i (?:do not|don't|don’t) need (.+?) anymore$/i,'remove $1')
+    .replace(/^(?:सूची में से|लिस्ट से)\s+/,'')
+    .replace(/\s+(?:cancel karna hai|नहीं चाहिए अब|निकाल देना)$/i,' hata do')
+    .replace(/\s+(?:dono|दोनों|को|both)(?=\s+(?:list se|हटा|निकाल|hata|nikaal))/i,'')
+    .replace(/\s+list se (?=hata|nikal)/i,' ')
+    .replace(/^(take out|remove|drop|delete) both /i,'$1 ')
+    .replace(/^throw in /i,'add ')
+    .replace(/\bbags? of\b/i,'packs of')
+    .replace(/[.,]?\s+(?:i have (?:those|them)|mere paas hain?|ये सब घर पर हैं|please)$/i,'')
+    .replace(/^(?:मेरी सूची से|वो)\s+/,'')
+    .replace(/\s+(?:list se|सभी जगह से)\s+(?=hata|हटा)/i,' ')
+    .replace(/\s+(?:har store se|sabhi stores se)$/i,'')
+    .replace(/(?:निकाल दो|हटा देना|nikaal do|hata dena)$/i,'hata do')
+    .replace(/जैतून का तेल/g,'olive oil').replace(/पारमेज़ान/g,'parmesan').replace(/चीज़/g,'cheese')
+    .replace(/कोल्ड ड्रिंक|ठंडा/g,'cold drink').replace(/बिस्कुट/g,'biscuit').replace(/मारी /g,'Marie ')
+    .replace(/मसाले/g,'spices').replace(/([a-z]+) (salt|namak) aur /i,'$1, $2 aur ')
+    .replace(/^(.+?)\s+(?:hata ke|की जगह)\s+(?:koi aur|कोई और)\s+(.+?)\s+(?:add kar do|रख दो)$/i,'replace $1 with another $2')
+    .replace(/\banother kind of\b/i,'another')
+    .replace(/[.?!\u0964]+$/u,'')
     .replace(/^(?:(?:so|okay|ok|uh+|um+|hey kosha)[,\s]+)+/i,'')
     .replace(/^i (?:wanted|want) (?:you )?to (?:like )?(?:uh+ |um+ )?/i,'')
     .replace(/\b([a-z]{3,})(?:\s+\1)+\b/gi,'$1').trim();
@@ -2358,16 +2696,101 @@ function cleanCommand(message){
 
 // Keep simple additions local. New price lookups still require approval.
 function resolveAddition(command,plan){
+  // Interpret relative operations against one unambiguous existing row.
+  const factor=command.match(/^(double|halve) (?:the )?(.+)$/i)||
+    command.replace(/^(.+?) (double|दोगुना|आधा) (?:kar (?:de|do)|कर दो)$/i,'$2 $1').match(/^(double|दोगुना|आधा) (.+)$/i);
+  if(factor){
+    const name=factor[2].toLowerCase();
+    const matching=plan.items.filter(i=>i.name.toLowerCase()===name);
+    if(matching.length!==1)return null;
+    const old=matching[0],m=old.quantity.match(/^(\d+(?:\.\d+)?)\s*(kg|g|l|litres?|ml|pcs?|pieces?|packs?)$/i);
+    if(!m)return null;
+    const n=Number(m[1])*(/^(halve|आधा)$/i.test(factor[1]) ? 0.5 : 2);
+    if(n>10000||(!Number.isInteger(n)&&/^(p)/i.test(m[2])))return null;
+    const items=plan.items.map(i=>i===old?{...i,quantity:n+' '+m[2]}:i);
+    return {plan:{...plan,items}};
+  }
+  // Treat increments and absolute quantities as different operations.
+  const numbers={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,ek:1,do:2,teen:3,chaar:4,paanch:5,chhe:6,saat:7,aath:8,nau:9,das:10,दस:10,नौ:9,आठ:8,सात:7,एक:1,दो:2,तीन:3,चार:4,पाँच:5,छह:6};
+  const normalize=t=>t.toLowerCase().replace(/^anda$/,'eggs').replace(/दूध|doodh/g,'milk').replace(/अंडे|ande\b/g,'eggs')
+    .replace(/ब्रेड/g,'bread').replace(/लीटर/g,'litre').replace(/[\p{L}\p{M}]+/gu,x=>Object.hasOwn(numbers,x)?numbers[x]:x);
+  command=command
+    .replace(/^can we bump (.+) up to (\S+)$/i,'make $1 $2 pieces')
+    .replace(/^change the (.+?) count to (\S+)$/i,(_,item,n)=>'make '+(item.toLowerCase()==='egg'?'eggs':item)+' '+n+' pieces')
+    .replace(/^cut (?:the )?(.+) down to a (?:kilo|kg)$/i,'make $1 1 kg')
+    .replace(/^(.+?) (?:ko )?(\S+) (?:kilo|kg) (?:karna hai|कर दो)$/i,'make $1 $2 kg')
+    .replace(/^(.+?) (?:ka qty |बस )?(?:half|आधा) litre (?:rakh|रखना)$/i,'make $1 500 ml')
+    .replace(/^(.+?) (?:एक |ek )?dozen$/i,'make $1 12 pcs')
+    .replace(/^अब कुल एक दर्जन (.+?) कर दो$/,'make $1 12 pcs')
+    .replace(/^(\S+) (.+?) (loaf|jar|can|bottle|pack) list mein daal de$/i,'add $1 $3 of $2')
+    .replace(/^([\p{L}\p{M}-]+) (?:का |ka )?(\S+) (pack|loaf|gm|g|kg|ml|litre) (?:भी |bhi )?(?:रख दो|जोड़ दो|add (?:karo|krna)|list mein daal de)$/iu,'add $2 $3 of $1')
+    .replace(/^(?:पाव|paav) kg (.+?) जोड़ना$/i,'add 250 g of $1')
+    .replace(/^(\S+) (.+?) भी डाल दो$/,'add $1 $2')
+    .replace(/^(\S+) (kg|g|ml|litre) (.+?) (?:और चाहिए|aur add kar(?:do| do))$/i,'add $1 $2 of $3')
+    .replace(/^add (\S+) gm /i,'add $1 g ');
+  if(/^add /i.test(command))command=command.replace(/^add (\S+) /i,(_,n)=>'add '+normalize(n)+' ');
+  const volume=command.match(/^i need an extra (litre|liter|kg) of (.+)$/i)||
+    command.replace(/^एक litre और (.+) डाल दो$/,'litre $1').match(/^(litre) (.+)$/i);
+  if(volume){
+    const m=plan.items.filter(i=>i.name.toLowerCase()===volume[2].toLowerCase());
+    const old=m[0]?.quantity.match(/^(\d+(?:\.\d+)?)\s*(l|litres?|liters?|kg)$/i);
+    if(m.length!==1||!old||(/^kg$/i.test(volume[1])!==/^kg$/i.test(old[2])))return null;
+    command='make '+m[0].name+' '+(+old[1]+1)+' '+volume[1];
+  }
+  // Explicit corrections: verify the stated previous count against the basket.
+  const correction=command.match(/^(\S+) (\S+) की जगह (\S+) (?:कर देना|कर दो)$/u)||
+    command.replace(/^(\S+) (\S+) ki jagah (\S+) (?:chahiye|kar do)$/i,'$2 $1 की जगह $3 कर दो')
+      .match(/^(\S+) (\S+) की जगह (\S+) कर दो$/u);
+  if(correction){
+    const rows=plan.items.filter(i=>i.name.toLowerCase()===normalize(correction[1]));
+    const prior=rows[0]?.quantity.match(/^(\d+)\s*(pcs?|pieces?)$/i);
+    if(rows.length!==1||!prior||Number(prior[1])!==Number(normalize(correction[2])))return null;
+    command='make '+rows[0].name+' '+correction[3]+' pcs';
+  }
+  const increment=command.match(/^add (?:another\s+)?(\S+)\s+(?:more\s+)?(.+)$/i)||
+    command.match(/^(\S+) (.+?) (?:aur|और) (?:daal do|add karo|जोड़ दो)$/i);
+  const absolute=command.match(/^make (?:the )?(.+?) (\S+) (litres?|liters?|kg|ml|g|pcs|pieces?)(?: and add (.+))?$/i)||
+    command.match(/^(.+?) (\S+) (litres?|liters?|लीटर|kg|ml|g|pcs|pieces?) (?:kar do|कर दो)(?: (?:aur|और) (.+))?$/i);
+  if(increment||absolute){
+    const name=normalize(absolute?absolute[1]:increment[2]);
+    const n=Number(normalize(absolute?absolute[2]:increment[1]));
+    const found=plan.items.filter(i=>i.name.toLowerCase()===name);
+    if(found.length===1&&Number.isInteger(n)&&n>0&&n<=10000){
+      const old=found[0],count=old.quantity.match(/^(\d+)\s*(pcs?|pieces?|packs?)$/i);
+      if(!absolute&&(!count||/^pack/i.test(count[2])))return {message:'What total quantity and unit should I use?'};
+      const unit=absolute?normalize(absolute[3]).replace(/^lit(?:re|er)s?$/,'L'):count[2];
+      const dimension=u=>/^(kg|g)$/i.test(u)?'mass':/^(ml|l|litres?|liters?)$/i.test(u)?'volume':/^pack/i.test(u)?'pack':'pieces';
+      if(absolute&&dimension(old.quantity.replace(/^[\d.]+\s*/,''))!==dimension(unit))return null;
+      const total=absolute?n:Number(count[1])+n;
+      if(total>10000)return null;
+      const items=plan.items.map(i=>i===old?{...i,quantity:total+' '+unit}:i);
+      if(absolute?.[4]){
+        const extra=normalize(absolute[4].replace(/ (?:add karo|भी जोड़ दो|जोड़ दो)$/,''))
+          .replace(/^(?:a|an) /,'1 ').replace(/^([a-z -]+) (?:ka|ke|ki) (\d+) (\w+)$/,'$2 $3 $1');
+        const parsed=extra.match(/^(\d+) (?:(loaf|loaves|bottles?|cans?|jars?|packs?|pcs|pieces?|kg|g|ml|litres?) (?:of )?)?([a-z][a-z -]*)$/);
+        if(!parsed||+parsed[1]<1||+parsed[1]>10000||items.length>=15)return null;
+        const [,number,measure,product]=parsed;
+        if(/\b(and|or|aur|except|without|not|remove|instead|but)\b/.test(product)||
+           items.some(i=>i.name.toLowerCase()===product))return null;
+        const defaultUnit=product==='bread'?'loaf':product==='eggs'?'pcs':null;
+        if(!measure&&!defaultUnit)return null;
+        items.push({name:product,quantity:number+' '+(measure||defaultUnit)});
+      }
+      return {plan:{...plan,items,owned:plan.owned.filter(x=>!items.some(i=>i.name.toLowerCase()===x.toLowerCase()))}};
+    }
+    if(/^add (another|.+ more) /i.test(command))return null;
+  }
+  if(/^(?:don't|never|do not|what if)\b/i.test(command))return null;
   const m=command.match(/^(?:(?:can|could|would|will) you )?(?:please )?add\s+(.+)$/i);
   if(!m)return null;
   const target=m[1].replace(/(?:,? please)?$/i,'').replace(/\s+to (?:the |my )?(?:shopping list|list|basket|cart)$/i,'');
-  if(/\b(?:remove|replace|instead|without|except|under|budget|from|with|if|it|them|that|more|some|cheapest|best|of these)\b/i.test(target))return null;
+  if(/\b(?:remove|replace|instead|without|except|under|budget|from|with|if|it|them|that|more|some|cheapest|best|of these|not|never|don't|cancel|instead|unless)\b/i.test(target))return null;
   const items=[...plan.items],owned=[...plan.owned];
   for(const part of target.split(/\s*(?:[,;&]|\band\b)\s*/i)){
     const numbers=['one','two','three','four','five','six','seven','eight','nine','ten'];
     const normalized=part.replace(/^(one|two|three|four|five|six|seven|eight|nine|ten)\s+/i,
       word=>(numbers.indexOf(word.trim().toLowerCase())+1)+' ').replace(/^(?:a|an|the)\s+/i,'');
-    const parsed=normalized.match(/^(?:(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pieces?|packs?|packets?)?\s+(?:of )?)?([a-z][a-z -]{0,65})$/i);
+    const parsed=normalized.match(/^(?:(\d+(?:\.\d+)?)\s*(kg|g|ml|l|litres?|loaves|loaf|jars?|cans?|bottles?|pieces?|packs?|packets?)?\s+(?:of )?)?([a-z][a-z -]{0,65})$/i);
     if(!parsed||/^(half|dozen|kilos?|litres?|liters?|grams?|bottles?|boxes?|bags?|more)\b/i.test(parsed[3]))return null;
     const name=parsed[3].trim().replace(/^(cold|soft) drinks?$/i,'Soft drink'),key=name.toLowerCase();
     if(/^(ear ?buds?|buds|this|those|something|anything|another|these)$/.test(key))return null;
@@ -2509,28 +2932,48 @@ function setupBasketTools(list,signal){
   };
   launch.hidden=$('agentHint').hidden=!askLanguages.agent;
   const host=$('agentHost');
-  function closeAgent(){host.replaceChildren();launch.textContent='Open hosted voice guide'}
+  let generation=0;
+  function closeAgent(){
+    generation++;host.replaceChildren();launch.disabled=false;
+    launch.textContent='Open voice guide';launch.setAttribute('aria-expanded','false');
+  }
+  launch.closeGuide=closeAgent;
+  closeAgent();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)closeAgent()},{signal});
   signal.addEventListener('abort',closeAgent,{once:true});
   launch.disabled=false;
   launch.onclick=async()=>{
-    if(host.childElementCount)return closeAgent();
-    launch.disabled=true;
+    if(host.childElementCount){$('talkState').textContent='';return closeAgent()}
+    const request=++generation;
+    launch.dispatchEvent(new Event('guideopen'));
+    launch.setAttribute('aria-expanded','true');launch.disabled=true;launch.textContent='Connecting…';
     try{
       const config=await (await fetch('/agent-widget',{signal})).json();
       if(!config['app-id'])throw Error('Missing widget configuration.');
       if(!customElements.get('sarvam-widget'))await new Promise((resolve,reject)=>{
-        const script=document.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/@sarvam/voice-agents-embed@1.0.0/index.js';
-        script.integrity='sha384-P6Wo3WEJPwO7WIRFZ+ehF/nb+EOT82WdXnMGMhWwxDHSSCXjwqclh7tH/xp+YNDR';
-        script.crossOrigin='anonymous';
-        script.onload=resolve;script.onerror=()=>reject(Error('Could not load the voice guide.'));
-        document.head.append(script);
+        // Embed 1.0.0 reads base-url but drops it when constructing the call.
+        // Pin the original bytes, then pass the local session endpoint to the SDK.
+        const integrity='sha384-P6Wo3WEJPwO7WIRFZ+ehF/nb+EOT82WdXnMGMhWwxDHSSCXjwqclh7tH/xp+YNDR';
+        fetch('https://cdn.jsdelivr.net/npm/@sarvam/voice-agents-embed@1.0.0/index.js',{integrity,signal})
+          .then(r=>r.text()).then(source=>{
+            const start='createConversation(config, apiKey, {';
+            if(source.split(start).length!==2)throw Error('Unexpected widget version');
+            const js=source.replace(start,start+'baseUrl: location.origin + "/voice-session/",')
+              .replace('const [isExpanded, setIsExpanded] = reactExports.useState(false);',
+                       'const [isExpanded, setIsExpanded] = reactExports.useState(true);')
+              .replace(/console\.log\(/g,'void (');
+            const script=document.createElement('script');
+            script.src=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+            script.onload=()=>{URL.revokeObjectURL(script.src);resolve()};
+            script.onerror=()=>{URL.revokeObjectURL(script.src);reject(Error('Voice guide unavailable'))};
+            document.head.append(script);
+          }).catch(reject);
       });
-      if(signal.aborted||!$('ask').checkVisibility())return;
+      if(signal.aborted||request!==generation||!$('ask').checkVisibility())return;
       const widget=document.createElement('sarvam-widget');
       for(const [k,v] of Object.entries(config))widget.setAttribute(k,v);
-      host.append(widget);launch.textContent='Close voice guide';
-    }catch(e){if(!signal.aborted)out.textContent=e.message}
-    finally{if(!signal.aborted)launch.disabled=false}
+      host.append(widget);launch.textContent='Close voice guide';launch.setAttribute('aria-expanded','true');
+    }catch(e){if(!signal.aborted&&request===generation)$('talkState').textContent='Guide unavailable. Try the chat mic.'}
+    finally{if(!signal.aborted&&request===generation){launch.disabled=false;if(!host.childElementCount)closeAgent()}}
   };
 }

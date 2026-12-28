@@ -35,3 +35,43 @@ Use one topic per chat as needed. Start with the matching heading and the specif
 
 ## CI verification
 Check the next hosted Offline checks run for 101 passing tests after the dependency fix.
+
+- [x] Add shopping penguin to Ask Kosha and verify mobile and desktop.
+
+- [x] Recompute store totals and winner for approved replacements.
+
+- [x] Verify independent store comparisons with two produce replacements.
+
+- [x] Draft 50 parallel shopping scenarios in three languages.
+
+- [x] Offline evaluation dashboard and prediction replay.
+- [x] Improve Hindi and Hinglish budget handling and explicit pack counts. Re-run evaluation.
+
+- [ ] Test unseen queries and score captured model outputs independently.
+
+- [x] Freeze and score 200 new offline cases. Live model performance remains unmeasured.
+
+- [x] Improve multilingual amounts, product distinctions, preferences and basket commands on the 200-case regression set.
+- [ ] Collect independently written queries and evaluate the real conversation flow with saved predictions.
+
+- [x] Replay water and Fanta item limit and over-limit approval in desktop and mobile browsers.
+
+- [x] Raise the Mindcase reservation ceiling by INR 50 to INR 350.
+
+- [x] Verify brand changes, reuse cached listings and handle repeated confirmations and store-specific rechecks.
+
+- Verify one live Cowork breakfast command after deployment and check response language and timing.
+
+- Verify hosted voice session and microphone handoff with real widget.
+
+- Test real spoken guidance and provision authenticated hosting before enabling remote paid sessions.
+
+- Try hands-free meal planning and basket edits on a physical phone.
+
+- Expand ownership tests to more multilingual speech transcripts.
+
+- Evaluate live multi-turn conversations against expected basket states and track unintended removals.
+
+- [x] Raise Mindcase lifetime cap to INR 450 without resetting ledger.
+
+- [x] Refresh README, desktop/mobile screenshots and static release build.

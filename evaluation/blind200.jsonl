@@ -1,0 +1,200 @@
+{"id": "B001", "language": "English", "query": "Need poha and peanuts under 275 rupees for the hostel.", "task": "budget", "expected": 275, "context": ""}
+{"id": "B002", "language": "English", "query": "Can you do a bottle of soda and two limes for ₹90?", "task": "budget", "expected": 90, "context": ""}
+{"id": "B003", "language": "English", "query": "We've got Rs. 1,250 for this month's cleaning supplies.", "task": "budget", "expected": 1250, "context": ""}
+{"id": "B004", "language": "English", "query": "Keep it below three hundred and fifty for the fruit bowl.", "task": "budget", "expected": 350, "context": ""}
+{"id": "B005", "language": "English", "query": "Lunch for 3, cap it at 499 bucks.", "task": "budget", "expected": 499, "context": ""}
+{"id": "B006", "language": "English", "query": "Tea, biscuits and paper cups, max 180 please.", "task": "budget", "expected": 180, "context": ""}
+{"id": "B007", "language": "English", "query": "Nothing over ₹800 for a power bank.", "task": "budget", "expected": 800, "context": ""}
+{"id": "B008", "language": "English", "query": "Got 240 to spend on sandwich stuff, no mayo.", "task": "budget", "expected": 240, "context": ""}
+{"id": "B009", "language": "English", "query": "1.2k is my limit for dry fruits.", "task": "budget", "expected": 1200, "context": ""}
+{"id": "B010", "language": "English", "query": "INR 600 for the entire order including delivery.", "task": "budget", "expected": 600, "context": ""}
+{"id": "B011", "language": "English", "query": "Looking for a small toothpaste within 75.", "task": "budget", "expected": 75, "context": ""}
+{"id": "B012", "language": "English", "query": "Try to stay under 450 for 2 kg of oranges and some apples.", "task": "budget", "expected": 450, "context": ""}
+{"id": "B013", "language": "English", "query": "Budget: 999. Find a charging cable and wall adapter.", "task": "budget", "expected": 999, "context": ""}
+{"id": "B014", "language": "English", "query": "I'd like a birthday cake for less than 300.", "task": "budget", "expected": 300, "context": ""}
+{"id": "B015", "language": "English", "query": "Make it ₹220 instead of ₹320 for the laundry stuff.", "task": "budget", "expected": 220, "context": ""}
+{"id": "B016", "language": "English", "query": "I only have a hundred and fifty for breakfast tomorrow.", "task": "budget", "expected": 150, "context": ""}
+{"id": "B017", "language": "English", "query": "6 guests tonight, ₹650 total for finger food.", "task": "budget", "expected": 650, "context": ""}
+{"id": "B018", "language": "English", "query": "Coffee sachets for the week. Can't spend more than Rs 85.", "task": "budget", "expected": 85, "context": ""}
+{"id": "B019", "language": "English", "query": "Budget of 400 for a basic first aid kit.", "task": "budget", "expected": 400, "context": ""}
+{"id": "B020", "language": "English", "query": "Keep the total for diapers below 1,000 rupees.", "task": "budget", "expected": 1000, "context": ""}
+{"id": "B021", "language": "Hindi", "query": "साढ़े सात सौ में हफ़्ते भर की सब्ज़ी आ जाएगी?", "task": "budget", "expected": 750, "context": ""}
+{"id": "B022", "language": "Hindi", "query": "सवा सौ रुपये की सीमा है, बच्चों के लिए फल लेने हैं।", "task": "budget", "expected": 125, "context": ""}
+{"id": "B023", "language": "Hindi", "query": "अस्सी रुपये तक का छोटा साबुन और टूथपेस्ट दिखाना।", "task": "budget", "expected": 80, "context": ""}
+{"id": "B024", "language": "Hindi", "query": "बारह सौ से ज़्यादा नहीं हैं, चावल और दाल चाहिए।", "task": "budget", "expected": 1200, "context": ""}
+{"id": "B025", "language": "Hindi", "query": "बजट ३५० है। इडली का सामान चाहिए।", "task": "budget", "expected": 350, "context": ""}
+{"id": "B026", "language": "Hindi", "query": "दो हज़ार तक में महीने भर का राशन बताओ।", "task": "budget", "expected": 2000, "context": ""}
+{"id": "B027", "language": "Hindi", "query": "₹५५० में चार लोगों का नाश्ता और चाय।", "task": "budget", "expected": 550, "context": ""}
+{"id": "B028", "language": "Hindi", "query": "मेरे पास साढ़े चार सौ हैं, कुछ सूखे मेवे दिखाओ।", "task": "budget", "expected": 450, "context": ""}
+{"id": "B029", "language": "Hindi", "query": "६० रुपये तक का एक नमकीन पैकेट चाहिए।", "task": "budget", "expected": 60, "context": ""}
+{"id": "B030", "language": "Hindi", "query": "ढाई सौ से कम में दो बोतल आम का रस ढूँढो।", "task": "budget", "expected": 250, "context": ""}
+{"id": "B031", "language": "Hindi", "query": "नौ सौ के अंदर सर्दियों की क्रीम और शैम्पू चाहिए।", "task": "budget", "expected": 900, "context": ""}
+{"id": "B032", "language": "Hindi", "query": "पौने दो सौ में क्या पनीर और मटर मिलेंगे?", "task": "budget", "expected": 175, "context": ""}
+{"id": "B033", "language": "Hindi", "query": "एक सौ रु. तक में बर्तन धोने का साबुन।", "task": "budget", "expected": 100, "context": ""}
+{"id": "B034", "language": "Hindi", "query": "तेरह सौ का बजट है, घर की सफ़ाई का सामान चाहिए।", "task": "budget", "expected": 1300, "context": ""}
+{"id": "B035", "language": "Hindi", "query": "पहले पाँच सौ कहा था, अब तीन सौ ही खर्च करने हैं।", "task": "budget", "expected": 300, "context": ""}
+{"id": "B036", "language": "Hindi", "query": "रात के खाने पर 850 से ज़्यादा खर्च नहीं करना है।", "task": "budget", "expected": 850, "context": ""}
+{"id": "B037", "language": "Hindi", "query": "सात सौ में दस लोगों के लिए ठंडाई का सामान लेना है।", "task": "budget", "expected": 700, "context": ""}
+{"id": "B038", "language": "Hindi", "query": "डेढ़ हज़ार रुपये में मिक्सर मिलेगा क्या?", "task": "budget", "expected": 1500, "context": ""}
+{"id": "B039", "language": "Hindi", "query": "दही और बूंदी मिलाकर ९५ से कम रखो।", "task": "budget", "expected": 95, "context": ""}
+{"id": "B040", "language": "Hindi", "query": "पांच सौ तक का उपहार बताओ, कल जन्मदिन है।", "task": "budget", "expected": 500, "context": ""}
+{"id": "B041", "language": "Hinglish", "query": "Dhai sau tak mein maggi aur ketchup mil jayega?", "task": "budget", "expected": 250, "context": ""}
+{"id": "B042", "language": "Hinglish", "query": "Bhai 120 rs mein ek decent facewash dikha.", "task": "budget", "expected": 120, "context": ""}
+{"id": "B043", "language": "Hinglish", "query": "5 log hai, 500 ke andar chaat ka jugaad karo", "task": "budget", "expected": 500, "context": ""}
+{"id": "B044", "language": "Hinglish", "query": "Ghar ka ration chahiye, budget 1.5k hai", "task": "budget", "expected": 1500, "context": ""}
+{"id": "B045", "language": "Hinglish", "query": "320 se zyada nahi dena coconut water ke liye", "task": "budget", "expected": 320, "context": ""}
+{"id": "B046", "language": "Hinglish", "query": "Only 75 bache hain yaar, wafers aur juice?", "task": "budget", "expected": 75, "context": ""}
+{"id": "B047", "language": "Hinglish", "query": "Saadhe chhe sau mein dry fruits ka combo dikhao", "task": "budget", "expected": 650, "context": ""}
+{"id": "B048", "language": "Hinglish", "query": "400 max rakhna, do shampoo bottle leni hain", "task": "budget", "expected": 400, "context": ""}
+{"id": "B049", "language": "Hinglish", "query": "Under 199 koi achha phone stand hai kya?", "task": "budget", "expected": 199, "context": ""}
+{"id": "B050", "language": "Hinglish", "query": "Nau sau ka budget hai for baby wipes and diapers", "task": "budget", "expected": 900, "context": ""}
+{"id": "B051", "language": "Hinglish", "query": "Ek hazaar tak mein ghee chahiye, local bhi chalega", "task": "budget", "expected": 1000, "context": ""}
+{"id": "B052", "language": "Hinglish", "query": "Bhai ₹230 mein burger buns aur patties la do", "task": "budget", "expected": 230, "context": ""}
+{"id": "B053", "language": "Hinglish", "query": "Budget 600 tha but ab 450 kar de for snacks", "task": "budget", "expected": 450, "context": ""}
+{"id": "B054", "language": "Hinglish", "query": "700 mein 3 din ka tiffin plan bata do", "task": "budget", "expected": 700, "context": ""}
+{"id": "B055", "language": "Hinglish", "query": "3 hundred ke neeche ek steel ki bottle chahiye", "task": "budget", "expected": 300, "context": ""}
+{"id": "B056", "language": "Hinglish", "query": "Bas dedh sau rupaye hai, kuch meetha mil sakta hai?", "task": "budget", "expected": 150, "context": ""}
+{"id": "B057", "language": "Hinglish", "query": "INR 1,250 ka cap hai, gym snacks suggest karo", "task": "budget", "expected": 1250, "context": ""}
+{"id": "B058", "language": "Hinglish", "query": "180 tak ki instant coffee koi bhi brand", "task": "budget", "expected": 180, "context": ""}
+{"id": "B059", "language": "Hinglish", "query": "Mere paas ₹110 hi hain, dahi aur sev aa jayega?", "task": "budget", "expected": 110, "context": ""}
+{"id": "B060", "language": "Hinglish", "query": "350 me chai party ka samaan, approx 8 log", "task": "budget", "expected": 350, "context": ""}
+{"id": "B061", "language": "English", "query": "Find a 500 ml water bottle under 15 minutes away.", "task": "no cap", "expected": null, "context": ""}
+{"id": "B062", "language": "English", "query": "Get me 2 packs of 100 paper napkins each.", "task": "no cap", "expected": null, "context": ""}
+{"id": "B063", "language": "English", "query": "The shampoo was ₹180 last week. What's today's price?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B064", "language": "English", "query": "I need sunscreen SPF 50 and a 100 g moisturiser.", "task": "no cap", "expected": null, "context": ""}
+{"id": "B065", "language": "English", "query": "Deliver 750 g of grapes to 560034 before 6.", "task": "no cap", "expected": null, "context": ""}
+{"id": "B066", "language": "Hindi", "query": "सौ ग्राम बादाम और दो सौ ग्राम किशमिश चाहिए।", "task": "no cap", "expected": null, "context": ""}
+{"id": "B067", "language": "Hindi", "query": "पिछली बार तेल १६० रुपये का था, आज क्या भाव है?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B068", "language": "Hindi", "query": "पिन ८००००१ पर पचास कप मिलेंगे?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B069", "language": "Hindi", "query": "दो किलो चीनी और आधा किलो सूजी, दाम बताओ।", "task": "no cap", "expected": null, "context": ""}
+{"id": "B070", "language": "Hindi", "query": "साढ़े तीन लीटर दूध कितने का पड़ेगा?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B071", "language": "Hinglish", "query": "Kal 250 rupaye ka tha paneer, aaj kitna hai?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B072", "language": "Hinglish", "query": "1 kg mein kitne kiwi aate hain roughly?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B073", "language": "Hinglish", "query": "Sector 62 mein 2 bread aur 10 eggs milenge?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B074", "language": "Hinglish", "query": "100 gram wali haldi ke 3 packet dikha", "task": "no cap", "expected": null, "context": ""}
+{"id": "B075", "language": "Hinglish", "query": "Party 8 baje hai 20 log aa rahe hain, chips kitne lu?", "task": "no cap", "expected": null, "context": ""}
+{"id": "B076", "language": "English", "query": "Sort detergent powders from lowest price to highest.", "task": "preference", "expected": "price", "context": ""}
+{"id": "B077", "language": "English", "query": "For olive oil, which costs less per litre?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B078", "language": "English", "query": "Show the highest rated dog food available.", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B079", "language": "English", "query": "Whatever costs the least for a box of tissues.", "task": "preference", "expected": "price", "context": ""}
+{"id": "B080", "language": "English", "query": "I want the most grams of cornflakes for my money.", "task": "preference", "expected": "value", "context": ""}
+{"id": "B081", "language": "English", "query": "Choose the floor cleaner with the strongest customer reviews.", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B082", "language": "English", "query": "Give me the cheapest instant noodles, brand doesn't matter.", "task": "preference", "expected": "price", "context": ""}
+{"id": "B083", "language": "English", "query": "Which of these nappies has the lowest cost per diaper?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B084", "language": "English", "query": "Pick a mop based on ratings, not the discount.", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B085", "language": "English", "query": "Show a low-cost alternative to this coffee.", "task": "preference", "expected": "price", "context": ""}
+{"id": "B086", "language": "English", "query": "Compare these garbage bags by price per piece.", "task": "preference", "expected": "value", "context": ""}
+{"id": "B087", "language": "English", "query": "Best-rated frozen peas, please.", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B088", "language": "English", "query": "On a tight budget. Find the least expensive oats.", "task": "preference", "expected": "price", "context": ""}
+{"id": "B089", "language": "English", "query": "Best value pack of kitchen towels?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B090", "language": "English", "query": "Which honey has the most stars on average?", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B091", "language": "Hindi", "query": "सबसे कम कीमत वाला रिफाइंड तेल चाहिए।", "task": "preference", "expected": "price", "context": ""}
+{"id": "B092", "language": "Hindi", "query": "एक लीटर के हिसाब से कौन सा फिनाइल सस्ता पड़ेगा?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B093", "language": "Hindi", "query": "लोगों ने किस घी को सबसे अच्छे अंक दिए हैं?", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B094", "language": "Hindi", "query": "सबसे सस्ते काजू कौन से हैं?", "task": "preference", "expected": "price", "context": ""}
+{"id": "B095", "language": "Hindi", "query": "हर सौ ग्राम का भाव देखकर बिस्कुट चुनो।", "task": "preference", "expected": "value", "context": ""}
+{"id": "B096", "language": "Hindi", "query": "अच्छी रेटिंग वाली अगरबत्ती दिखाओ।", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B097", "language": "Hindi", "query": "कम से कम पैसे में एक झाड़ू लेनी है।", "task": "preference", "expected": "price", "context": ""}
+{"id": "B098", "language": "Hindi", "query": "प्रति किलो कम दाम वाला बेसन बताओ।", "task": "preference", "expected": "value", "context": ""}
+{"id": "B099", "language": "Hindi", "query": "किस ब्रांड के पापड़ की सबसे अच्छी समीक्षाएँ हैं?", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B100", "language": "Hindi", "query": "सस्ती वाली हरी चाय पहले दिखाओ।", "task": "preference", "expected": "price", "context": ""}
+{"id": "B101", "language": "Hindi", "query": "किस पैकेट में एक रुपये में ज़्यादा मूंगफली मिलेगी?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B102", "language": "Hindi", "query": "गुणवत्ता के आधार पर अरहर दाल चुनो।", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B103", "language": "Hindi", "query": "सबसे कम दाम पर छह संतरे कहाँ हैं?", "task": "preference", "expected": "price", "context": ""}
+{"id": "B104", "language": "Hindi", "query": "हर बोतल का खर्च जोड़कर सबसे किफ़ायती बंडल चुनो।", "task": "preference", "expected": "value", "context": ""}
+{"id": "B105", "language": "Hindi", "query": "ग्राहकों की रेटिंग के हिसाब से शहद दिखाओ।", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B106", "language": "Hinglish", "query": "Sabse sasti wali batteries dikha do", "task": "preference", "expected": "price", "context": ""}
+{"id": "B107", "language": "Hinglish", "query": "Per wash ka kharcha kis laundry liquid ka kam hai?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B108", "language": "Hinglish", "query": "Reviews dekh ke ek shampoo pick karna", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B109", "language": "Hinglish", "query": "Low price wala tissue roll chahiye, fancy nahi", "task": "preference", "expected": "price", "context": ""}
+{"id": "B110", "language": "Hinglish", "query": "Kaunsa cheese pack paisa vasool hai?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B111", "language": "Hinglish", "query": "Sabse zyada stars wala muesli konsa hai?", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B112", "language": "Hinglish", "query": "Chepest available water can bhejo", "task": "preference", "expected": "price", "context": ""}
+{"id": "B113", "language": "Hinglish", "query": "Almonds per kg compare karna, packet price nahi", "task": "preference", "expected": "value", "context": ""}
+{"id": "B114", "language": "Hinglish", "query": "Top-rated dish soap dikha yaar", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B115", "language": "Hinglish", "query": "Kam daam ki bread chalegi, white ya brown dono", "task": "preference", "expected": "price", "context": ""}
+{"id": "B116", "language": "Hinglish", "query": "Kis diaper pack ka ek piece sabse kam padta hai?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B117", "language": "Hinglish", "query": "Quality first, price baad mein, acha honey batao", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B118", "language": "Hinglish", "query": "Sasta sa room freshener dikha do", "task": "preference", "expected": "price", "context": ""}
+{"id": "B119", "language": "Hinglish", "query": "Per 100 ml mein juice ka rate kaunsa better hai?", "task": "preference", "expected": "value", "context": ""}
+{"id": "B120", "language": "Hinglish", "query": "Customers ka favourite, highest rated coffee chahiye", "task": "preference", "expected": "quality", "context": ""}
+{"id": "B121", "language": "English", "query": "Please drop tea from my basket.", "task": "remove", "expected": "tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B122", "language": "English", "query": "I don't need sugar anymore.", "task": "remove", "expected": "sugar", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B123", "language": "English", "query": "Take out both tea and sugar.", "task": "remove", "expected": "tea,sugar", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B124", "language": "English", "query": "Delete the butter please", "task": "remove", "expected": "butter", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B125", "language": "English", "query": "Skip rice this time", "task": "remove", "expected": "rice", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B126", "language": "English", "query": "Could you remove the tea from the cart?", "task": "remove", "expected": "tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B127", "language": "English", "query": "Get rid of sugar and butter, thanks.", "task": "remove", "expected": "sugar,butter", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B128", "language": "English", "query": "Uh, I already have rice.", "task": "remove", "expected": "rice", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B129", "language": "English", "query": "Add four more eggs.", "task": "edit", "expected": "eggs:10 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B130", "language": "English", "query": "Can we bump eggs up to nine?", "task": "edit", "expected": "eggs:9 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B131", "language": "English", "query": "Make the rice 3 kg.", "task": "edit", "expected": "rice:3 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B132", "language": "English", "query": "Cut the rice down to a kilo.", "task": "edit", "expected": "rice:1 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B133", "language": "English", "query": "Double the eggs.", "task": "edit", "expected": "eggs:12 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B134", "language": "English", "query": "Make milk three liters please.", "task": "edit", "expected": "milk:3 L", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B135", "language": "English", "query": "I need an extra litre of milk.", "task": "edit", "expected": "milk:2 L", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B136", "language": "English", "query": "Change the egg count to 4.", "task": "edit", "expected": "eggs:4 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B137", "language": "English", "query": "Please add two packets of salt.", "task": "add", "expected": "salt:2 packs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B138", "language": "English", "query": "Add 500 g of paneer to the cart", "task": "add", "expected": "paneer:500 g", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B139", "language": "English", "query": "Can you add one kg of tomatoes?", "task": "add", "expected": "tomatoes:1 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B140", "language": "English", "query": "Throw in three bags of chips as well.", "task": "add", "expected": "chips:3 packs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B141", "language": "Hindi", "query": "चाय हटा दो।", "task": "remove", "expected": "tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B142", "language": "Hindi", "query": "चावल निकाल देना, पहले से है।", "task": "remove", "expected": "rice", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B143", "language": "Hindi", "query": "मक्खन और चीनी दोनों हटा दो।", "task": "remove", "expected": "butter,sugar", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B144", "language": "Hindi", "query": "अंडे नहीं चाहिए अब।", "task": "remove", "expected": "eggs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B145", "language": "Hindi", "query": "सूची में से दूध निकाल दो।", "task": "remove", "expected": "milk", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B146", "language": "Hindi", "query": "चाय रहने दो दुकान पर, घर में बहुत है।", "task": "remove", "expected": "tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B147", "language": "Hindi", "query": "चीनी को हटा देना।", "task": "remove", "expected": "sugar", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B148", "language": "Hindi", "query": "चावल और चाय निकाल दो।", "task": "remove", "expected": "rice,tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B149", "language": "Hindi", "query": "दूध तीन लीटर कर दो।", "task": "edit", "expected": "milk:3 L", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B150", "language": "Hindi", "query": "दो अंडे और जोड़ दो।", "task": "edit", "expected": "eggs:8 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B151", "language": "Hindi", "query": "चावल दोगुना कर दो।", "task": "edit", "expected": "rice:4 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B152", "language": "Hindi", "query": "दूध बस आधा लीटर रखना।", "task": "edit", "expected": "milk:500 ml", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B153", "language": "Hindi", "query": "अंडे छह की जगह दस कर देना।", "task": "edit", "expected": "eggs:10 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B154", "language": "Hindi", "query": "चावल एक किलो कर दो।", "task": "edit", "expected": "rice:1 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B155", "language": "Hindi", "query": "अब कुल एक दर्जन अंडे कर दो।", "task": "edit", "expected": "eggs:12 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B156", "language": "Hindi", "query": "एक लीटर और दूध डाल दो।", "task": "edit", "expected": "milk:2 L", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B157", "language": "Hindi", "query": "नमक का एक पैकेट भी रख दो।", "task": "add", "expected": "salt:1 pack", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B158", "language": "Hindi", "query": "पाव किलो पनीर जोड़ना।", "task": "add", "expected": "paneer:250 g", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B159", "language": "Hindi", "query": "छह केले भी डाल दो।", "task": "add", "expected": "bananas:6 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B160", "language": "Hindi", "query": "दो किलो आटा और चाहिए।", "task": "add", "expected": "flour:2 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B161", "language": "Hinglish", "query": "Tea ko hata do", "task": "remove", "expected": "tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B162", "language": "Hinglish", "query": "Sugar nikal do please", "task": "remove", "expected": "sugar", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B163", "language": "Hinglish", "query": "Chawal cancel karna hai", "task": "remove", "expected": "rice", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B164", "language": "Hinglish", "query": "Butter remove kar do", "task": "remove", "expected": "butter", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B165", "language": "Hinglish", "query": "Milk aur tea dono list se hatao", "task": "remove", "expected": "milk,tea", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B166", "language": "Hinglish", "query": "Rice rehne de bhai, mere ghar pe already pada hai, list se nikaal", "task": "remove", "expected": "rice", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B167", "language": "Hinglish", "query": "Eggs hatao", "task": "remove", "expected": "eggs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B168", "language": "Hinglish", "query": "Tea aur butter nikaal do yaar", "task": "remove", "expected": "tea,butter", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B169", "language": "Hinglish", "query": "Milk 4 litre kar do", "task": "edit", "expected": "milk:4 L", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B170", "language": "Hinglish", "query": "3 eggs aur add karo", "task": "edit", "expected": "eggs:9 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B171", "language": "Hinglish", "query": "Rice ko 5 kilo karna hai", "task": "edit", "expected": "rice:5 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B172", "language": "Hinglish", "query": "Doodh double kar de", "task": "edit", "expected": "milk:2 L", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B173", "language": "Hinglish", "query": "Chhe ande ki jagah das chahiye", "task": "edit", "expected": "eggs:10 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B174", "language": "Hinglish", "query": "Rice 1 kg kar do", "task": "edit", "expected": "rice:1 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B175", "language": "Hinglish", "query": "Ek anda aur daal do", "task": "edit", "expected": "eggs:7 pcs", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B176", "language": "Hinglish", "query": "Milk ka qty half litre rakh", "task": "edit", "expected": "milk:500 ml", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L, sugar 2 kg"}
+{"id": "B177", "language": "Hinglish", "query": "Add 1 pack of salt please", "task": "add", "expected": "salt:1 pack", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B178", "language": "Hinglish", "query": "Paneer 200 gm bhi add krna", "task": "add", "expected": "paneer:200 g", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B179", "language": "Hinglish", "query": "Ek kilo cheeni aur add kardo", "task": "add", "expected": "sugar:1 kg", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B180", "language": "Hinglish", "query": "Do bread loaf list mein daal de", "task": "add", "expected": "bread:2 loaves", "context": "tea 1 pack, butter 1 pack, rice 2 kg, eggs 6 pcs, milk 1 L"}
+{"id": "B181", "language": "English", "query": "Find 200 grams of plain tofu.", "task": "match", "expected": true, "context": "", "product": "Tofu", "title": "Fresh Plain Tofu"}
+{"id": "B182", "language": "English", "query": "Looking for fresh mint leaves.", "task": "match", "expected": false, "context": "", "product": "Mint leaves", "title": "Mint Leaves Flavoured Candy"}
+{"id": "B183", "language": "English", "query": "Need 1 kg of regular sugar.", "task": "match", "expected": false, "context": "", "product": "Sugar", "title": "Sugar Free Sweetener"}
+{"id": "B184", "language": "English", "query": "Get a small pack of cumin seeds.", "task": "match", "expected": true, "context": "", "product": "Cumin seeds", "title": "Organic Cumin Seed"}
+{"id": "B185", "language": "English", "query": "Only raw garlic, no seasoning.", "task": "match", "expected": false, "context": "", "product": "Garlic", "title": "Garlic Bread Seasoning"}
+{"id": "B186", "language": "English", "query": "Show whole wheat flour.", "task": "match", "expected": true, "context": "", "product": "Whole wheat flour", "title": "Whole Wheat Atta"}
+{"id": "B187", "language": "English", "query": "I want an actual electric toothbrush.", "task": "match", "expected": false, "context": "", "product": "Electric toothbrush", "title": "Electric Toothbrush Replacement Heads"}
+{"id": "B188", "language": "Hindi", "query": "हरी मिर्च चाहिए, साबुत।", "task": "match", "expected": true, "context": "", "product": "Green chilli", "title": "Hari Mirch"}
+{"id": "B189", "language": "Hindi", "query": "खाने के लिए ताज़ा अदरक चाहिए।", "task": "match", "expected": false, "context": "", "product": "Ginger", "title": "Ginger Tea Premix"}
+{"id": "B190", "language": "Hindi", "query": "आधा किलो पालक देना।", "task": "match", "expected": true, "context": "", "product": "Spinach", "title": "Palak Bunch"}
+{"id": "B191", "language": "Hindi", "query": "सादा दही लेना है, मीठा नहीं।", "task": "match", "expected": false, "context": "", "product": "Curd", "title": "Sweet Curd"}
+{"id": "B192", "language": "Hindi", "query": "रसोई के लिए जीरा चाहिए।", "task": "match", "expected": true, "context": "", "product": "Cumin", "title": "Whole Jeera"}
+{"id": "B193", "language": "Hindi", "query": "ताज़ी फूलगोभी चाहिए।", "task": "match", "expected": false, "context": "", "product": "Cauliflower", "title": "Frozen Cauliflower Florets"}
+{"id": "B194", "language": "Hindi", "query": "एक किलो काले चने चाहिए।", "task": "match", "expected": true, "context": "", "product": "Black chickpeas", "title": "Kala Chana"}
+{"id": "B195", "language": "Hinglish", "query": "Nariyal paani chahiye, shampoo nahi", "task": "match", "expected": false, "context": "", "product": "Coconut water", "title": "Coconut Water Hydrating Shampoo"}
+{"id": "B196", "language": "Hinglish", "query": "Moongfali ka tel lena hai", "task": "match", "expected": true, "context": "", "product": "Groundnut oil", "title": "Peanut Oil"}
+{"id": "B197", "language": "Hinglish", "query": "Orange fruit chahiye juice mat bhejna", "task": "match", "expected": false, "context": "", "product": "Orange", "title": "Orange Juice"}
+{"id": "B198", "language": "Hinglish", "query": "Elaichi ka packet dikha do", "task": "match", "expected": true, "context": "", "product": "Cardamom", "title": "Green Elaichi"}
+{"id": "B199", "language": "Hinglish", "query": "Mujhe asli strawberry chahiye, jam nahi", "task": "match", "expected": false, "context": "", "product": "Strawberry", "title": "Strawberry Jam"}
+{"id": "B200", "language": "Hinglish", "query": "Bhai baking soda chahiye cake ke liye", "task": "match", "expected": true, "context": "", "product": "Baking soda", "title": "Baking Soda Food Grade"}

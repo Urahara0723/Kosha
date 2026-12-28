@@ -106,3 +106,13 @@ assert.deepEqual(winners('balanced',0,duel({price:40600,rating:2,reviews:500,...
 const spend=[...duel({price:30000},{price:34000}),...duel({price:1100},{price:500})];
 assert.deepEqual(winners('balanced',0,spend),['blinkit']);
 console.log('Balanced cost, review confidence, budget and pack checks passed');
+
+const pohaList=['Poha','Onion','Green Chilli','Cumin Seeds','Turmeric Powder','Lemon','Salt','Oil','Coriander Leaves'].map(name=>({name}));
+assert.match(resolveRemoval('So can you please remove it from the basket and make it accordingly.',pohaList).message,/Which items/);
+for(const sentence of ['Have oil and coriander leaves, so can you please remove it?', 'I already have oil and coriander leaves at home, remove them from the basket.', 'Mere paas tel aur coriander leaves hai, dono hata do']){
+  const edit=resolveRemoval(sentence,pohaList);
+  assert.deepEqual(edit.names,['Oil','Coriander Leaves']);
+  assert.ok(edit.confirm&&edit.owned);
+}
+assert.ok(!resolveRemoval('I have oil and pepper, please remove them',pohaList).names);
+assert.ok(!resolveRemoval('I have oil but not salt, remove it',pohaList).names);

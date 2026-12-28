@@ -52,7 +52,7 @@ class ProductTests(unittest.TestCase):
             self.assertTrue(products.search('Rice','110065')['cached'])
             blocked=products.search('Olive Oil','110065')
             self.assertTrue(blocked['budgetBlocked'])
-            self.assertEqual(blocked['ceilingPaise'],30000)
+            self.assertEqual(blocked['ceilingPaise'],45000)
             self.assertNotIn(('olive oil','110065'),products.CACHE)
             network.assert_not_called()
 
@@ -73,15 +73,15 @@ class ProductTests(unittest.TestCase):
     def test_lowered_ceiling_preserves_existing_reservations(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(products,'DB',Path(tmp)/'test.db'), \
                 patch.object(products,'CACHE',{}), patch.object(products,'call') as network:
-            self.assertEqual(products.LIMIT_PAISE, 30000)
+            self.assertEqual(products.LIMIT_PAISE, 45000)
             with patch('kosha.mindcase_budget.LIMIT_PAISE', 200000):
-                products.reserve(products.DB, 30600)
+                products.reserve(products.DB, 45600)
             self.assertTrue(products.search('Milk','110065')['budgetBlocked'])
             network.assert_not_called()
             with self.assertRaises(PermissionError):
                 products.reserve(products.DB, 100)
             db = sqlite3.connect(products.DB)
-            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0], 30600)
+            self.assertEqual(db.execute('SELECT SUM(paise) FROM reservations').fetchone()[0], 45600)
             db.close()
 
     def test_checkpoint_counts_later_attempts_and_preserves_originals(self):
@@ -95,11 +95,11 @@ class ProductTests(unittest.TestCase):
             db.execute('INSERT INTO billing_checkpoint VALUES (1,200,2000)')
             db.commit()
             self.assertEqual(accounted(db),11600)
-            self.assertEqual(products.reserve(path,13400),5000)
-            self.assertEqual(products.reserve(path,5000),0)
+            self.assertEqual(products.reserve(path,23400),10000)
+            self.assertEqual(products.reserve(path,10000),0)
             with self.assertRaises(PermissionError):
                 products.reserve(path,1)
-            self.assertEqual(accounted(db),30000)
+            self.assertEqual(accounted(db),45000)
             self.assertEqual(db.execute('SELECT count(*) FROM reservations').fetchone()[0],298)
             db.close()
 

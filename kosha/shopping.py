@@ -1,5 +1,6 @@
 """Validate an open shopping plan before showing it or computing a sample quote."""
 import re
+from .brands import canonical, search_label
 from .intent import quote, CATALOG
 
 
@@ -22,6 +23,27 @@ DRINK_BRAND = r"\b(?:coca[ -]?cola|coke|pepsi|sprite|fanta|limca|mirinda|7[ -]?u
 def generic_drink_request(text):
     return bool(re.search(DRINK, text, re.I) and not re.search(
         DRINK_BRAND + r"|\b(?:diet|sugar|zero|regular|caffeine|light|free|orange|lemon|flavou?r|brand|avoid|except|without)\b", text, re.I))
+
+
+# A currency amount immediately describing an item is local to that line.
+# Do not capture a quantity ("20 bottles") or an overall "under Rs 20" limit.
+MONEY = r"(?:₹\s*(\d{1,6})|(?:rs\.?|inr)\s*(\d{1,6})|(\d{1,6})\s*(?:rupees?|rs\.?|inr|rupaye|rupay|रुपये|रुपए))"
+
+
+def item_limit(source, name):
+    tokens = re.findall(r"[a-z0-9]+", name.casefold())
+    if not tokens:
+        return None
+    key = next((x for x in tokens if x not in {"a", "one", "bottle", "pack", "soft", "drink", "packaged", "drinking"}), None)
+    if not key:
+        return None
+    for m in re.finditer(r"(?<![\w.])"+MONEY+r"(?![\w.])", source, re.I):
+        before, after = source[:m.start()], source[m.end():]
+        if re.search(r"(?:budget|under|within|total|max|up to|limit|बजट)\s*[:=]?\s*$", before, re.I):
+            continue
+        if re.match(r"\s*(?:(?:ki|ka|wali|wala|की|का|वाली|वाला)\s+)?"+re.escape(key)+r"\b", after, re.I):
+            return int(next(g for g in m.groups() if g))
+    return None
 
 
 def shopping_plan(intent, source=""):
@@ -59,6 +81,8 @@ def shopping_plan(intent, source=""):
                             if word not in {"cold", "soft", "drink", "drinks"})):
             name = "Soft drink"
             item = dict(item, brand=None)
+        if "protein bar" in name.casefold():
+            name = search_label(name, item.get("brand") if isinstance(item.get("brand"),str) else None)
         if name.casefold() in excluded:
             continue
         if name.casefold() in seen:
@@ -66,12 +90,23 @@ def shopping_plan(intent, source=""):
         seen.add(name.casefold())
         row = dict(name=name, quantity=label(item.get("quantity"), 60))
         if item.get("brand"):
-            row["brand"] = label(item["brand"])
+            row["brand"] = canonical(label(item["brand"]))
         if item.get("excludeVariant"):
             row["excludeVariant"] = label(item["excludeVariant"])
+        if row["name"].casefold() in ("water", "water bottle", "bottled water", "drinking water bottle"):
+            if re.search(r"\b(reusable|insulated|steel|flask|sipper|thermos)\b", source, re.I):
+                row["name"] = "Reusable Water Bottle"
+            elif re.search(r"\b(drinking water|packaged water|bottled water|soft drinks?|fanta|sprite|coke|pepsi|cola)\b",source,re.I):
+                row["name"] = "Packaged Drinking Water"
+        price = item_limit(source, row["name"]) if source else item.get("maxUnitPrice")
+        if type(price) is int and 0 < price <= 1000000:
+            row["maxUnitPrice"] = price
         rows.append(row)
     if not rows:
         return {"question": "What else would you like to buy?"}
+    if budget and any(r.get("maxUnitPrice")==budget for r in rows):
+        if not re.search(r"\b(total|budget|overall|combined|altogether|under|within|together)\b|बजट", source, re.I):
+            budget = None
     result = dict(goal=label(intent.get("goal"), 140), items=rows, owned=owned,
                   constraints=constraints, budget=budget, people=people,
                   language="en-IN")
@@ -79,7 +114,7 @@ def shopping_plan(intent, source=""):
                                      "speed","saving","single","brand","health","gift","bulk"):
         result["preference"] = intent["preference"]
     # Only quote exact catalogue names. Never substitute a partial basket.
-    if budget and len(rows) == len(items) and not constraints:
+    if budget and len(rows) == len(items) and not constraints and not any(r.get("maxUnitPrice") for r in rows):
         for item in items:
             code = item.get("id")
             if not isinstance(code, str) or code not in CATALOG:

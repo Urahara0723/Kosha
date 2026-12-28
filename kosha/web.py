@@ -2,6 +2,7 @@
 import json
 import re
 from .products import LIMIT_PAISE, search, expand_store, STORES, merge_rows
+from .brands import contains_brand, search_label
 from .ranking import rank, store_matches
 from .live import offers_for, amount, matches_name
 from .sarvam_tools import attachment_text, tool, widget_config, setting
@@ -61,6 +62,20 @@ class App(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.startswith("/voice-session/"):
+            from .sarvam_tools import voice_path, voice_session
+            config = widget_config()
+            if (not config or getattr(self.server, "preview", False)
+                    or self.headers.get("Host") not in {f"{h}:{self.server.server_port}" for h in ("127.0.0.1", "localhost")}
+                    or self.headers.get("Sec-Fetch-Site") != "same-origin"
+                    or self.headers.get("X-API-Key") != "kosha-local"
+                    or self.path.partition("?")[0] != "/voice-session/"+voice_path(config)):
+                return self.reply(403, {})
+            try:
+                session = voice_session(config)
+            except Exception:
+                return self.reply(502, {"error": "Voice session unavailable."})
+            return self.reply(200, session)
         if self.path == "/agent-widget":
             if getattr(self.server, "preview", False) or self.headers.get("Host") not in {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}:
                 return self.reply(403, {})
@@ -170,12 +185,32 @@ class App(BaseHTTPRequestHandler):
                         and not body.get("brand") and not re.search(r"\b(seed[s]?|powder|spices?|masala)\b", context, re.I)
                         and re.search(r"\b(vegetables?|potato|onion|tomato|lemon|fresh|leaves|bunch|sabzi)\b", context, re.I)):
                     query = "Coriander Leaves"
-                result = search(query, body.get("pin"), refresh=refresh,
-                                cache_only=deep is not None or body.get("cacheOnly") is True)
+                brand = body.get("brand")
+                if isinstance(query,str) and isinstance(brand,str) and brand.strip():
+                    query = search_label(query, brand.strip())
+                # Re-rank a prior same-PIN search before reserving more credits.
+                # Never accept listings from the client as evidence of a price.
+                result = None
+                prior = body.get("priorQuery")
+                if (brand and isinstance(brand, str) and isinstance(prior, str) and prior != query
+                        and not deep and not refresh and body.get("rank") and qty
+                        and not body.get("preferences") and not body.get("maxUnitPrice")):
+                    try:
+                        saved = search(prior, body.get("pin"), cache_only=True)
+                    except ValueError:
+                        saved = None
+                    if saved:
+                        known = offers_for(query, qty, saved)
+                        if any(contains_brand(o["name"], brand) and
+                               (not exclude or not contains_brand(o["name"],exclude)) for o in known):
+                            result = dict(saved, terms=query, cached=True, reusedQuery=prior)
+                if result is None:
+                    result = search(query, body.get("pin"), refresh=refresh,
+                                    cache_only=deep is not None or body.get("cacheOnly") is True)
                 terms = result.get("terms", body["query"])
                 def filtered(rows):
                     return [dict(row, matches=matches_name(terms, row["name"])) for row in rows
-                            if not exclude or exclude.casefold() not in row["name"].casefold()]
+                            if not exclude or not contains_brand(row["name"],exclude)]
                 stores, expanded = {}, []
                 for store, info in result["stores"].items():
                     rows = info.get("rows", [])

@@ -40,6 +40,9 @@ product names, quantities, constraints, pantry items and questions. Never output
 Devanagari or Romanized Hindi. Use short English store search names like Pasta,
 Tomato Puree, Onion, Garlic and Olive Oil. Preserve brand names in Latin script. Budget is integer total INR, people integer, both
 null unless specified. Never invent prices, savings, preferences or brands.
+"Water bottle and 20 rupees Fanta bottle" means packaged drinking water and
+Fanta, each 1 bottle. The price describes Fanta only, so budget is null.
+Keep price words out of product names. A reusable bottle is a separate product.
 If a product has two plausible distinct meanings and context does not resolve
 them, do not guess. Set question to a yes/no clarification, items to [], and
 add "choices":["precise product if yes","precise product if no"]. For example
@@ -50,7 +53,9 @@ products. Use "1 pack" for one pair of earbuds or one pack of cotton buds.
 For explicit lists keep every product including unfamiliar brands. Do not add
 extras. Respect spoken corrections, exclusions and dietary restrictions.
 Dairy Milk is chocolate, not milk. A product alone is sufficient. Use '1 pack'
-when no quantity is given for a direct product. For a meal, recipe or occasion,
+when no quantity is given for a direct product. Preserve explicit package counts
+and sizes as "2 x 750 ml", never "1.5 L". Keep count units like loaves, cans,
+jars, bottles, pairs and cups when no weight or volume is given. For a meal, recipe or occasion,
 infer a practical ingredient list scaled to people, using affordable choices for
 the stated budget. Ask for party size if needed. Put already available items in
 owned and omit them from purchases. Use English product names for owned too.

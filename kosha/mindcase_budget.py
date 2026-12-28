@@ -2,7 +2,7 @@
 import sqlite3
 from contextlib import closing
 
-LIMIT_PAISE = 30_000
+LIMIT_PAISE = 45_000
 
 
 class ReservationLimit(PermissionError):

@@ -19,6 +19,13 @@ class ToolsTests(unittest.TestCase):
         with patch.object(tools, "setting", side_effect=lambda k: "private" if k in ("MINDCASE_API_KEY", "KOSHA_WIDGET_ORG_ID") else k):
             self.assertEqual(tools.widget_config(), {})
 
+    def test_private_voice_proxy(self):
+        with patch.object(tools, "setting", side_effect=lambda k: "secret" if k=="KOSHA_VOICE_SERVER_KEY" else k):
+            config = tools.widget_config()
+            self.assertEqual(config["api-key"], "kosha-local")
+            self.assertNotIn("secret", json.dumps(config))
+            self.assertTrue(tools.voice_path(config).endswith("/apps/KOSHA_WIDGET_APP_ID/url"))
+
     def test_no_agent_without_configuration(self):
         with patch.object(tools,"setting",return_value=""), patch.object(tools,"agent_request") as call:
             with self.assertRaises(ValueError):

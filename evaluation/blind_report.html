@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kosha · Frozen 200</title>
+<style>
+body{font:16px/1.55 system-ui;color:#152c49;margin:auto;max-width:1000px;padding:4vw;background:#f4f7fc}a,b{color:#195bbb}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;margin:14px 0}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}section,details{background:white;border:1px solid #dae4f3;border-radius:15px;padding:18px;margin:10px 0;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+strong{font-size:32px;display:block;color:#195bbb}progress{accent-color:#2564d6;width:100%}small{color:#596b81}select,input{font:inherit;border:1px solid #cad9ed;border-radius:9px;padding:8px;margin:4px 0;max-width:100%;box-sizing:border-box}summary{cursor:pointer;font-weight:600}p{margin:8px 0}h2{font-size:20px;margin:14px 0}mark{color:#993012;background:#fff0de;padding:3px 6px;border-radius:5px}table{width:100%;text-align:left}td,th{padding:6px 3px;border-bottom:1px solid #ecf0f6}
+</style>
+<header><b>KOSHA / SECOND BENCHMARK</b><a href="results.csv">Results CSV</a><a href="manifest.json">Run manifest</a></header>
+<h1>How well do the rules travel?</h1>
+<p>One primary check per case. Synthetic examples written after developing the rules, frozen before the first run. The author knew the implementation. No live model, speech, store or checkout calls.</p>
+<main id="metrics"></main>
+<section><h2>By task and language</h2><table><thead><tr><th>Task</th><th>English</th><th>Hindi</th><th>Hinglish</th><th>All</th></tr></thead><tbody id="scores"></tbody></table>
+<small>Product checks use canonical product names and synthetic titles directly. They do not test translation. Basket edits check local proposals, not committed transactions. Unresolved requests count as misses even when the model could recover.</small></section>
+<h2>Inspect the results</h2>
+<select id="status" aria-label="Status"><option value="fail">Misses</option><option value="pass">Passed</option><option value="">All results</option></select>
+<select id="lang" aria-label="Language"><option value="">All languages</option></select>
+<select id="task" aria-label="Task"><option value="">All tasks</option></select>
+<input id="q" placeholder="Search ID, query or listing" aria-label="Search">
+<p id="count"></p><div id="cases"></div>
+<script>
+const rows=__ROWS__,el=id=>document.getElementById(id);
+function add(p,t,v){const x=document.createElement(t);x.textContent=v;p.append(x);return x}
+const n=rr=>rr.filter(r=>r.passed).length;
+const languages=['English','Hindi','Hinglish'],tasks=[...new Set(rows.map(r=>r.task))];
+for(const [name,rr] of [['All checks',rows],['Language rules',rows.filter(r=>r.task!=='match')],['Product names',rows.filter(r=>r.task==='match')]]){
+ const card=add(el('metrics'),'section',name);
+ add(card,'strong',n(rr)+' / '+rr.length);
+ const p=add(card,'progress','');p.max=rr.length;p.value=n(rr);
+ add(card,'small',(100*n(rr)/rr.length).toFixed(1)+'% passed');
+}
+for(const l of languages)el('lang').add(new Option(l,l));
+for(const t of tasks){
+ el('task').add(new Option(t,t));
+ const tr=add(el('scores'),'tr','');add(tr,'td',t);
+ for(const l of [...languages,'']){
+ const subset=rows.filter(r=>r.task===t&&(!l||r.language===l));
+ add(tr,'td',t==='match'&&l?'—':n(subset)+'/'+subset.length)}
+}
+function show(){
+ const list=rows.filter(r=>(!el('lang').value||r.language===el('lang').value)&&(!el('task').value||r.task===el('task').value)&&(!el('status').value||r.passed===(el('status').value==='pass'))&&[r.id,r.query,r.product,r.title].join(' ').toLowerCase().includes(el('q').value.toLowerCase()));
+ el('count').textContent=list.length+' cases';el('cases').replaceChildren();
+ for(const r of list){
+ const d=add(el('cases'),'details','');add(d,'summary',r.id+' · '+r.query);
+ add(d,'small',r.language+' / '+r.task);
+ if(r.context)add(d,'p','Basket · '+r.context);
+ if(r.title)add(d,'p',r.product+' → '+r.title);
+ add(d,'p','Expected · '+JSON.stringify(r.expected));
+ add(d,r.passed?'b':'mark','Observed · '+JSON.stringify(r.actual));
+ }}
+document.oninput=show;show()
+</script></html>

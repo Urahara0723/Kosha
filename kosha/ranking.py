@@ -3,6 +3,7 @@ from decimal import Decimal
 import json
 import re
 from functools import lru_cache
+from .brands import contains_brand
 from .intent import chat_json
 from .prism import decide
 from .shopping import generic_drink_request
@@ -64,6 +65,15 @@ def compatible(kind, name):
     return False
 
 
+def price_gap(offer, context):
+    cap = context.get("maxUnitPrice")
+    if type(cap) is not int or not 0 < cap <= 1000000:
+        return 0
+    size = amount(context.get("quantity"))
+    units = int(size[1]) if size and size[0] in ("bottle", "can", "count", "pack") else 1
+    return max(0, offer["price"] - cap * 100 * units)
+
+
 def store_matches(query, qty, result, context):
     """Explain gaps using existing rows, with opt-in substitutes separate from ranking."""
     statuses, alternatives = {}, []
@@ -85,17 +95,25 @@ def store_matches(query, qty, result, context):
             possible = [dict(name=r["name"], store=store, price=r["price"], count=1,
                              pack=r["pack"], alternative=True) for r in rows
                         if r["available"] and amount(r["pack"]) and compatible(kind, r["name"])
-                        and (not brand or product_words(brand) <= product_words(r["name"]))]
+                        and (not brand or contains_brand(r["name"],brand))]
         valid = offers_for(query, qty, subset, semantic=True)
-        sizes = {(o["name"], o["pack"]) for o in valid}
+        sizes = {(o["name"], o["pack"]):o for o in valid}
         for o in possible:
             o["difference"] = ("Variant or preference not verified" if (o["name"],o["pack"]) in sizes
                                else "Requested quantity not verified")
+            gap = price_gap(sizes.get((o["name"],o["pack"]),o), context)
+            if gap:
+                o["difference"] = f"₹{gap/100:g} above item limit" + ("" if (o["name"],o["pack"]) in sizes else ". Bottle or pack unverified")
+                o["overLimit"] = True
+                o["verifiedPack"] = (o["name"],o["pack"]) in sizes
             if milk_mismatch(query, o["name"]):
                 o["difference"] = "Different milk variant"
         alternatives.extend(possible)
         if possible:
             issue = "size" if possible[0]["difference"] == "Requested quantity not verified" else "variant"
+            if all(o.get("overLimit") for o in possible):
+                issue = "price"
+                possible.sort(key=lambda o:(not o.get("verifiedPack"), o["price"]))
             statuses[store] = dict(status="alternative", issue=issue, reason=possible[0]["difference"])
         else:
             related = [r for r in rows if matches_name(query, r["name"])]
@@ -106,6 +124,8 @@ def store_matches(query, qty, result, context):
             else:
                 issue, reason = "size", "Could not verify the requested pack or variant"
             statuses[store] = dict(status="unavailable", issue=issue, reason=reason)
+    if context.get("maxUnitPrice"):
+        alternatives.sort(key=lambda o: (not o.get("verifiedPack"), o["price"]))
     result.update(storeMatches=statuses, alternatives=alternatives)
 
 
@@ -130,9 +150,13 @@ def rank(query, qty, result, context):
         return []
     brand = context.get("brand")
     if isinstance(brand, str) and brand:
-        candidates = [o for o in candidates if product_words(brand) <= product_words(o["name"])]
+        candidates = [o for o in candidates if contains_brand(o["name"],brand)]
     if not candidates:
         result["reason"] = "No matching brand in stock for this quantity."
+        return []
+    candidates = [o for o in candidates if not price_gap(o, context)]
+    if not candidates:
+        result["reason"] = "No verified match within the item price limit."
         return []
     payload = json.dumps(dict(product=query, quantity=qty,
         request=str(context.get("request",""))[:400],
@@ -149,7 +173,13 @@ def rank(query, qty, result, context):
                    )
     if kind == "drink" and not brand and not context.get("preferences") and generic_drink_request(request):
         generic = True
-    if generic:
+    if (not context.get("preferences") and
+            re.fullmatch(r"(?:(?:RiteBite|SuperYou) )?protein bars?",query,re.I)):
+        matched = {i for i,o in enumerate(candidates) if re.search(r"\bprotein\b",o["name"],re.I)
+                   and re.search(r"\bbars?\b",o["name"],re.I)}
+        preferred, priority = set(), "price"
+        result["ranker"] = "Brand and product match"
+    elif generic:
         matched = {i for i,o in enumerate(candidates) if compatible(kind,o["name"])}
         preferred, priority = set(), "price"
         result["ranker"] = "Category match"
@@ -183,7 +213,7 @@ def rank(query, qty, result, context):
         size = amount(o["pack"])
         if size and size[0] != "pack":
             kind, n = size
-            scale, label = {"mass":(100,"100 g"),"volume":(100,"100 ml"),"count":(1,"piece"),"bunch":(1,"bunch")}[kind]
+            scale, label = {"mass":(100,"100 g"),"volume":(100,"100 ml"),"count":(1,"piece"),"bunch":(1,"bunch")}.get(kind, (1,kind))
             o["unitPrice"] = float(Decimal(o["price"])*scale/(n*o["count"]))
             o["unit"] = label
     budget = context.get("budget")

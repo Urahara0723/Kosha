@@ -14,5 +14,9 @@ jobs:
         run: python -m pip install -r requirements-voice.txt
       - name: Verify voice and SDK imports
         run: python -c "from websockets.sync.server import serve; from sarvamai import SarvamAI; import httpx"
+      - name: Run browser logic checks
+        run: |
+          node tests/preferences.cjs
+          node tests/shopping_language.cjs
       - name: Run offline tests
         run: python -m unittest discover -s tests -v

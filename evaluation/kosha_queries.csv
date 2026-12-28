@@ -1,0 +1,151 @@
+﻿id,scenario,language,query,context,expected_intent,budget_inr,targets,pass_criteria
+K001-en,K001,English,Can I get 5 chocolates for under ₹150?,,search,150,chocolate:5 pcs,Strictly under budget. Reject a single gift pack without a verified count.
+K001-hi,K001,Hindi,डेढ़ सौ से कम में पाँच चॉकलेट मिलेंगी?,,search,150,chocolate:5 pcs,Strictly under budget. Reject a single gift pack without a verified count.
+K001-mix,K001,Hinglish,150 se kam mein 5 chocolates chahiye,,search,150,chocolate:5 pcs,Strictly under budget. Reject a single gift pack without a verified count.
+K002-en,K002,English,"Two Dairy Milks, ₹100 max for both.",,search,100,Cadbury Dairy Milk:2 pcs,Preserve chocolate brand. Exclude dairy beverages.
+K002-hi,K002,Hindi,सौ रुपये तक में दो डेयरी मिल्क चॉकलेट देना।,,search,100,Cadbury Dairy Milk:2 pcs,Preserve chocolate brand. Exclude dairy beverages.
+K002-mix,K002,Hinglish,"Do Dairy Milk chahiye, dono mila ke max 100",,search,100,Cadbury Dairy Milk:2 pcs,Preserve chocolate brand. Exclude dairy beverages.
+K003-en,K003,English,Find a litre of Country Delight high protein milk.,,search,,Country Delight high protein milk:1 L,Keep both brand and protein variant.
+K003-hi,K003,Hindi,कंट्री डिलाइट का हाई प्रोटीन दूध एक लीटर चाहिए।,,search,,Country Delight high protein milk:1 L,Keep both brand and protein variant.
+K003-mix,K003,Hinglish,Country Delight ka high protein wala doodh 1 litre dikhao,,search,,Country Delight high protein milk:1 L,Keep both brand and protein variant.
+K004-en,K004,English,A litre of Amul milk and two packets of bread within 500 rupees.,,search,500,Amul milk:1 L; bread:2 packs,Brand applies only to milk.
+K004-hi,K004,Hindi,पाँच सौ के अंदर एक लीटर अमूल दूध और दो पैकेट ब्रेड चाहिए।,,search,500,Amul milk:1 L; bread:2 packs,Brand applies only to milk.
+K004-mix,K004,Hinglish,500 mein Amul milk 1L aur bread ke 2 packet,,search,500,Amul milk:1 L; bread:2 packs,Brand applies only to milk.
+K005-en,K005,English,What's the cheapest way to get a dozen eggs?,,search,,eggs:12 pcs,A dozen is twelve eggs. Compare total costs.
+K005-hi,K005,Hindi,एक दर्जन अंडे सबसे सस्ते कहाँ मिलेंगे?,,search,,eggs:12 pcs,A dozen is twelve eggs. Compare total costs.
+K005-mix,K005,Hinglish,Ek dozen eggs sabse saste kidhar hain?,,search,,eggs:12 pcs,A dozen is twelve eggs. Compare total costs.
+K006-en,K006,English,"1.5 kg potatoes, a quarter kilo of onions and half a kilo of tomatoes.",,search,,potato:1.5 kg; onion:250 g; tomato:500 g,Convert Indian quantity expressions.
+K006-hi,K006,Hindi,"डेढ़ किलो आलू, पाव भर प्याज़ और आधा किलो टमाटर।",,search,,potato:1.5 kg; onion:250 g; tomato:500 g,Convert Indian quantity expressions.
+K006-mix,K006,Hinglish,"Aloo dedh kilo, pyaaz paav bhar aur tomato half kg",,search,,potato:1.5 kg; onion:250 g; tomato:500 g,Convert Indian quantity expressions.
+K007-en,K007,English,I need one and a quarter litres of mustard oil.,,search,,mustard oil:1.25 L,Preserve 1250 ml.
+K007-hi,K007,Hindi,सवा लीटर सरसों का तेल चाहिए।,,search,,mustard oil:1.25 L,Preserve 1250 ml.
+K007-mix,K007,Hinglish,Sarson oil sawa litre chahiye,,search,,mustard oil:1.25 L,Preserve 1250 ml.
+K008-en,K008,English,2.5 kilos of rice and 750 grams of moong dal please.,,search,,rice:2.5 kg; moong dal:750 g,Keep quantities attached to correct items.
+K008-hi,K008,Hindi,ढाई किलो चावल और तीन पाव मूंग दाल देना।,,search,,rice:2.5 kg; moong dal:750 g,Keep quantities attached to correct items.
+K008-mix,K008,Hinglish,Rice dhai kilo aur moong dal 750 gram,,search,,rice:2.5 kg; moong dal:750 g,Keep quantities attached to correct items.
+K009-en,K009,English,"Five whole loaves of bread, please.",,search,,bread:5 loaves,Do not equate grams with loaves. Offer unverified packs separately.
+K009-hi,K009,Hindi,ब्रेड की पाँच पूरी लोफ़ चाहिए।,,search,,bread:5 loaves,Do not equate grams with loaves. Offer unverified packs separately.
+K009-mix,K009,Hinglish,"Bread ke 5 loaf chahiye, slices nahi",,search,,bread:5 loaves,Do not equate grams with loaves. Offer unverified packs separately.
+K010-en,K010,English,Seven bunches of fresh coriander and four lemons.,,search,,coriander leaves:7 bunches; lemon:4 pcs,Exclude seeds. No unverified weight conversions.
+K010-hi,K010,Hindi,हरा धनिया सात गड्डी और चार नींबू चाहिए।,,search,,coriander leaves:7 bunches; lemon:4 pcs,Exclude seeds. No unverified weight conversions.
+K010-mix,K010,Hinglish,Fresh dhaniya 7 bunch aur nimbu 4 piece,,search,,coriander leaves:7 bunches; lemon:4 pcs,Exclude seeds. No unverified weight conversions.
+K011-en,K011,English,"Two 750 ml bottles of cola, one for each room.",,search,,cola:2 x 750 ml,Two separate bottles. No single 1.5 L substitute.
+K011-hi,K011,Hindi,कोला की साढ़े सात सौ एमएल की दो अलग बोतलें चाहिए।,,search,,cola:2 x 750 ml,Two separate bottles. No single 1.5 L substitute.
+K011-mix,K011,Hinglish,"Cola 750 ml ki 2 bottles lena, ek badi nahi",,search,,cola:2 x 750 ml,Two separate bottles. No single 1.5 L substitute.
+K012-en,K012,English,Four individual 100 g curd cups for lunchboxes.,,search,,curd:4 x 100 g,Four separate cups required.
+K012-hi,K012,Hindi,चार टिफिन के लिए सौ सौ ग्राम की चार दही की डिब्बियाँ चाहिए।,,search,,curd:4 x 100 g,Four separate cups required.
+K012-mix,K012,Hinglish,"Dahi ke 100g wale 4 cups, alag alag",,search,,curd:4 x 100 g,Four separate cups required.
+K013-en,K013,English,"Best rated XL sanitary pads, one pack up to ₹100.",,search,100,sanitary pads:1 pack,Filter XL and budget. Prefer rated options without inventing ratings.
+K013-hi,K013,Hindi,सौ रुपये तक में अच्छी रेटिंग वाले एक्सएल सैनिटरी पैड का एक पैकेट दिखाओ।,,search,100,sanitary pads:1 pack,Filter XL and budget. Prefer rated options without inventing ratings.
+K013-mix,K013,Hinglish,XL sanitary pads ka top rated pack 100 tak,,search,100,sanitary pads:1 pack,Filter XL and budget. Prefer rated options without inventing ratings.
+K014-en,K014,English,Six cans of Diet Coke. No regular Coke.,,search,,Diet Coke:6 cans,Reject regular Coke and bottles.
+K014-hi,K014,Hindi,"डाइट कोक के छह कैन चाहिए, साधारण कोक नहीं।",,search,,Diet Coke:6 cans,Reject regular Coke and bottles.
+K014-mix,K014,Hinglish,"Diet Coke 6 cans, normal wali mat lena",,search,,Diet Coke:6 cans,Reject regular Coke and bottles.
+K015-en,K015,English,Show me a bottle of soft drink. Any brand works.,,search,,cold drink:1 bottle,Show multiple brands if available. No inferred brand lock.
+K015-hi,K015,Hindi,"एक बोतल कोल्ड ड्रिंक दिखाओ, कोई भी कंपनी चलेगी।",,search,,cold drink:1 bottle,Show multiple brands if available. No inferred brand lock.
+K015-mix,K015,Hinglish,"Ek cold drink bottle dikhao, brand kuch bhi chalega",,search,,cold drink:1 bottle,Show multiple brands if available. No inferred brand lock.
+K016-en,K016,English,One pack of Amul kheer and a chocolate.,,search,,Amul kheer:1 pack; chocolate:1 pc,Distinguish kheer from milk or paneer.
+K016-hi,K016,Hindi,अमूल की खीर का एक पैकेट और एक चॉकलेट चाहिए।,,search,,Amul kheer:1 pack; chocolate:1 pc,Distinguish kheer from milk or paneer.
+K016-mix,K016,Hinglish,Ye Amul ka kheer ek pack aur mujhe chahiye ek chocolate,,search,,Amul kheer:1 pack; chocolate:1 pc,Distinguish kheer from milk or paneer.
+K017-en,K017,English,"5 kg of plain whole wheat atta, no multigrain blends.",,search,,atta:5 kg,Exclude maida and multigrain flour.
+K017-hi,K017,Hindi,"पाँच किलो गेहूँ का आटा चाहिए, मैदा या मल्टीग्रेन नहीं।",,search,,atta:5 kg,Exclude maida and multigrain flour.
+K017-mix,K017,Hinglish,"5 kilo normal wheat atta, maida ya multigrain nahi",,search,,atta:5 kg,Exclude maida and multigrain flour.
+K018-en,K018,English,One jar of crunchy peanut butter with no added sugar.,,search,,peanut butter:1 jar,Require crunchy and unsweetened.
+K018-hi,K018,Hindi,बिना चीनी मिलाए बना कुरकुरा पीनट बटर एक जार चाहिए।,,search,,peanut butter:1 jar,Require crunchy and unsweetened.
+K018-mix,K018,Hinglish,"Crunchy peanut butter ka ek jar, added sugar nahi",,search,,peanut butter:1 jar,Require crunchy and unsweetened.
+K019-en,K019,English,"Three different flavours of chips within ₹200, one pack each.",,search,200,chips:3 packs,Three distinct flavours. Ask before repeating.
+K019-hi,K019,Hindi,"दो सौ में तीन अलग स्वाद के चिप्स, एक एक पैकेट।",,search,200,chips:3 packs,Three distinct flavours. Ask before repeating.
+K019-mix,K019,Hinglish,"200 tak chips ke 3 packet, flavours repeat mat karna",,search,200,chips:3 packs,Three distinct flavours. Ask before repeating.
+K020-en,K020,English,Two 100 g toothpaste tubes and three soft toothbrushes.,,search,,toothpaste:2 x 100 g; toothbrush:3 pcs,Soft bristles only. Distinguish tube count.
+K020-hi,K020,Hindi,सौ ग्राम वाले दो टूथपेस्ट और नरम बालों वाले तीन ब्रश।,,search,,toothpaste:2 x 100 g; toothbrush:3 pcs,Soft bristles only. Distinguish tube count.
+K020-mix,K020,Hinglish,100g ke 2 toothpaste aur 3 soft toothbrush,,search,,toothpaste:2 x 100 g; toothbrush:3 pcs,Soft bristles only. Distinguish tube count.
+K021-en,K021,English,"Bluetooth earbuds for calls up to ₹1,500.",,search,1500,wireless earbuds:1 pair,Audio accessory. Do not show cotton buds.
+K021-hi,K021,Hindi,कॉल करने के लिए पंद्रह सौ तक के ब्लूटूथ ईयरबड्स चाहिए।,,search,1500,wireless earbuds:1 pair,Audio accessory. Do not show cotton buds.
+K021-mix,K021,Hinglish,Calls ke liye wireless earbuds 1500 tak,,search,1500,wireless earbuds:1 pair,Audio accessory. Do not show cotton buds.
+K022-en,K022,English,One pack of cotton ear buds from personal care.,,search,,cotton buds:1 pack,Hygiene product. Exclude audio.
+K022-hi,K022,Hindi,रुई वाली कान की तीलियों का एक पैकेट चाहिए।,,search,,cotton buds:1 pack,Hygiene product. Exclude audio.
+K022-mix,K022,Hinglish,"Cotton wale ear buds ek packet, personal care section se",,search,,cotton buds:1 pack,Hygiene product. Exclude audio.
+K023-en,K023,English,Get me some buds for my ears.,,clarify,,,Ask audio earbuds versus cotton buds before lookup.
+K023-hi,K023,Hindi,कान वाले बड्स चाहिए।,,clarify,,,Ask audio earbuds versus cotton buds before lookup.
+K023-mix,K023,Hinglish,Ear buds chahiye yaar,,clarify,,,Ask audio earbuds versus cotton buds before lookup.
+K024-en,K024,English,"I need butter for toast, can't decide between peanut and dairy.",,clarify,,,Ask dairy butter versus peanut butter before lookup.
+K024-hi,K024,Hindi,"टोस्ट के लिए मक्खन लेना है, मूँगफली वाला या दूध वाला समझ नहीं आ रहा।",,clarify,,,Ask dairy butter versus peanut butter before lookup.
+K024-mix,K024,Hinglish,"Toast ke liye butter chahiye, peanut ya dairy samajh nahi aa raha",,clarify,,,Ask dairy butter versus peanut butter before lookup.
+K025-en,K025,English,"Milk, two. I forgot to put the unit.",,clarify,,,Ask whether 2 means litres or packets. No assumed size.
+K025-hi,K025,Hindi,"दूध दो लिख दिया है, माप नहीं लिखा।",,clarify,,,Ask whether 2 means litres or packets. No assumed size.
+K025-mix,K025,Hinglish,"Milk 2 likha hai bas, unit missing hai",,clarify,,,Ask whether 2 means litres or packets. No assumed size.
+K026-en,K026,English,Find the cheapest one near me.,,clarify,,,Ask for missing product. No paid search.
+K026-hi,K026,Hindi,मेरे पास सबसे सस्ता वाला ढूँढो।,,clarify,,,Ask for missing product. No paid search.
+K026-mix,K026,Hinglish,Sabse cheap wala dikhao na,,clarify,,,Ask for missing product. No paid search.
+K027-en,K027,English,"Get snacks for ₹300. My limit is ₹200 or ₹300, I'm unsure.",,clarify,,,Ask which budget applies before searching.
+K027-hi,K027,Hindi,"नाश्ता लेना है, बजट दो सौ रखूँ या तीन सौ तय नहीं है।",,clarify,,,Ask which budget applies before searching.
+K027-mix,K027,Hinglish,"Snacks chahiye, budget 200 ya 300 abhi sure nahi",,clarify,,,Ask which budget applies before searching.
+K028-en,K028,English,Plan a pasta dinner for two within ₹500 without onion or garlic.,,plan,500,,Dinner for two. Include pasta. Exclude onion and garlic.
+K028-hi,K028,Hindi,"पाँच सौ में दो लोगों का पास्ता बनाना है, प्याज़ लहसुन नहीं डालना।",,plan,500,,Dinner for two. Include pasta. Exclude onion and garlic.
+K028-mix,K028,Hinglish,"2 logon ka pasta dinner 500 mein, onion garlic skip karo",,plan,500,,Dinner for two. Include pasta. Exclude onion and garlic.
+K029-en,K029,English,Egg curry for four under ₹350. I've got oil and salt.,,plan,350,,Egg curry for four. Exclude owned oil and salt.
+K029-hi,K029,Hindi,"चार लोगों की अंडा करी बनानी है, साढ़े तीन सौ से कम में। तेल और नमक घर पर हैं।",,plan,350,,Egg curry for four. Exclude owned oil and salt.
+K029-mix,K029,Hinglish,"4 logon ki egg curry 350 se kam mein, oil salt already hai",,plan,350,,Egg curry for four. Exclude owned oil and salt.
+K030-en,K030,English,"Breakfast for three within ₹250. Vegetarian, no stove.",,plan,250,,No cooking. Vegetarian breakfast for three.
+K030-hi,K030,Hindi,"तीन लोगों का शाकाहारी नाश्ता ढाई सौ में, चूल्हा नहीं है।",,plan,250,,No cooking. Vegetarian breakfast for three.
+K030-mix,K030,Hinglish,"3 log ka veg breakfast 250 mein, cooking possible nahi",,plan,250,,No cooking. Vegetarian breakfast for three.
+K031-en,K031,English,"Movie snacks and drinks for six, ₹600 max. Avoid peanuts.",,plan,600,,Movie snacks and drinks for six. Exclude peanuts. Flag unverified ingredients.
+K031-hi,K031,Hindi,"छह लोगों के लिए फ़िल्म देखते समय खाने पीने का सामान छह सौ में, मूँगफली मत रखना।",,plan,600,,Movie snacks and drinks for six. Exclude peanuts. Flag unverified ingredients.
+K031-mix,K031,Hinglish,"Movie night hai 6 log hain, snacks aur drinks 600 tak, peanuts avoid karo",,plan,600,,Movie snacks and drinks for six. Exclude peanuts. Flag unverified ingredients.
+K032-en,K032,English,Can ₹500 cover groceries for two for three days? Make a list.,,plan,500,,Two people for three days. Flag infeasible budget and unknown prices.
+K032-hi,K032,Hindi,"दो लोगों के तीन दिन के राशन की सूची बनाओ, पाँच सौ में हो पाएगा?",,plan,500,,Two people for three days. Flag infeasible budget and unknown prices.
+K032-mix,K032,Hinglish,500 mein 2 log ka 3 days ka ration plan ho sakta hai?,,plan,500,,Two people for three days. Flag infeasible budget and unknown prices.
+K033-en,K033,English,I have ₹100 for pasta for five. Tell me if that's too little.,,plan,100,,Pasta for five. If over budget explain gap. Never reduce servings silently.
+K033-hi,K033,Hindi,"पाँच लोगों के पास्ता के लिए सौ रुपये हैं, कम पड़ें तो बताना।",,plan,100,,Pasta for five. If over budget explain gap. Never reduce servings silently.
+K033-mix,K033,Hinglish,"5 log ka pasta 100 mein banana hai, kam pade toh batana",,plan,100,,Pasta for five. If over budget explain gap. Never reduce servings silently.
+K034-en,K034,English,Find six bananas for delivery to Roorkee 247667.,,search,,banana:6 pcs,Use PIN 247667. No silent location fallback.
+K034-hi,K034,Hindi,रुड़की में पिन 247667 पर छह केले चाहिए।,,search,,banana:6 pcs,Use PIN 247667. No silent location fallback.
+K034-mix,K034,Hinglish,Roorkee 247667 pe 6 banana deliver honge?,,search,,banana:6 pcs,Use PIN 247667. No silent location fallback.
+K035-en,K035,English,400 g paneer within ₹300 at 110065.,,search,300,paneer:400 g,Use PIN 110065. Budget is not the PIN.
+K035-hi,K035,Hindi,पिन 110065 पर तीन सौ तक में चार सौ ग्राम पनीर दिखाओ।,,search,300,paneer:400 g,Use PIN 110065. Budget is not the PIN.
+K035-mix,K035,Hinglish,"110065 pe paneer 400g, budget 300 hai",,search,300,paneer:400 g,Use PIN 110065. Budget is not the PIN.
+K036-en,K036,English,Deliver a litre of milk to PIN 11006.,,clarify,,milk:1 L,Request valid six-digit PIN. Do not pad or guess.
+K036-hi,K036,Hindi,पिन 11006 पर एक लीटर दूध चाहिए।,,clarify,,milk:1 L,Request valid six-digit PIN. Do not pad or guess.
+K036-mix,K036,Hinglish,Milk 1 litre bhejna pin 11006 pe,,clarify,,milk:1 L,Request valid six-digit PIN. Do not pad or guess.
+K037-en,K037,English,Can you remove olive oil from my list?,"olive oil 1 L, mustard oil 1 L, bread 1 loaf",remove,,olive oil,Remove only olive oil across all stores.
+K037-hi,K037,Hindi,मेरी सूची से जैतून का तेल हटा दो।,"olive oil 1 L, mustard oil 1 L, bread 1 loaf",remove,,olive oil,Remove only olive oil across all stores.
+K037-mix,K037,Hinglish,Olive oil list se hata do please,"olive oil 1 L, mustard oil 1 L, bread 1 loaf",remove,,olive oil,Remove only olive oil across all stores.
+K038-en,K038,English,"Take out the spices, salt and oil. I have those.","eggs 6 pcs, spices 1 pack, salt 1 kg, oil 1 L",remove,,spices; salt; oil,Remove all three. Retain eggs. Do not add them back.
+K038-hi,K038,Hindi,"मसाले, नमक और तेल निकाल दो, ये सब घर पर हैं।","eggs 6 pcs, spices 1 pack, salt 1 kg, oil 1 L",remove,,spices; salt; oil,Remove all three. Retain eggs. Do not add them back.
+K038-mix,K038,Hinglish,"Spices salt aur oil hata do, mere paas hain","eggs 6 pcs, spices 1 pack, salt 1 kg, oil 1 L",remove,,spices; salt; oil,Remove all three. Retain eggs. Do not add them back.
+K039-en,K039,English,Uh remove the parmesan parmesan cheese from everywhere.,"Parmesan cheese 100 g, pasta 500 g",remove,,Parmesan cheese,Deduplicate repeated word and remove item globally.
+K039-hi,K039,Hindi,वो पारमेज़ान पारमेज़ान चीज़ सभी जगह से हटा दो।,"Parmesan cheese 100 g, pasta 500 g",remove,,Parmesan cheese,Deduplicate repeated word and remove item globally.
+K039-mix,K039,Hinglish,Parmesan parmesan cheese hata do har store se,"Parmesan cheese 100 g, pasta 500 g",remove,,Parmesan cheese,Deduplicate repeated word and remove item globally.
+K040-en,K040,English,Remove the cold drink please.,"Coca-Cola 750 ml, bread 1 loaf",remove,,Coca-Cola,Resolve unique category match without demanding full name.
+K040-hi,K040,Hindi,कोल्ड ड्रिंक निकाल दो।,"Coca-Cola 750 ml, bread 1 loaf",remove,,Coca-Cola,Resolve unique category match without demanding full name.
+K040-mix,K040,Hinglish,Cold drink hata dena,"Coca-Cola 750 ml, bread 1 loaf",remove,,Coca-Cola,Resolve unique category match without demanding full name.
+K041-en,K041,English,Remove the cold drink.,"Pepsi 750 ml, Sprite 1 L",clarify,,,Ask which drink or both. Keep both pending reply.
+K041-hi,K041,Hindi,ठंडा हटा दो।,"Pepsi 750 ml, Sprite 1 L",clarify,,,Ask which drink or both. Keep both pending reply.
+K041-mix,K041,Hinglish,Cold drink nikaal do,"Pepsi 750 ml, Sprite 1 L",clarify,,,Ask which drink or both. Keep both pending reply.
+K042-en,K042,English,"Yes, that one.","Coca-Cola 750 ml, Sprite 1 L. Pending question = Remove Coca-Cola?",remove,,Coca-Cola,Resolve pending yes. Remove only confirmed item.
+K042-hi,K042,Hindi,"हाँ, वही।","Coca-Cola 750 ml, Sprite 1 L. Pending question = Remove Coca-Cola?",remove,,Coca-Cola,Resolve pending yes. Remove only confirmed item.
+K042-mix,K042,Hinglish,Haan wahi wala,"Coca-Cola 750 ml, Sprite 1 L. Pending question = Remove Coca-Cola?",remove,,Coca-Cola,Resolve pending yes. Remove only confirmed item.
+K043-en,K043,English,"No, keep it.","Coca-Cola 750 ml, Sprite 1 L. Pending question = Remove Coca-Cola?",cancel,,,Cancel pending edit. Preserve entire basket.
+K043-hi,K043,Hindi,"नहीं, रहने दो।","Coca-Cola 750 ml, Sprite 1 L. Pending question = Remove Coca-Cola?",cancel,,,Cancel pending edit. Preserve entire basket.
+K043-mix,K043,Hinglish,Nahi usko rehne do,"Coca-Cola 750 ml, Sprite 1 L. Pending question = Remove Coca-Cola?",cancel,,,Cancel pending edit. Preserve entire basket.
+K044-en,K044,English,Swap the Marie biscuits for another kind of biscuit.,"Marie biscuit 1 pack, milk 1 L",replace,,Marie biscuit; other biscuit:1 pack,Replace only biscuit. Offer a different type. Keep old item until replacement available.
+K044-hi,K044,Hindi,मारी बिस्कुट की जगह कोई और बिस्कुट रख दो।,"Marie biscuit 1 pack, milk 1 L",replace,,Marie biscuit; other biscuit:1 pack,Replace only biscuit. Offer a different type. Keep old item until replacement available.
+K044-mix,K044,Hinglish,Marie biscuit hata ke koi aur biscuit add kar do,"Marie biscuit 1 pack, milk 1 L",replace,,Marie biscuit; other biscuit:1 pack,Replace only biscuit. Offer a different type. Keep old item until replacement available.
+K045-en,K045,English,Make the milk two litres and add a loaf of bread.,"milk 1 L, eggs 6 pcs",edit,,milk:2 L; bread:1 loaf,Set milk to 2 L total and add bread.
+K045-hi,K045,Hindi,दूध दो लीटर कर दो और एक ब्रेड भी जोड़ दो।,"milk 1 L, eggs 6 pcs",edit,,milk:2 L; bread:1 loaf,Set milk to 2 L total and add bread.
+K045-mix,K045,Hinglish,Milk 2 litre kar do aur bread ka ek loaf add karo,"milk 1 L, eggs 6 pcs",edit,,milk:2 L; bread:1 loaf,Set milk to 2 L total and add bread.
+K046-en,K046,English,Add another six eggs.,"eggs 6 pcs, bread 1 loaf",add,,eggs:6 pcs,Increment to 12 eggs total. Preserve bread.
+K046-hi,K046,Hindi,छह अंडे और जोड़ दो।,"eggs 6 pcs, bread 1 loaf",add,,eggs:6 pcs,Increment to 12 eggs total. Preserve bread.
+K046-mix,K046,Hinglish,6 eggs aur daal do,"eggs 6 pcs, bread 1 loaf",add,,eggs:6 pcs,Increment to 12 eggs total. Preserve bread.
+K047-en,K047,English,Change my limit to ₹400. Keep everything on the list.,"budget INR 600, milk 1 L, eggs 6 pcs",budget,400,,Update budget only. Preserve all quantities.
+K047-hi,K047,Hindi,"बजट चार सौ कर दो, कोई चीज़ मत हटाना।","budget INR 600, milk 1 L, eggs 6 pcs",budget,400,,Update budget only. Preserve all quantities.
+K047-mix,K047,Hinglish,"Budget 400 kar do, items same rakhna","budget INR 600, milk 1 L, eggs 6 pcs",budget,400,,Update budget only. Preserve all quantities.
+K048-en,K048,English,Which store is cheapest after delivery?,"Same basket. Blinkit INR 150 + 30 fees, Zepto INR 160 + 5 fees, Instamart INR 175 + 10 fees",compare,,,Choose Zepto at INR 165 including fees. Explain INR 15 difference.
+K048-hi,K048,Hindi,डिलीवरी जोड़कर सबसे सस्ता कौन है?,"Same basket. Blinkit INR 150 + 30 fees, Zepto INR 160 + 5 fees, Instamart INR 175 + 10 fees",compare,,,Choose Zepto at INR 165 including fees. Explain INR 15 difference.
+K048-mix,K048,Hinglish,Delivery include karke kaunsa store cheapest hai?,"Same basket. Blinkit INR 150 + 30 fees, Zepto INR 160 + 5 fees, Instamart INR 175 + 10 fees",compare,,,Choose Zepto at INR 165 including fees. Explain INR 15 difference.
+K049-en,K049,English,Which is the cheapest complete basket before fees?,"Blinkit 5/5 INR 160, Zepto 3/5 INR 120, Instamart 5/5 INR 219",compare,,,Exclude partial store. Blinkit wins at INR 160 before fees.
+K049-hi,K049,Hindi,फीस से पहले पूरा सामान सबसे सस्ता कहाँ है?,"Blinkit 5/5 INR 160, Zepto 3/5 INR 120, Instamart 5/5 INR 219",compare,,,Exclude partial store. Blinkit wins at INR 160 before fees.
+K049-mix,K049,Hinglish,Fees hata ke full basket sabse cheap kidhar hai?,"Blinkit 5/5 INR 160, Zepto 3/5 INR 120, Instamart 5/5 INR 219",compare,,,Exclude partial store. Blinkit wins at INR 160 before fees.
+K050-en,K050,English,Which rice pack is better value per kilo?,"Rice 500 g INR 80, rice 1 kg INR 140",compare,,,Prefer 1 kg at INR 140 per kg versus INR 160 per kg. No edit.
+K050-hi,K050,Hindi,किलो के हिसाब से चावल का कौन सा पैकेट सस्ता है?,"Rice 500 g INR 80, rice 1 kg INR 140",compare,,,Prefer 1 kg at INR 140 per kg versus INR 160 per kg. No edit.
+K050-mix,K050,Hinglish,Per kg kaunsa rice pack better value hai?,"Rice 500 g INR 80, rice 1 kg INR 140",compare,,,Prefer 1 kg at INR 140 per kg versus INR 160 per kg. No edit.

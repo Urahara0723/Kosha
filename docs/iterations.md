@@ -316,3 +316,74 @@ Chrome desktop and mobile replay opened the menu, read a printed three-item imag
 
 ## 053 - Restore offline CI
 The runner started tests without dependencies. Reproducing that setup gave one missing websockets error and three SDK skips in 101 tests. Install requirements-voice.txt, check imports and update checkout and setup-python for the runtime warning. All 101 passed locally in a fresh environment and in a tracked-file export. No paid calls. Next verify the hosted Ubuntu run after pushing.
+
+## 054 - Shopping penguin
+Replaced the generic 52px chat button with a 62px launcher featuring a pixel SVG inspired by option 03 to make shopping help recognizable. Reused it in Ask headings with reduced-motion support for the launcher greeting. Exported demo opened and closed Ask at 390 and 1200px. All 101 offline tests passed. Voice remains local and untested this round. Next review the mascot with users. No paid requests. Mindcase reservations INR 262 of 300, actual billing unverified.
+
+## 055 - Compare selected replacements
+Alternatives changed subtotals but store scoring ignored them. Scope comparison to the chosen pack and show the quantity change. Offline desktop and mobile replay passed for mixed INR 120, Instamart INR 177, Zepto INR 142 and clearing. Two mocked initial queries, zero extra. No paid calls, INR 262/300 reserved, actual billing unknown. No live stock verified. Next verify other pack types.
+
+## 056 - Independent store comparisons
+Filtering to a chosen store hid two products at both competitors. Use same-size quantity alternatives or original offers and label pack differences. Desktop/mobile mock replay restored 3/5 to 5/5 at both, preserving INR 156 until the user applies a change. 101 unit tests passed. No paid calls, INR 262/300 reserved, billing unverified. Pack labels must match except spacing and case. Next consider equivalent unit conversions.
+
+## 057 - Evaluation queries
+Added 150 synthetic utterances for 50 paired scenarios to compare language handling. Verified distinct IDs and queries, Hindi script, CSV and JSONL query parity. 42 context-dependent cases. No model baseline measured. Next score against mocked responses. No API usage, INR 262/300 reserved per last check, actual billing unknown.
+
+## 058 - Offline evaluation dashboard
+Previously 150 fixtures with no runner. Run browser helpers through Node plus synthetic Python matcher and fee tests. First baseline 324 checks, failures on 79/150 rows. Budget detector 16/42. 39 rows have only a budget check. No live model claims. Model adapter smoke-tested separately with a stub. 106 offline tests passed. Verified dashboard filtering at 390 and 1280px. Next address amount parsing and pack structure. No API calls. Last known reservations INR 262/300, actual billing unknown.
+
+## 059-063 - Offline improvement series
+Each step reran all 150 development examples. Prior baseline 242/324 with 79 affected queries.
+- 059. Parse amount words, script digits and conflicts. Budget 16/42 to 42/42 and negative checks 107/108 to 108/108. 55 affected queries.
+- 060. Distinguish increments, absolute edits, removals, swaps and pending replies. Preserve unrelated items. Correct K045 expected eggs, which did not change baseline scores. Edited baskets 0/6 to 6/6. 29 affected queries.
+- 061. Distinguish containers and enforce explicit multipacks. Pack counts 78/93 to 93/93, rejections 21/27 to 27/27. 8 affected queries.
+- 062. Prioritize unit-value phrases and multilingual price/rating signals. Preference 7/15 to 15/15. 0 affected queries.
+- 063. Exclude derivatives and accessories, normalize bread and earbud terms. Separate 24-case name suite 14 to 24 correct. Core unchanged at 324/324.
+Seven local reports in .local/progress. Python 110 tests passed, both Node suites passed, desktop/mobile edit and store replays and history links verified. Offline fixtures repeat and were used in development. No live model, stock or speech claims. Next use blind examples. No spend at any step, last known Mindcase reserved INR 262/300, actual billing unknown.
+
+## 064 - Second benchmark
+Original development suite was saturated. Froze independent wording and labels before scoring. No product changes. 105/200 component checks passed including 20/60 basket edits, 49/75 budget cases, 27/45 preferences and 9/20 direct matches. Original multi-check baseline is not directly comparable. Verified report filtering at 390 and 1280 pixels. Known implementation and synthetic data limit generalization. Next prioritize wrong budget overrides and test fallback with saved responses. No paid calls. Last known reservations INR 262/300, actual billing unknown.
+
+## 065-070 - Safer amounts, product identity and basket actions
+Frozen 200 first run 105. Each iteration retained a separate local report.
+- 065. Tokenized amounts, Indian fractions, decimal thousands and price history exclusions. 129/200.
+- 066. Additional amount cues and product aliases, accessory and derivative exclusions before ranking. 142/200, product cases 9 to 20 correct.
+- 067. Preference patterns and local command resolution for multilingual edits. 194/200. Found a regression in a compound edit on the original 150.
+- 068. Repaired compound edits, checked prior counts on corrections. 197/200 and original 324/324 restored.
+- 069. Ask for confirmation on ambiguous removals. 197/200 with one English unit regression and one Hinglish addition fixed.
+- 070. Corrected kilo normalization. 198/200. Remaining two request confirmation, manually verified both decisions with simulated listings on desktop and mobile. 110 Python tests and both Node suites passed. Original 150 still passes.
+These are retests after inspecting failures. The updated model prompt, store availability and speech have not been tested live. Next collect independent cases. No API spend in these iterations. Last known Mindcase reservation INR 262/300, actual billing unknown.
+
+## 071 - Water and Fanta
+Original report had 0/2 and a mistaken INR 20 basket limit. Parse item price scope, disambiguate bottled water, verify PET and bottle labels, and offer optional over-limit packs. Desktop and mobile replays with mocked extraction and supplied prices selected INR 30 Bisleri only, then INR 58 after explicitly choosing the INR 28 Fanta. 113 Python tests passed. No live listings or model responses verified. No spend. Last recorded reservations INR 262/300. Next check additional price phrasing.
+
+## 072 - Additional Mindcase allowance
+Raised lifetime reservation ceiling from INR 300 to INR 350 at user request. Read-only ledger check before and after showed INR 300 accounted, leaving INR 50. Prior reservations, retries and per-store limits unchanged. Updated boundary tests and docs. All 113 tests passed. No API calls. Actual billing unverified. Restart the local server to load the new limit.
+
+## 073 - Verified brand changes
+The prior chat repeated confirmation, duplicated a milk brand and lost context after a missed bar. Normalize heard brand names, validate one-line proposals, check same-PIN cached results before paid lookup, and update only with a verified listing. Preserve rejected variants through alternate-brand searches. Report matches from the basket rather than infer inventory. Cowork weekly planning unchanged. The 105B structured response was simulated.
+All 117 Python tests passed. Both JS suites and three simulated HTTP/browser flows passed: cached RiteBite, confirmed Instamart recheck, and another brand excluding SuperYou. No repeat milk lookup. The 150 development suite and 198/200 retest retained prior scores. No live inventory, microphone or provider calls. INR 0 added. Ledger and INR 350 ceiling unchanged. Next test independent brand requests with saved model replies.
+
+## 074 - Cowork commands
+Previously only a fixed meal button reached a Managed Agent. Ask Kosha now routes spoken and typed commands to local comparison, savings proposals and alternatives, or sends a bounded planning task with basket context to a configured Sarvam Managed Agent. Added an explicit deployment CLI. 119 Python tests and both JS suites passed. Three mocked browser flows passed on desktop/mobile without added store searches. No live deployment, speech or provider tests. INR 0 added, INR 350 ceiling unchanged. Next verify a live breakfast task after deployment.
+
+## 075 - Live planning and voice handoff
+Deployed the shopping Managed Agent and verified a live milk and oats breakfast response. Previously needed an explicit prefix. Common meal planning commands now route directly. Moved the optional hosted guide beside Talk to Kosha and cancel pending launches on mode switches. Three desktop/mobile simulations passed with a mock widget. Live Voice Agents credentials and microphone test pending. Mindcase INR 307 reserved of 350, no new calls. Sarvam cost unknown. Next verify dashboard deployment.
+
+## 076 - Hosted voice guide
+Created and committed Kosha Shopping Guide v1. Standard API credential returned 401. Added server-only voice credential and a same-origin session route fixed to the configured agent. Pinned widget 1.0.0 ignores base-url, so the integrity-checked loader supplies it at call creation. 120 Python tests passed. Chromium with a simulated microphone and pinned SDK returned 200 and live connected state. No spoken exchange evaluated. INR 307 reserved of 350 unchanged, actual Sarvam cost unknown. Next verify human speech and authenticated hosting.
+
+## 077 - One Ask Kosha composer
+Previously two voice buttons, a dictation mic and six suggestions competed for space. One mic now starts the basket conversation. Typed and spoken meal commands route to Cowork. Three shortcuts remain. Secondary guide, translation, language and diagnostics moved into settings. Three mocked desktop/mobile flows passed including simulated speech to Cowork and closing the guide. Both JS suites passed. No live microphone or paid calls this iteration. Mindcase INR 307 reserved of 350, Sarvam cumulative unknown. Next verify human voice on mobile.
+
+## 078 - Ownership and removal
+Previously the model inverted a two-item exclusion and removed seven unrelated items. Parse ownership plus removal locally, ask for unclear pronouns, show the deletion preview and reject unverified multi-item model removals. Both JS suites passed. Three simulated browser replays of the reported nine-item basket retained seven items after yes with no chat model call. No live voice test. INR 0 new spend, INR 307 reserved of 350, cumulative Sarvam charge unknown. Next test varied spoken references.
+
+## 079 - Context and targeted basket edits
+Earlier requests relied on full-list rewrites and lost short answers. Sarvam 105B can now propose validated row operations for additions, removals, ownership, quantities and budget. Use stable positions and reject conflicting operations together. Preserve recent user focus, handle corrections before confirmation, and preview differences. 123 Python tests, both JS suites and six mocked HTTP/browser scenarios passed including ownership, correction and reference resolution. No live audio or model evaluation this round. No measured speed or accuracy multiplier. INR 0 new spend, INR 307 reserved of 350, cumulative Sarvam billing unknown. Next evaluate independent recorded multi-turn conversations.
+
+## 080 - Mindcase limit increase
+Approved additional INR 100. Raised the cap from 350 to 450 and updated boundary and concurrency tests. Read-only ledger shows INR 350 accounted, 100 available. No paid checks, actual billing unknown. Next verify billing before live traffic.
+
+## 081 - Release refresh
+Updated eight screenshots and the setup, feature and evaluation guide. Added JS regression checks to CI and rebuilt the static sample demo. Desktop and mobile previews both explained the INR 125 Blinkit basket. Offline probes passed 150/150 development and 198/200 retest queries. No paid API requests. INR 350 last accounted of 450, actual billing unknown. Next verify deployed files.
