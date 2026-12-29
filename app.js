@@ -1363,7 +1363,8 @@ function installVoice(chatVoice=false){
       if(!candidates.length)return silent();
       check=setTimeout(()=>{if(!sound)silent()},7000);
       function connect(){
-        socket=new WebSocket('ws://127.0.0.1:'+port+(clean?'/dictate':chatVoice?'/ask/'+$('askLanguage').value:''));
+        const relay=port==='secure'?'wss://'+location.host+'/relay':'ws://127.0.0.1:'+port;
+        socket=new WebSocket(relay+(clean?'/dictate':chatVoice?'/ask/'+$('askLanguage').value:'/'));
         socket.onopen=()=>{
           for(const data of queued)socket.send(data);
           queued.length=0;
