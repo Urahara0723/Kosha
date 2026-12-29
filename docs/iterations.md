@@ -391,3 +391,7 @@ Updated eight screenshots and the setup, feature and evaluation guide. Added JS 
 ## 2026-12-29 | Judge access and walkthrough
 
 Pages previously offered only a static sample. Published the 95.3 second walkthrough and added a repeatable export. Prepared an authenticated nginx proxy, voice relay and single Python service for live judging. Raised the project reservation ceiling from INR 450 to INR 550 with a separate INR 200 judge counter in the same SQLite transaction. Offline concurrency testing allowed one of six requests for the last INR 1. Public video metadata loaded. No paid calls this iteration. Cumulative accounted Mindcase reservations INR 350, actual provider spend and cumulative Sarvam usage unverified. Next verify billing, move the ledger once and test HTTPS login, rate limits and voice on the VPS. Hosting is pending.
+
+## 2026-12-29 | Submission refresh
+
+The remote README still featured checkpoint clips. Linked the 95.3 second walkthrough, mapped all 11 Sarvam products to source and separated optional tools from sample features. Recaptured eight Playwright views from the current export and Python app. Five images changed. Desktop and mobile sample answers both showed Blinkit INR 125 vs Zepto INR 128 without browser errors. Verified relative README links. No paid requests. Cumulative Mindcase reservations INR 350, actual provider spend and Sarvam total unverified. Next check the published links and complete VPS testing separately.

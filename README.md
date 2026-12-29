@@ -1,8 +1,12 @@
 # Kosha
 
-**Compare the cost of your whole shopping list across Blinkit, Zepto and Instamart.**
+**Which store has your whole basket, and what will it cost?**
+
+Type a list, speak in Hindi, English or Hinglish, or paste a photo. Kosha compares Blinkit, Zepto and Instamart, flags missing items and lets you change your list in conversation.
 
 [**Watch the 95-second demo**](https://urahara0723.github.io/Kosha/watch.html) · [**Try Kosha**](https://urahara0723.github.io/Kosha/)
+
+Built for the **Sarvam Year-End Hackathon**. [Download the MP4](https://urahara0723.github.io/Kosha/Kosha-Demo.mp4) · [Run locally](#run-locally) · [Sarvam integrations](#sarvam-products-used)
 
 No login needed. The browser demo uses sample prices. The Python app adds live product searches and Sarvam services with private configuration.
 
@@ -20,7 +24,7 @@ Choose **Breakfast** and **Find prices**, then ask **Why this store?** In the sa
 
 [Desktop chat](docs/Ask-Desktop.png) · [Local planner on desktop](docs/Kosha-Desktop.png) · [Local planner on mobile](docs/Kosha-Mobile.png)
 
-The screenshots above show the public sample flow. The walkthrough includes a 30-second tour of the website starting at 0:48.
+The embedded screenshots show the public sample flow. The local planner links show the Python app. The walkthrough includes a 30-second tour of the website starting at 0:48.
 
 ## What runs where
 
@@ -32,6 +36,26 @@ The screenshots above show the public sample flow. The walkthrough includes a 30
 | Charges | No paid API calls or keys | Configured services can use credits |
 
 On the demo, use **+ → Add a photo**, paste or drop a JPG or PNG up to 4 MB. Try a printed list with Milk 2 L, Bread 400 g and Eggs 6 on separate lines. Only supported sample packs can be compared.
+
+## Sarvam products used
+
+The Python app connects to Sarvam. The GitHub Pages demo runs locally in the browser with sample data. Each link below opens the implementation.
+
+| Product | What it does in Kosha |
+| --- | --- |
+| [Sarvam 105B](kosha/intent.py) | Extracts items, quantities and constraints. In [Ask Kosha](kosha/ask.py), it proposes basket edits for the app to validate. |
+| [Sarvam Prism](kosha/prism.py) | Helps decide whether a store listing matches the requested product. Kosha calculates pack counts and totals. |
+| [Token Factory](kosha/ask.py) | Runs Gemma 4 for a second opinion when you choose **Review basket**. |
+| [Saaras v4](kosha/streaming.py) | Transcribes spoken follow-ups and translates spoken shopping requests. |
+| [Dictate](kosha/sarvam_tools.py) | Turns a recorded microphone clip into cleaned-up text for the shopping list. |
+| [Bulbul v3](kosha/voice.py) | Reads basket summaries and conversational replies aloud. |
+| [Mayura / Sarvam Translate](kosha/sarvam_tools.py) | Translates shopping lists and supports Roman script for selected languages. |
+| [Document AI](kosha/sarvam_tools.py) | Extracts text from a shopping list or receipt before 105B turns it into items. |
+| [Cowork via Managed Agents](kosha/setup_cowork.py) | Optional hosted agent for meal ideas and missing ingredients based on the basket. |
+| [Voice Agents](kosha/sarvam_tools.py) | Optional spoken guide for general questions. Use the Ask Kosha microphone to edit your basket. |
+| [Content Studio](kosha/studio.py) | Optional command-line tool for dubbing a creator's demo video. Runs separately from shopping. |
+
+[Mindcase](kosha/products.py) supplies live store listings. Kosha compares pack sizes, prices and ratings, then explains which store fits your preferences.
 
 ## How a basket becomes a recommendation
 
@@ -70,7 +94,7 @@ On other platforms, activate a virtual environment, install the voice requiremen
 
 ## Ask Kosha
 
-Open the penguin in the basket. Type or use the microphone. The **•••** menu holds language, translation, the optional hosted voice guide and session checks.
+Open the penguin in the basket. Type or use the microphone. The **More** menu holds language, translation, the optional hosted voice guide and session checks.
 
 | Try saying | What Kosha does |
 | --- | --- |
@@ -92,22 +116,6 @@ Kosha recognises regional produce names including aloo, pyaaz, tamatar, nimbu an
 ### Grocery list
 
 In the local market, open Grocery list, type a product or brand, choose an amount and unit, then press Enter to add another row. Budget is optional. Use list replaces the search field. Find prices starts comparison. Up to 15 items and 400 characters. The offline demo uses sample packs only.
-
-## What each integration does
-
-| Service | Role in Kosha |
-| --- | --- |
-| Sarvam 105B | Turns shopping requests and extracted text into plans, handles conversational questions and proposes edits. |
-| Sarvam Prism | Helps assess uncertain product matches. Pack calculations stay in code. |
-| Token Factory | Runs Gemma 4 for an independent basket review. |
-| Saaras and Dictate | Transcribe speech and clean up dictated requests. Review the text for misheard brands. |
-| Bulbul | Reads basket summaries and conversational replies aloud. |
-| Mayura / Sarvam Translate | Translates the list and supports Roman script for selected languages. |
-| Document AI | Reads text from a pasted, dropped or attached list or receipt. |
-| Cowork via Managed Agents | Suggests meals and missing ingredients from the current list. |
-| Voice Agents | Provides a separate spoken shopping guide. It cannot see or edit the current basket. Use the main chat microphone for edits. |
-| Content Studio | Optional command-line dubbing for demo recordings. |
-| Mindcase | Returns product listings for Blinkit, Zepto and Instamart. |
 
 On the home screen, sending a photo starts a price comparison and can use Mindcase credits. In Ask Kosha, a photo alone proposes adding groceries. Ask a question or specify changes such as "Add only the fruit". Confirm basket edits before new searches. Removing a thumbnail before sending makes no upload. Use a readable list or receipt. Unlabelled objects are outside this text-based workflow.
 
@@ -142,7 +150,7 @@ On the home screen, sending a photo starts a price comparison and can use Mindca
 
 ## Reproduce the checks
 
-The latest offline run had 123 passing Python tests. All 150 development queries passed their assigned checks. The separate 200-query set passed 198 checks at the query level after tuning. These are component results on known fixtures. They do not measure end-to-end speech, availability or model accuracy. See the [evaluation guide](evaluation/README.md) for scope and failure analysis.
+The latest offline run had 128 passing Python tests. All 150 development queries passed their assigned checks. The separate 200-query set passed 198 checks at the query level after tuning. These are component results on known fixtures. They do not measure end-to-end speech, availability or model accuracy. See the [evaluation guide](evaluation/README.md) for scope and failure analysis.
 
 From an activated environment with Node.js available, run
 
