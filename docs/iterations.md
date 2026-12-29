@@ -387,3 +387,7 @@ Approved additional INR 100. Raised the cap from 350 to 450 and updated boundary
 
 ## 081 - Release refresh
 Updated eight screenshots and the setup, feature and evaluation guide. Added JS regression checks to CI and rebuilt the static sample demo. Desktop and mobile previews both explained the INR 125 Blinkit basket. Offline probes passed 150/150 development and 198/200 retest queries. No paid API requests. INR 350 last accounted of 450, actual billing unknown. Next verify deployed files.
+
+## 2026-12-29 | Judge access and walkthrough
+
+Pages previously offered only a static sample. Published the 95.3 second walkthrough and added a repeatable export. Prepared an authenticated nginx proxy, voice relay and single Python service for live judging. Raised the project reservation ceiling from INR 450 to INR 550 with a separate INR 200 judge counter in the same SQLite transaction. Offline concurrency testing allowed one of six requests for the last INR 1. Public video metadata loaded. No paid calls this iteration. Cumulative accounted Mindcase reservations INR 350, actual provider spend and cumulative Sarvam usage unverified. Next verify billing, move the ledger once and test HTTPS login, rate limits and voice on the VPS. Hosting is pending.

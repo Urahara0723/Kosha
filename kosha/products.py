@@ -15,6 +15,7 @@ from .live import PRODUCE, PRODUCE_LOOKUP
 from .mindcase_budget import ReservationLimit, reserve, LIMIT_PAISE, accounted
 from contextlib import closing
 
+PUBLIC = False
 DB = ROOT / ".local" / "mindcase.sqlite3"
 STORES = ("blinkit", "zepto", "instamart")
 CACHE = {}
@@ -152,6 +153,10 @@ def _lookup(query, pin, cache_key, cache_only, stores=STORES, limit=LIMIT, refre
         with closing(sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True)) as db:
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reservations'").fetchone():
                 reserved = accounted(db)
+                from .mindcase_budget import public_spent, PUBLIC_LIMIT_PAISE
+                if PUBLIC and public_spent(db) + STORE_RESERVE > PUBLIC_LIMIT_PAISE:
+                    return dict(terms=query, stores={store: {"error": "Budget limit reached"} for store in stores},
+                                cached=False, budgetBlocked=True, ceilingPaise=PUBLIC_LIMIT_PAISE)
                 if reserved + STORE_RESERVE > LIMIT_PAISE:
                     return dict(terms=query, stores={store: {"error": "Budget limit reached"} for store in stores},
                                 cached=False, budgetBlocked=True, ceilingPaise=LIMIT_PAISE)
@@ -170,7 +175,7 @@ def _lookup(query, pin, cache_key, cache_only, stores=STORES, limit=LIMIT, refre
             if not area:
                 return {"unserved": True, "rows": []}
             # At most ten rows at USD 0.0002 = USD 0.002. Reserve a full rupee even on failure.
-            reserve(DB.as_uri() + "?mode=rw", STORE_RESERVE)
+            reserve(DB.as_uri() + "?mode=rw", STORE_RESERVE, public=PUBLIC)
             d = call(store, token, dict(query=query, city=area["city"], pincode=area["pin"], maxResults=limit))
             if d.get("status") != "completed" or len(d["data"]) > limit:
                 return {"error": "Store unavailable"}

@@ -130,7 +130,7 @@ def dictate_clip(client):
     return dictate(bytes(parts))
 
 
-def start(port, busy):
+def start(port, busy, *, public_origin=None):
     from websockets.sync.server import serve
     from websockets.sync.client import connect
 
@@ -172,7 +172,7 @@ def start(port, busy):
             if held:
                 busy.release()
 
-    server = serve(handle, "127.0.0.1", 0, max_size=8192, close_timeout=1,
-                   origins=[f"http://{host}:{port}" for host in ("localhost","127.0.0.1")])
+    server = serve(handle, "127.0.0.1", 8766 if public_origin else 0, max_size=8192, close_timeout=1,
+                   origins=[public_origin] if public_origin else [f"http://{host}:{port}" for host in ("localhost","127.0.0.1")])
     Thread(target=server.serve_forever, daemon=True).start()
     return server.socket.getsockname()[1]

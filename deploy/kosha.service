@@ -1,0 +1,18 @@
+[Unit]
+Description=Kosha private judge demo
+After=network-online.target
+[Service]
+User=kosha
+WorkingDirectory=/opt/kosha
+EnvironmentFile=/etc/kosha/judges.env
+ExecStart=/opt/kosha/.venv/bin/python -m kosha.judges
+StateDirectory=kosha
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=multi-user.target

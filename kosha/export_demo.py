@@ -25,8 +25,10 @@ def build(out):
     for name in ('style.css', 'market.css'):
         css = (src / name).read_text(encoding='utf8').replace("url('/", "url('./")
         (out / name).write_text(css, encoding='utf8')
+    shutil.copyfile(src / 'watch.html', out / 'watch.html')
+    html = html.replace('</small>\n<form id="locationForm"', '</small> <a href="./watch.html" style="display:inline-block;padding:7px 16px;border-radius:30px;background:#225fc4;color:white;font:600 15px/1.4 system-ui;text-decoration:none">&#9654; Watch demo</a>\n<form id="locationForm"')
     (out / '.nojekyll').touch()
-    for name in ('Kosha-Story.mp4','Kosha-Story-Vertical.mp4'):
+    for name in ('Kosha-Story.mp4','Kosha-Story-Vertical.mp4','Kosha-Demo.mp4'):
         shutil.copyfile(ROOT / 'docs' / name, out / name)
     html = html.replace('<head>', '''<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">''')
     html = html.replace('Kosha &middot; PIN ', '').replace('<small id="liveInfo">', '<button type="button" class="primary" id="demoFees">Compare delivery fees</button><small id="liveInfo">')

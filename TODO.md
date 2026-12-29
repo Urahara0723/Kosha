@@ -75,3 +75,5 @@ Check the next hosted Offline checks run for 101 passing tests after the depende
 - [x] Raise Mindcase lifetime cap to INR 450 without resetting ledger.
 
 - [x] Refresh README, desktop/mobile screenshots and static release build.
+
+- Connect VPS, verify billing, migrate the ledger and test private judge access before sharing.

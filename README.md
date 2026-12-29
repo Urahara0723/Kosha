@@ -2,7 +2,9 @@
 
 **Compare the cost of your whole shopping list across Blinkit, Zepto and Instamart.**
 
-[Try Kosha on GitHub Pages](https://urahara0723.github.io/Kosha/) · [15-second checkpoint video](https://urahara0723.github.io/Kosha/Kosha-Story.mp4) · [Vertical video](https://urahara0723.github.io/Kosha/Kosha-Story-Vertical.mp4)
+[**Watch the 95-second demo**](https://urahara0723.github.io/Kosha/watch.html) · [**Try Kosha**](https://urahara0723.github.io/Kosha/)
+
+No login needed. The browser demo uses sample prices. The Python app adds live product searches and Sarvam services with private configuration.
 
 [![Kosha sample shopping planner](docs/Market-Desktop.png)](https://urahara0723.github.io/Kosha/)
 
@@ -18,7 +20,7 @@ Choose **Breakfast** and **Find prices**, then ask **Why this store?** In the sa
 
 [Desktop chat](docs/Ask-Desktop.png) · [Local planner on desktop](docs/Kosha-Desktop.png) · [Local planner on mobile](docs/Kosha-Mobile.png)
 
-The screenshots above show the public sample flow. The videos are from an earlier hackathon checkpoint.
+The screenshots above show the public sample flow. The walkthrough includes a 30-second tour of the website starting at 0:48.
 
 ## What runs where
 
@@ -123,7 +125,7 @@ On the home screen, sending a photo starts a price comparison and can use Mindca
 .\.venv\Scripts\python.exe -m kosha.studio --collect JOB_ID
 ~~~
 
-**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹450 reservation ceiling. After the initial three listings per store, Kosha can retry up to two missed products per basket session, one supported store per product and up to ten listings per retry. This reserves up to INR 2 extra per session. Manual deeper searches reserve up to INR 1 each. Cached searches and unsupported locations are skipped for automatic retries. Partial subtotals exclude missing items and cannot win. Results are cached for ten minutes. Reservations can exceed actual charges.
+**Privacy and costs.** Live transcription and planning send audio or text to Sarvam. Product searches send queries and location to Mindcase. Keep `.env` and `.local/` private. Live searches require the existing shared spending ledger and fail closed on a fresh clone. Never reset the ledger. Kosha reserves up to ₹3 per three-store lookup against a ₹550 project reservation ceiling with a separate ₹200 hosted-demo sublimit. After the initial three listings per store, Kosha can retry up to two missed products per basket session, one supported store per product and up to ten listings per retry. This reserves up to INR 2 extra per session. Manual deeper searches reserve up to INR 1 each. Cached searches and unsupported locations are skipped for automatic retries. Partial subtotals exclude missing items and cannot win. Results are cached for ten minutes. Reservations can exceed actual charges.
 
 ## Code map
 
@@ -156,3 +158,5 @@ python -m kosha.export_demo
 The static export goes to `.local/kosha-site/dist`. Publish only its contents at the root of `gh-pages`. The Python backend stays local.
 
 Built by [Mohit Trivedi](https://github.com/Urahara0723) for the Sarvam Year-End Hackathon · [Iteration log](docs/iterations.md)
+
+[Private judge deployment guide](deploy/README.md) · VPS setup, voice, access controls and persistent spending limits.

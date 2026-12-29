@@ -9,9 +9,9 @@ Run `python -m kosha.web --preview --open` for offline examples. Start-Kosha.cmd
 - See [work queue](TODO.md) and [iteration log](docs/iterations.md). Checkpoint 2 was submitted with the earlier recording.
 Ask Kosha runs in the live shopping dialog. kosha/ask.py handles confirmed-plan proposals and advisory Gemma reviews. Use mocked services for offline checks.
 Ask uses kosha/languages.py for 23 chat input choices and 11 Bulbul reply languages. Native chat audio uses /ask/<code> on the voice relay.
-Mindcase reservation ceiling INR 450. Preserve prior reservations and reserve INR 1 per store attempt. Actual charges vary.
+Mindcase reservation ceiling INR 550. Hosted demo sublimit INR 200 in the same ledger. Preserve prior reservations and reserve INR 1 per store attempt. Actual charges vary.
 Use one server. Local normalized price cache lasts ten minutes across restarts. Existing products on edits are cache-only. Use the ledger for the current balance.
-Checkpoint supersedes gross reservation sum. Use accounted(db). Three initial results per store, up to two automatic ten-result retries per basket session (one supported store per missed product), manual store search available, INR 450 ceiling. Do not remove checkpoint or original reservations.
+Checkpoint supersedes gross reservation sum. Use accounted(db). Three initial results per store, up to two automatic ten-result retries per basket session (one supported store per missed product), manual store search available, INR 550 ceiling. Do not remove checkpoint or original reservations.
 The live planner uses delivery PIN input and kosha/locations.py with a 10 km approximate nearby fallback per store. Keep sample receipts offline.
 
 Ask Kosha uses current offers for replacements, savings and explanations. Exclusions last for the basket session. Shopping mic requests Roman script with grocery vocabulary and raw fallback. Ask Kosha speech is unchanged. Local market grocery rows go straight to comparison with explicit quantities. Offline rows use sample packs.
@@ -52,3 +52,5 @@ Ask Kosha supports verified single-line brand changes and a Sarvam 105B replace_
 079 - Ask Kosha supports targeted edit proposals, short clarification answers and corrections. Full plan fallback for replanning.
 
 081 - README maps each service, screenshots and offline evaluation. Publish the static export only to gh-pages.
+
+Judge deployment prepared. Keep a single active ledger. See deploy/README.md.
